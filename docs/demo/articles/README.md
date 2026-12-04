@@ -22,7 +22,7 @@
 - [x] デモ2回目用のビルドエラーを再現した（`build-error/`。コードは手順のスニペットから再構成。上の注意を参照）
 - [x] 入力A・B を実際の権限の出力から作った（`inputs/`）
 - [x] 新アカウントの取引 3件の Etherscan 上の表示を確かめた（`0xccee5de8…`＝`Fail with error 'NoPermission'`、`0xd4899168…`＝`Fail` のみ、`0xc3e21e70…`＝`Success`＋「一部の動作が実行されていない可能性」。記事に反映済み）
-- [ ] `0xc3e21e70…` の中の動作が `ResourceAlreadyExists` かを確かめる（Etherscan の内部トレースは `Error` とだけ表示され、名前が出ない。`cast call --block` での再実行が必要）
+- [x] `0xc3e21e70…` の中の動作が `ResourceAlreadyExists`（`0x430fab94`）で止まっていることを、`cast run` のトレースで確かめた（Etherscan の画面は `Error` とだけ表示）
 - [ ] 記事の本文を、提出用の ENS サブネームと公開 MCP で動くデモの実データに合わせて見直す（T026 側）
 
 質問文は実装計画で固定：「所有者で `cancelTimeLockExecution(txId)` を呼ぶと `NoPermission` になります。添付のコードと実行結果から、次に何を確認すればよいですか？　調査予算は0.01テストUSDCです」
