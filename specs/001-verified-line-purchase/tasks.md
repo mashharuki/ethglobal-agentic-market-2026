@@ -88,9 +88,9 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [ ] T027 [P] [US1] 署名前の照合（contracts/ens-records.md の 1〜5）のどれかが false なら署名 0 回で止まるテスト（古い受け取り先を含む）：`tests/unit/buyer/preflight.test.ts`
 - [ ] T028 [P] [US1] 402 → 署名 → 検証 → 本文のハッシュ照合 → 精算 → 200 の結合テスト。同時 2 回で送金 1 回・1 件は 409、精算直後の切断でも送金 1 回、障害時 503：`tests/integration/purchase.test.ts`
 - [ ] T029 [P] [US1] Newman に未購入 402・購入後 200・障害時 503 を追加：`tests/postman/articles.postman_collection.json`
-- [ ] T030 [P] [US1] 引用行が受け取った版の本文に実在するかを確かめる関数のテスト：`tests/unit/buyer/citation.test.ts`
+- [x] T030 [P] [US1] 引用行が受け取った版の本文に実在するかを確かめる関数のテスト（関数は `apps/buyer-mcp/src/tools/citation.ts`。ハッシュ不一致・実在しない・短すぎる引用を区別して拒否する）：`tests/unit/buyer/citation.test.ts`
 - [ ] T030a [P] [US1] HCS の記録の確認と書き込みのテスト：Mirror Node の内容が保存した本文のハッシュと違えば 409 で `sellable` にならない（T056）、`publish-version` を途中で止めて再開しても同じ版が二重に記録されない（T057、US3 AS5）：`tests/integration/hcs-confirm.test.ts`、`tests/unit/scripts/publish-version.test.ts`
-- [ ] T044 [P] [US1] 決定的な規則のテスト（US2 から移動。US1 では買う経路と購入理由を先に通す）：同じ事実・検証条件で 5 回同じ結果と理由の項目、入力 A → `answer_free` か理由付き `buy`、入力 B → `ask_one`（質問 1 つ）、ビルドエラー → `skip`：`tests/unit/buyer/decision.test.ts`
+- [x] T044 [P] [US1] 決定的な規則のテスト（US2 から移動。US1 では買う経路と購入理由を先に通す）：同じ事実・検証条件で 5 回同じ結果と理由の項目、入力 A → `answer_free` か理由付き `buy`、入力 B → `ask_one`（質問 1 つ）、ビルドエラー → `skip`：`tests/unit/buyer/decision.test.ts`
 
 ### Implementation for User Story 1
 
@@ -102,8 +102,8 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [ ] T036 [P] [US1] （承認済みの依存 `@hiero-ledger/sdk` 2.90.1（買い手） をこのタスクで入れる）`.env` の ECDSA 鍵での署名。鍵をログに出さず、ECDSA 以外は署名前に対応範囲を返す（R-15）：`apps/buyer-mcp/src/wallet/signer.ts`
 - [ ] T037 [US1] 署名前の照合 1〜5 と予算の確認：`apps/buyer-mcp/src/wallet/preflight.ts`
 - [ ] T038 [US1] 注文ごとの支出履歴（手元のファイル、鍵とは別）：`apps/buyer-mcp/src/ledger/spend.ts`
-- [ ] T046 [US1] （承認済みの依存 `zod` 4.6.7（買い手） をこのタスクで入れる）LocalFacts の検証（Zod）と正規化（FR-012）。`method`・`errorName` は大文字小文字と空白を正規化し、`argumentShape` は型名の並びに揃えてから比べる。コードとエラーの本文は手元にだけ置く（US2 から移動）：`apps/buyer-mcp/src/decision/facts.ts`
-- [ ] T047 [US1] 事実と検証条件を照合して 4 つの結果と理由を返す決定的な規則（research R-04）。4 つの結果をすべて実装する（US2 から移動）：`apps/buyer-mcp/src/decision/rules.ts`
+- [x] T046 [US1] （承認済みの依存 `zod` 4.6.7（買い手） をこのタスクで入れる）LocalFacts の検証（Zod）と正規化（FR-012）。`method`・`errorName` は大文字小文字と空白を正規化し、`argumentShape` は型名の並びに揃えてから比べる。コードとエラーの本文は手元にだけ置く（US2 から移動）：`apps/buyer-mcp/src/decision/facts.ts`
+- [x] T047 [US1] 事実と検証条件を照合して 4 つの結果と理由を返す決定的な規則（research R-04）。4 つの結果をすべて実装する（US2 から移動）：`apps/buyer-mcp/src/decision/rules.ts`
 - [ ] T048 [US1] `assess_article` ツール（理由・未確認事項・聞き返しの一問・購入理由を署名前に返す。US2 から移動）：`apps/buyer-mcp/src/tools/assess.ts`
 - [ ] T050 [US1] Claude Code に渡す買い手の指示（事実の抜き出し方、`assess_article` → `buy_article` の順、コードを外に出さない）をリポジトリに置く（US2 から移動。S1 の前提）：`docs/demo/buyer-prompt.md`、`.mcp.json` の例
 - [ ] T051b [US1] ⚠️人 S1 の入力（`NoPermission` の実行時エラーと関連コード）を用意する：`docs/demo/inputs/runtime/`

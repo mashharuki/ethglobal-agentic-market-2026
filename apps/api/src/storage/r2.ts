@@ -1,3 +1,5 @@
+import { sha256Hex } from "@fetchdog/shared";
+
 // Private R2 storage for paid article bodies: one immutable object per (article, version).
 
 export const bodyKey = (articleId: string, version: number): string => {
@@ -6,12 +8,6 @@ export const bodyKey = (articleId: string, version: number): string => {
   }
   return `bodies/${articleId}/v${version}.md`;
 };
-
-/** SHA-256 of the UTF-8 bytes of the body, as lowercase hex (the value recorded on HCS). */
-export async function sha256Hex(text: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
-}
 
 /** Stores a version's body. Refuses to overwrite: versions are immutable. */
 export async function putBody(

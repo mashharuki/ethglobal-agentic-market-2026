@@ -12,7 +12,8 @@ import {
   markSellable,
   settleOrder,
 } from "../../../apps/api/src/storage/d1";
-import { bodyKey, getBody, putBody, sha256Hex } from "../../../apps/api/src/storage/r2";
+import { bodyKey, getBody, putBody } from "../../../apps/api/src/storage/r2";
+import { sha256Hex } from "../../../packages/shared/src/index";
 import { createFakeD1, createFakeR2, tamperR2 } from "./d1-fake";
 
 let db: D1Database;
