@@ -2,37 +2,19 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "fetchdog-seller-mcp",
   "main": "src/worker.ts",
-  "compatibility_date": "2026-12-04"
-  // "compatibility_flags": [
-  //   "nodejs_compat"
-  // ],
-  // "vars": {
-  //   "MY_VAR": "my-variable"
-  // },
-  // "kv_namespaces": [
-  //   {
-  //     "binding": "MY_KV_NAMESPACE",
-  //     "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-  //   }
-  // ],
-  // "r2_buckets": [
-  //   {
-  //     "binding": "MY_BUCKET",
-  //     "bucket_name": "my-bucket"
-  //   }
-  // ],
-  // "d1_databases": [
-  //   {
-  //     "binding": "MY_DB",
-  //     "database_name": "my-database",
-  //     "database_id": ""
-  //   }
-  // ],
-  // "ai": {
-  //   "binding": "AI"
-  // },
-  // "observability": {
-  //   "enabled": true,
-  //   "head_sampling_rate": 1
-  // }
+  "compatibility_date": "2026-12-04",
+  // McpAgent uses AsyncLocalStorage.
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "durable_objects": {
+    "bindings": [{ "name": "SellerMcp", "class_name": "SellerMcp" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SellerMcp"] }],
+  // Non-secret settings. There are no secrets and no wallet here (FR-022).
+  "vars": {
+    // Base URL of the API Worker. This is the local default; T042 sets the deployed URL.
+    "API_BASE_URL": "http://127.0.0.1:8787",
+    // Comma-separated browser origins allowed to call /mcp (the Vercel app). Empty: none.
+    "ALLOWED_ORIGINS": ""
+  }
 }
