@@ -1,0 +1,100 @@
+import type { components as BackendComponents } from "@fetchdog/openapi/backend";
+import type { components as McpComponents } from "@fetchdog/openapi/mcp";
+import { z } from "zod";
+
+// Zod schemas for the contracts in packages/openapi. The generated types are the source of
+// truth (constitution III); each schema below is checked against its generated type at
+// compile time, so the two cannot drift apart.
+
+const atomicAmount = z.string().regex(/^[0-9]+$/);
+const sha256Hex = z.string().regex(/^[0-9a-f]{64}$/);
+
+export const HcsRefSchema = z.object({
+  topicId: z.string(),
+  sequence: z.number().int(),
+  consensusTimestamp: z.string().optional(),
+});
+
+export const VerificationConditionsSchema = z.object({
+  sdk: z.string(),
+  sdkVersion: z.string(),
+  environment: z.string(),
+  operation: z.string(),
+  evidenceKinds: z.array(z.string()).min(1),
+  exclusions: z.array(z.string()),
+});
+
+export const PreviewSchema = z.object({
+  id: z.string(),
+  version: z.number().int(),
+  title: z.string(),
+  sellerEnsName: z.string(),
+  conditions: VerificationConditionsSchema,
+  priceAtomic: atomicAmount,
+  bodySha256: sha256Hex,
+  hcs: HcsRefSchema,
+});
+
+export const QuoteSchema = z.object({
+  orderId: z.string(),
+  articleId: z.string(),
+  version: z.number().int(),
+  bodySha256: z.string(),
+  priceAtomic: z.string(),
+  asset: z.string(),
+  network: z.string(),
+  payTo: z.string(),
+});
+
+export const PurchaseSchema = z.object({
+  articleId: z.string(),
+  version: z.number().int(),
+  markdown: z.string(),
+  bodySha256: z.string(),
+  transactionId: z.string(),
+  hcs: HcsRefSchema,
+});
+
+export const LocalFactsSchema = z.object({
+  errorKind: z.enum(["runtime", "build", "unknown"]),
+  method: z.string().optional(),
+  argumentShape: z.string().optional(),
+  errorName: z.string().optional(),
+  sdk: z.string(),
+  sdkVersion: z.string(),
+  attachedPermissionInfo: z.enum(["present", "absent", "not_applicable"]).optional(),
+});
+
+export const DecisionSchema = z.object({
+  outcome: z.enum(["answer_free", "ask_one", "buy", "skip"]),
+  reasons: z.array(
+    z.object({
+      field: z.string(),
+      result: z.enum(["match", "mismatch", "excluded", "unknown"]),
+    }),
+  ),
+  question: z.string().optional(),
+  purchaseReason: z.string().optional(),
+  unknowns: z.array(z.string()).optional(),
+  priceAtomic: z.string().optional(),
+});
+
+export type VerificationConditions = z.infer<typeof VerificationConditionsSchema>;
+export type Preview = z.infer<typeof PreviewSchema>;
+export type Quote = z.infer<typeof QuoteSchema>;
+export type Purchase = z.infer<typeof PurchaseSchema>;
+export type LocalFacts = z.infer<typeof LocalFactsSchema>;
+export type Decision = z.infer<typeof DecisionSchema>;
+
+// Compile-time check: each inferred type and its generated type must be assignable both ways.
+type Mutual<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
+type Assert<T extends true> = T;
+
+export type SchemaMatchesContract = [
+  Assert<Mutual<VerificationConditions, BackendComponents["schemas"]["VerificationConditions"]>>,
+  Assert<Mutual<Preview, BackendComponents["schemas"]["Preview"]>>,
+  Assert<Mutual<Quote, BackendComponents["schemas"]["Quote"]>>,
+  Assert<Mutual<Purchase, BackendComponents["schemas"]["Purchase"]>>,
+  Assert<Mutual<LocalFacts, McpComponents["schemas"]["LocalFacts"]>>,
+  Assert<Mutual<Decision, McpComponents["schemas"]["Decision"]>>,
+];
