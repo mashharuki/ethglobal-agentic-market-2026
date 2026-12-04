@@ -83,6 +83,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [ ] T028 [P] [US1] 402 → 署名 → 検証 → 本文のハッシュ照合 → 精算 → 200 の結合テスト。同時 2 回で送金 1 回・1 件は 409、精算直後の切断でも送金 1 回、障害時 503：`tests/integration/purchase.test.ts`
 - [ ] T029 [P] [US1] Newman に未購入 402・購入後 200・障害時 503 を追加：`tests/postman/articles.postman_collection.json`
 - [ ] T030 [P] [US1] 引用行が受け取った版の本文に実在するかを確かめる関数のテスト：`tests/unit/buyer/citation.test.ts`
+- [ ] T030a [P] [US1] HCS の記録の確認と書き込みのテスト：Mirror Node の内容が保存した本文のハッシュと違えば 409 で `sellable` にならない（T056）、`publish-version` を途中で止めて再開しても同じ版が二重に記録されない（T057、US3 AS5）：`tests/integration/hcs-confirm.test.ts`、`tests/unit/scripts/publish-version.test.ts`
 - [ ] T044 [P] [US1] 決定的な規則のテスト（US2 から移動。US1 では買う経路と購入理由を先に通す）：同じ事実・検証条件で 5 回同じ結果と理由の項目、入力 A → `answer_free` か理由付き `buy`、入力 B → `ask_one`（質問 1 つ）、ビルドエラー → `skip`：`tests/unit/buyer/decision.test.ts`
 
 ### Implementation for User Story 1
@@ -95,16 +96,18 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [ ] T036 [P] [US1] `.env` の ECDSA 鍵での署名。鍵をログに出さず、ECDSA 以外は署名前に対応範囲を返す（R-15）：`apps/buyer-mcp/src/wallet/signer.ts`
 - [ ] T037 [US1] 署名前の照合 1〜5 と予算の確認：`apps/buyer-mcp/src/wallet/preflight.ts`
 - [ ] T038 [US1] 注文ごとの支出履歴（手元のファイル、鍵とは別）：`apps/buyer-mcp/src/ledger/spend.ts`
-- [ ] T046 [US1] LocalFacts の検証（Zod）。コードとエラーの本文は手元にだけ置く（US2 から移動）：`apps/buyer-mcp/src/decision/facts.ts`
+- [ ] T046 [US1] LocalFacts の検証（Zod）と正規化（FR-012）。`method`・`errorName` は大文字小文字と空白を正規化し、`argumentShape` は型名の並びに揃えてから比べる。コードとエラーの本文は手元にだけ置く（US2 から移動）：`apps/buyer-mcp/src/decision/facts.ts`
 - [ ] T047 [US1] 事実と検証条件を照合して 4 つの結果と理由を返す決定的な規則（research R-04）。4 つの結果をすべて実装する（US2 から移動）：`apps/buyer-mcp/src/decision/rules.ts`
 - [ ] T048 [US1] `assess_article` ツール（理由・未確認事項・聞き返しの一問・購入理由を署名前に返す。US2 から移動）：`apps/buyer-mcp/src/tools/assess.ts`
+- [ ] T050 [US1] Claude Code に渡す買い手の指示（事実の抜き出し方、`assess_article` → `buy_article` の順、コードを外に出さない）をリポジトリに置く（US2 から移動。S1 の前提）：`docs/demo/buyer-prompt.md`、`.mcp.json` の例
+- [ ] T051b [US1] ⚠️人 S1 の入力（`NoPermission` の実行時エラーと関連コード）を用意する：`docs/demo/inputs/runtime/`
 - [ ] T039 [US1] stdio MCP サーバーと `search_articles`・`buy_article`（引用の実在確認を含む）：`apps/buyer-mcp/src/stdio.ts`、`apps/buyer-mcp/src/tools/buy.ts`
 - [ ] T040 [US1] 引用・記事の版・HCS の版ハッシュ・HashScan の取引リンクを一画面に出す表示：`apps/web/src/receipt/ReceiptView.tsx`
 - [ ] T041 [US1] ⚠️公開 提出用の販売者のサブネームを新しく取り、専用リゾルバーと記録（窓口・addr・payment-preference・agent-registration）を設定し、ERC-8004 の登録情報を新しい名前と窓口に更新するスクリプト。取得名と取引は README に記録：`scripts/register-seller.ts`
 - [ ] T042 [US1] ⚠️公開 API と販売 MCP を Workers のテスト環境にデプロイし、秘密を Wrangler secret で設定する。公開 URL が決まってから ENS の窓口を設定する：`apps/api/wrangler.jsonc`、`apps/seller-mcp/wrangler.jsonc`
 - [ ] T056 [US1] HCS 記録の確認（Mirror Node で topic・sequence・内容を照合して `sellable`。US3 から移動。公開環境の版には HCS の記録が要るため、FR-004）：`apps/api/src/articles/hcsConfirm.ts`
 - [ ] T057 [US1] ⚠️公開 HCS に版を書く著者用 CLI。途中で止まったら保存した送信 ID から再開（US3 から移動）：`scripts/publish-version.ts`
-- [ ] T043 [US1] 前提：T051a・T056・T057。公開環境に二記事の版 1 を HCS で確定して投入してから、公開網の疎通（実 ENS → 実販売 MCP → 実 402 → Hedera 着金 → 本文）。実行時間・失敗理由・CPU 時間を記録し、research R-09 に追記：`scripts/smoke-live.ts`、`docs/demo/test-log.md`
+- [ ] T043 [US1] 前提：T050・T051a・T051b・T056・T057。公開環境に二記事の版 1 を HCS で確定して投入してから、公開網の疎通（実 ENS → 実販売 MCP → 実 402 → Hedera 着金 → 本文）。実行時間・失敗理由・CPU 時間を記録し、research R-09 に追記：`scripts/smoke-live.ts`、`docs/demo/test-log.md`
 
 **Checkpoint**: quickstart S1 が公開環境で通る（完成の判定の一回目）
 
@@ -124,10 +127,8 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 ### Implementation for User Story 2
 
 - [ ] T049 [P] [US2] 販売 MCP の `ask_scope`：`apps/seller-mcp/src/tools/askScope.ts`
-- [ ] T050 [US2] Claude Code に渡す買い手の指示（事実の抜き出し方、`assess_article` → `buy_article` の順、コードを外に出さない）をリポジトリに置く：`docs/demo/buyer-prompt.md`、`.mcp.json` の例
-- [ ] T050a [US2] SC-009：実演の相談 4 件（実行時エラー・ビルドエラー・入力 A・入力 B）を各 5 回、Claude Code で事実の抜き出しから通し、LocalFacts の一致を記録する。一致しない相談は実演に使わず、入力を直す。`pnpm check` には入れない（LLM を呼ぶため）：`scripts/check-extraction.ts`、`docs/demo/test-log.md`
-- [ ] T051b [US2] ⚠️人 デモの入力（実行時エラー、同じ呼び出しを含むコードのビルドエラーとコンパイラ出力、入力 A・B）を用意する：`docs/demo/inputs/`
-
+- [ ] T051c [US2] ⚠️人 S2・S3 の入力（同じ呼び出しを含むコードのビルドエラーとコンパイラ出力、入力 A・B）を用意する：`docs/demo/inputs/`
+- [ ] T050a [US2] 前提：T051b・T051c。SC-009：実演の相談 4 件（実行時エラー・ビルドエラー・入力 A・入力 B）を各 5 回、Claude Code で事実の抜き出しから通し、LocalFacts の一致を記録する。一致しない相談は実演に使わず、入力を直す。`pnpm check` には入れない（LLM を呼ぶため）：`scripts/check-extraction.ts`、`docs/demo/test-log.md`
 **Checkpoint**: quickstart S1・S2・S3 が通る（完成の判定の二回目まで）
 
 ---
@@ -140,7 +141,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 
 ### Tests for User Story 3
 
-- [ ] T052 [P] [US3] 必須項目の欠落で 422、版の不変、HCS の内容不一致で 409、所有者以外の編集で 403、公開の途中で止めて再開しても同じ版が二重に記録されない（US3 AS5）：`tests/integration/articles.test.ts`
+- [ ] T052 [P] [US3] 必須項目の欠落で 422、版の不変、所有者以外の編集で 403（HCS の不一致と再開は US1 の T030a で確かめる）：`tests/integration/articles.test.ts`
 - [ ] T053 [P] [US3] Newman に投稿・改版・公開停止・HCS 確認を追加：`tests/postman/articles.postman_collection.json`
 
 ### Implementation for User Story 3
@@ -217,7 +218,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 
 - Phase 1 → Phase 2 → ストーリー。Phase 1・2 が終わるまでストーリーに入らない
 - US1（Phase 3）は US2・US3・US5・US4 の前提（注文・402・解決・署名を共有する）
-- US1 は、判断の規則と購入理由（T044・T046〜T048）、記事の本文（T051a）、HCS の確認と書き込み（T056・T057）を含む。公開環境の版には HCS の記録が要るため（FR-004）
+- US1 は、判断の規則と購入理由（T044・T046〜T048）、買い手の指示（T050）、S1 の入力（T051b）、記事の本文（T051a）、HCS の確認と書き込み（T030a・T056・T057）を含む。公開環境の版には HCS の記録が要るため（FR-004）
 - US2 は US1 の `assess_article`・`buy_article` と販売 MCP を使い、見送り・聞き返し・無料回答の経路と `ask_scope` を確かめる
 - US3 の残り（T052〜T055・T058〜T060）は US1 と独立に進められる。T051a の本文は US3 で投稿し直せる
 - US5 は US1 の解決（T035）と販売 MCP（T034）、US2 の `ask_scope`（T049）を使う
@@ -226,12 +227,15 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 
 ### 実装計画の日程との対応
 
+日程は実装計画の手順 1〜4 の並びから変えた（理由：着手の遅れ。12/4 19 時台 JST の時点で Phase 1 が未着手）。ENS の賞の必須条件である US5 を、US3・US4 より先に置く。US3・US4 は constitution VI の「削らないもの」なので、12/6 午後に収まらないと分かった時点で止めて相談する。
+
 | 日 | 内容 |
 |---|---|
-| 12/4 | Phase 1・2、US1（実装計画の手順 1：公開環境で一記事を買う） |
-| 12/4〜5 | US3・US4（手順 2：投稿・版の公開・再取得） |
-| 12/5 | US2・US5（手順 3：購入理由と販売エージェント、EAC） |
-| 12/6 | Phase 8（手順 4：比較と提出）。内部提出 23:00 JST |
+| 12/4 夜 | Phase 1（依存の承認 T002・T003・T008〜T011 を含む）、T051a（⚠️人）、Phase 2 の着手 |
+| 12/5 午前 | Phase 2 の残り、US1 のテストと実装（T030a・T044・T046〜T048・T050 を含む） |
+| 12/5 午後〜夜 | US1 の公開（T041・T042・T056・T057、⚠️公開）と S1 の公開網での疎通（T043） |
+| 12/6 午前 | US2（S2・S3、SC-009）、US5（ライブデモ。ENS の賞の必須条件） |
+| 12/6 午後 | US3・US4 の最小、Phase 8。内部提出 23:00 JST |
 
 ### Within Each User Story
 

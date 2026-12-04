@@ -39,7 +39,13 @@ pnpm check   # 型の再生成で差分ゼロ → 型検査 → biome ci → kni
 
 - 入力 A（権限エントリを添付）：`answer_free` で支出 0、または購入理由付きの `buy`
 - 入力 B（A から権限エントリだけを外す）：`ask_one`、質問は 1 つ、支出 0
-- 同じ入力で 5 回実行し、結果が 5 回とも同じ（SC-002）
+- 同じ LocalFacts と検証条件で判断を 5 回実行し、結果と理由の項目が 5 回とも同じ（SC-002。`tests/unit/buyer/decision.test.ts`）
+
+## S3b. 事実の抜き出しの再現性（SC-009、実演の前に 1 回）
+
+1. 実演の相談 4 件（実行時エラー・ビルドエラー・入力 A・入力 B）を、それぞれ 5 回 Claude Code で事実の抜き出しから通す（`scripts/check-extraction.ts`）
+2. 期待：正規化した LocalFacts が 5 回とも一致する。一致しない相談は実演に使わず、入力を直して再実行する
+3. 結果は `docs/demo/test-log.md` に残す。LLM を呼ぶため `pnpm check` には入れない
 
 ## S4. 投稿と版（US3）
 
