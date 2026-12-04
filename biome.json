@@ -10,7 +10,7 @@
       "!!**/.claude",
       "!!**/.agents",
       "!!**/.codegraph",
-      "!!**/.specify",
+      "!!**/.specify"
     ]
   },
   "formatter": {
