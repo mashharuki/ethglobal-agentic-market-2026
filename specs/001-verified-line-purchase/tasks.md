@@ -41,7 +41,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [x] T009 [P] ⚠️依存 `apps/api` に zod・@x402/core・@x402/hono・@x402/hedera・@hiero-ledger/sdk を入れる。依存の版は 2026-12-04 に承認済み（完全固定）。Knip のゲートを除外で通さないため、使う前の依存は入れず、最初に使うタスクで入れる。`zod` 4.6.7 → T022、`@x402/core`・`@x402/hono`・`@x402/hedera` 2.33.0 → T031、`@hiero-ledger/sdk` 2.90.1（`@x402/hedera` が固定している版に揃える）→ T070：`apps/api/package.json`
 - [x] T010 [P] ⚠️依存 `apps/seller-mcp` に MCP SDK・agents（McpAgent）・zod を入れ、hono を外すかを決める。依存の版は 2026-12-04 に承認済み（完全固定）。Knip のゲートを除外で通さないため、使う前の依存は入れず、最初に使うタスクで入れる。hono は外すと決め、外した（雛形は 501 を返す最小の Worker、型は `wrangler types` で生成）。`@modelcontextprotocol/sdk` 1.32.2・`agents` 0.34.1・`zod` 4.6.7 → T034：`apps/seller-mcp/package.json`
 - [x] T011 [P] ⚠️依存 `apps/web` に Privy・lism-css・viem を入れる。依存の版は 2026-12-04 に承認済み（完全固定）。Knip のゲートを除外で通さないため、使う前の依存は入れず、最初に使うタスクで入れる。`lism-css` 1.1.0 → T040、`@privy-io/react-auth` 3.52.2 → T059、`viem` 2.58.10 → T063：`apps/web/package.json`
-- [ ] T012 GitHub Actions の CI を作る。`.nvmrc` の Node、pnpm の frozen lockfile で `pnpm check` を実行し、公開網の鍵は使わない：`.github/workflows/ci.yml`
+- [x] T012 GitHub Actions の CI を作る。`.nvmrc` の Node、pnpm の frozen lockfile で `pnpm check` を実行し、公開網の鍵は使わない：`.github/workflows/ci.yml`
 - [x] T013 `pnpm check` を通し、jscpd の初回の結果を見て許容値を決め、`.jscpd.json` に書く（以降は増やさない）。2026-12-04 時点の雛形はどのファイルも最小トークン数（70）未満で分析対象が 0 件だったため、許容値は 5% で仮置きし、実装が入った最初の Checkpoint（Phase 2 の終わり）で決め直す：`.jscpd.json`
 
 **Checkpoint**: 空の状態で 9 項目のゲートがすべて通る
@@ -53,11 +53,11 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 **⚠️ CRITICAL**: ここが終わるまでストーリーの作業に入らない
 
 - [x] T014 契約案を `packages/openapi/backend.yaml`・`packages/openapi/mcp.yaml` に移し、`generate` で `packages/openapi/generated/{backend,mcp}.d.ts` を作る。`exports` を `./backend`・`./mcp` にする：`packages/openapi/`
-- [ ] T015 [P] ⚠️依存 `packages/shared` に zod（4.6.7、2026-12-04 に npm view で確認）を入れる（外部入力の検証と共有、constitution III）。Zod のスキーマ（VerificationConditions・Preview・Quote・Purchase・LocalFacts・Decision）を書き、`packages/openapi` の生成型と型が等価であることをコンパイル時のアサートで確かめる（型を手で二重に持たない）：`packages/shared/src/schemas.ts`
-- [ ] T016 [P] ⚠️依存 `packages/shared` に viem（2.58.10、同上）を入れる（ENS・ERC-8004 の読み取りと coinType 計算）。ENS の読み取り（`resolve(name, data)` で `agent-endpoint[mcp]`・addr（coinType は BigInt）・`payment-preference`・`agent-registration`）と ERC-7930 の復号を書く：`packages/shared/src/ens.ts`、`packages/shared/src/erc7930.ts`
-- [ ] T017 [P] ERC-8004 の登録簿の読み取りと、ENS との両方向の照合を書く：`packages/shared/src/erc8004.ts`
-- [ ] T018 [P] Mirror Node の読み取り（EVM アドレス→口座 ID、USDC の関連付け、取引の成功・送金元・送金先・額、HCS のメッセージ）を書く：`packages/shared/src/mirror.ts`
-- [ ] T019 [P] 共有部分の単体テスト（coinType が負にならない、ERC-7930 の復号、口座 ID の正規化、`consensus_timestamp` での前後比較）：`tests/unit/shared/*.test.ts`
+- [x] T015 [P] ⚠️依存 `packages/shared` に zod（4.6.7、2026-12-04 に npm view で確認）を入れる（外部入力の検証と共有、constitution III）。Zod のスキーマ（VerificationConditions・Preview・Quote・Purchase・LocalFacts・Decision）を書き、`packages/openapi` の生成型と型が等価であることをコンパイル時のアサートで確かめる（型を手で二重に持たない）：`packages/shared/src/schemas.ts`
+- [x] T016 [P] ⚠️依存 `packages/shared` に viem（2.58.10、同上）を入れる（ENS・ERC-8004 の読み取りと coinType 計算）。ENS の読み取り（`resolve(name, data)` で `agent-endpoint[mcp]`・addr（coinType は BigInt）・`payment-preference`・`agent-registration`）と ERC-7930 の復号を書く：`packages/shared/src/ens.ts`、`packages/shared/src/erc7930.ts` （2026-12-04 実測：Sepolia の ENSv2 で `getEnsText`・`getEnsAddress` を `universalResolverAddress` 付きで、`payment-preference` を `resolve(bytes,bytes)` 経由の ENSIP-24 `data(bytes32,string)` で読めた。`payment-preference` は text ではなく data レコード）
+- [x] T017 [P] ERC-8004 の登録簿の読み取りと、ENS との両方向の照合を書く：`packages/shared/src/erc8004.ts` （読み取りは Mirror Node の `contracts/call` 経由。コントラクトの書き込みは T041。`agentId` の出どころは T035 の未決事項を参照）
+- [x] T018 [P] Mirror Node の読み取り（EVM アドレス→口座 ID、USDC の関連付け、取引の成功・送金元・送金先・額、HCS のメッセージ）を書く：`packages/shared/src/mirror.ts`
+- [x] T019 [P] 共有部分の単体テスト（coinType が負にならない、ERC-7930 の復号、口座 ID の正規化、`consensus_timestamp` での前後比較）：`tests/unit/shared/*.test.ts` （ネットワークなし：ENS クライアントと Mirror Node の `fetch` を偽物にして検証。`tests/tsconfig.json` を足し、`typecheck` にテストも含めた）
 - [ ] T020 D1 のスキーマを data-model のとおりに作る（一意制約：処理中の注文、transactionId、版、nonce）：`apps/api/migrations/0001_init.sql`
 - [ ] T021 D1・R2 のバインディング、`nodejs_compat`、`compatibility_date` を設定する。`vars` に秘密を書かない：`apps/api/wrangler.jsonc`
 - [ ] T022 （承認済みの依存 `zod` 4.6.7 をこのタスクで入れる）Hono の Worker の骨組み：設定の検査、CORS（Vercel の origin と x402 のヘッダー）、ログから秘密・署名・本文を除くエラー処理：`apps/api/src/worker.ts`、`apps/api/src/config.ts`
@@ -92,7 +92,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [ ] T032 [US1] 検証 → 本文準備とハッシュ照合 → 復旧情報の保存 → 精算 → 購入権の原子的な記録 → 200（research R-13）。ファシリテーター障害は 503：`apps/api/src/payments/settle.ts`
 - [ ] T033 [US1] 有料ルート `GET /api/articles/{id}/versions/{version}/content` と無料検索 `GET /api/articles`：`apps/api/src/articles/routes.ts`
 - [ ] T034 [P] [US1] （承認済みの依存 `@modelcontextprotocol/sdk` 1.32.2・`agents` 0.34.1・`zod` 4.6.7 をこのタスクで入れる）販売 MCP の `/mcp`（McpAgent、Durable Objects）と `get_preview`・`get_quote`。Origin・要求サイズ・頻度の検査：`apps/seller-mcp/src/worker.ts`、`apps/seller-mcp/src/tools/preview.ts`、`apps/seller-mcp/wrangler.jsonc`
-- [ ] T035 [P] [US1] （承認済みの依存 `viem` 2.58.10（買い手） をこのタスクで入れる）`resolve_seller`（共有の ens・erc8004・mirror を使う）：`apps/buyer-mcp/src/discovery/resolveSeller.ts`
+- [ ] T035 [P] [US1] **未決**：`resolve_seller` は `ensName` だけを受け取るが、ENSIP-25 のキー `agent-registration[<登録簿>][<agentId>]` には `agentId` が入るので、名前だけでは身元を引けない。案：ENS の `agent-context`（ENSIP-26）に登録簿と `agentId` を JSON で置き（運営だけが書く）、買い手がそれを読んで両方向を確かめる。承認を得て `contracts/ens-records.md` に足す。 （承認済みの依存 `viem` 2.58.10（買い手） をこのタスクで入れる）`resolve_seller`（共有の ens・erc8004・mirror を使う）：`apps/buyer-mcp/src/discovery/resolveSeller.ts`
 - [ ] T036 [P] [US1] （承認済みの依存 `@hiero-ledger/sdk` 2.90.1（買い手） をこのタスクで入れる）`.env` の ECDSA 鍵での署名。鍵をログに出さず、ECDSA 以外は署名前に対応範囲を返す（R-15）：`apps/buyer-mcp/src/wallet/signer.ts`
 - [ ] T037 [US1] 署名前の照合 1〜5 と予算の確認：`apps/buyer-mcp/src/wallet/preflight.ts`
 - [ ] T038 [US1] 注文ごとの支出履歴（手元のファイル、鍵とは別）：`apps/buyer-mcp/src/ledger/spend.ts`
