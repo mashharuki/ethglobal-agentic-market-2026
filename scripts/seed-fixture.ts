@@ -25,7 +25,10 @@ import {
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const articlesDir = join(root, "docs/demo/articles");
-const ARTICLE_FILES = ["article-1-cancel-nopermission.md", "article-2-approve-beforereleasetime.md"];
+const ARTICLE_FILES = [
+  "article-1-cancel-nopermission.md",
+  "article-2-approve-beforereleasetime.md",
+];
 const BUCKET = "fetchdog-bodies";
 const DATABASE = "fetchdog";
 
@@ -187,7 +190,9 @@ function wrangler(args: string[]): void {
     encoding: "utf8",
   });
   if (result.status !== 0) {
-    throw new Error(`wrangler ${args.slice(0, 3).join(" ")} failed:\n${result.stdout}${result.stderr}`);
+    throw new Error(
+      `wrangler ${args.slice(0, 3).join(" ")} failed:\n${result.stdout}${result.stderr}`,
+    );
   }
 }
 
