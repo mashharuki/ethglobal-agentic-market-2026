@@ -1,9 +1,49 @@
 import { Hono } from "hono";
+import { cors } from "hono/cors";
+import { type AppConfig, ConfigError, loadConfig } from "./config";
+import { describeError } from "./errors";
 
-const app = new Hono();
+type Env = { Bindings: CloudflareBindings; Variables: { config: AppConfig; requestId: string } };
 
-app.get("/", (c) => {
-  return c.text("Hello Hono!");
-});
+// x402 v2 HTTP headers: the 402 challenge, the signed payment, and the settlement receipt.
+const X402_REQUEST_HEADERS = ["PAYMENT-SIGNATURE"];
+const X402_RESPONSE_HEADERS = ["PAYMENT-REQUIRED", "PAYMENT-RESPONSE"];
 
-export default app;
+export function createApp(): Hono<Env> {
+  const app = new Hono<Env>();
+
+  app.use("*", async (c, next) => {
+    c.set("requestId", crypto.randomUUID());
+    try {
+      c.set("config", loadConfig(c.env as unknown as Record<string, unknown>));
+    } catch (error) {
+      if (error instanceof ConfigError) {
+        return c.json({ error: "misconfigured", invalid: error.invalid }, 500);
+      }
+      throw error;
+    }
+    await next();
+  });
+
+  app.use("*", (c, next) =>
+    cors({
+      origin: (origin) => (c.var.config.allowedOrigins.includes(origin) ? origin : null),
+      allowHeaders: ["Authorization", "Content-Type", ...X402_REQUEST_HEADERS],
+      allowMethods: ["GET", "POST", "OPTIONS"],
+      exposeHeaders: X402_RESPONSE_HEADERS,
+      maxAge: 600,
+    })(c, next),
+  );
+
+  app.get("/health", (c) => c.json({ ok: true }));
+
+  app.notFound((c) => c.json({ error: "not_found" }, 404));
+
+  app.onError((error, c) => {
+    console.error(JSON.stringify(describeError(error, c.req.raw, c.var.requestId ?? "unknown")));
+    return c.json({ error: "internal_error", requestId: c.var.requestId }, 500);
+  });
+  return app;
+}
+
+export default createApp();
