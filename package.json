@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "description": "",
-  "main": "index.js",
   "scripts": {
     "generate": "pnpm --filter @fetchdog/openapi generate",
     "generate:check": "pnpm generate && git diff --exit-code packages/openapi/generated",
