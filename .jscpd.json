@@ -1,9 +1,18 @@
 {
   "threshold": 5,
   "reporters": ["console"],
-  "ignore": ["**/node_modules/**", "**/dist/**", "**/cdk.out/**", "**/.lake/**", "**/.serena/**"],
-  "format": ["typescript"],
+  "path": ["apps", "packages/shared"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/generated/**",
+    "**/tests/**/fixtures/**",
+    "**/worker-configuration.d.ts",
+    "apps/web/public/**"
+  ],
+  "format": ["typescript", "tsx"],
   "minLines": 8,
   "minTokens": 70,
-  "mode": "mild"
+  "mode": "mild",
+  "gitignore": true
 }
