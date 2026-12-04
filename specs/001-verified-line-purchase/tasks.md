@@ -89,7 +89,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [x] T028 [P] [US1] 402 → 署名 → 検証 → 本文のハッシュ照合 → 精算 → 200 の結合テスト。同時 2 回で送金 1 回・1 件は 409、精算直後の切断でも送金 1 回、障害時 503：`tests/integration/purchase.test.ts`
 - [x] T029 [P] [US1] Newman に未購入 402・購入後 200・障害時 503 を追加：`tests/postman/articles.postman_collection.json`
 - [x] T030 [P] [US1] 引用行が受け取った版の本文に実在するかを確かめる関数のテスト（関数は `apps/buyer-mcp/src/tools/citation.ts`。ハッシュ不一致・実在しない・短すぎる引用を区別して拒否する）：`tests/unit/buyer/citation.test.ts`
-- [ ] T030a [P] [US1] HCS の記録の確認と書き込みのテスト：Mirror Node の内容が保存した本文のハッシュと違えば 409 で `sellable` にならない（T056）、`publish-version` を途中で止めて再開しても同じ版が二重に記録されない（T057、US3 AS5）：`tests/integration/hcs-confirm.test.ts`、`tests/unit/scripts/publish-version.test.ts`
+- [x] T030a [P] [US1] HCS の記録の確認と書き込みのテスト：Mirror Node の内容が保存した本文のハッシュと違えば 409 で `sellable` にならない（T056）、`publish-version` を途中で止めて再開しても同じ版が二重に記録されない（T057、US3 AS5）：`tests/integration/hcs-confirm.test.ts`、`tests/unit/scripts/publish-version.test.ts`
 - [x] T044 [P] [US1] 決定的な規則のテスト（US2 から移動。US1 では買う経路と購入理由を先に通す）：同じ事実・検証条件で 5 回同じ結果と理由の項目、入力 A → `answer_free` か理由付き `buy`、入力 B → `ask_one`（質問 1 つ）、ビルドエラー → `skip`：`tests/unit/buyer/decision.test.ts`
 
 ### Implementation for User Story 1
@@ -112,8 +112,8 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
   - 画面は[照合デモの「購入記録の見本」](../../docs/design/fetchdog/pages/landing.jsx)を参照する。引用、版、著者、支出、取引のまとまりを参考にし、上記の HCS と HashScan の情報を表示する。
 - [ ] T041 [US1] ⚠️公開 提出用の親の名前（`<親の名前>.eth`）を新しく取る。`register-seller` は、親の名前の下に著者のサブネーム（`<著者>.<親の名前>.eth`）を作り、専用リゾルバーと記録（窓口・addr・payment-preference・agent-registration）を設定し、ERC-8004 の登録情報を新しい名前と窓口に更新する（FR-026）。同じスクリプトで 2 人目の著者のサブネームを作れることを確かめる（動画では見せなくてよい）。取得名と取引は README に記録。取得した名前と agentId で `docs/*.drawio` の仮の値（`<著者>.<親の名前>`・`#<agentId>`）を差し替え、書き出した画像も更新する：`scripts/register-seller.ts`、`docs/*.drawio`
 - [ ] T042 [US1] ⚠️公開 API と販売 MCP を Workers のテスト環境にデプロイし、秘密を Wrangler secret で設定する。公開 URL が決まってから ENS の窓口を設定する：`apps/api/wrangler.jsonc`、`apps/seller-mcp/wrangler.jsonc`
-- [ ] T056 [US1] HCS 記録の確認（Mirror Node で topic・sequence・内容を照合して `sellable`。US3 から移動。公開環境の版には HCS の記録が要るため、FR-004）：`apps/api/src/articles/hcsConfirm.ts`
-- [ ] T057 [US1] ⚠️公開 HCS に版を書く著者用 CLI。途中で止まったら保存した送信 ID から再開（US3 から移動）：`scripts/publish-version.ts`
+- [x] T056 [US1] HCS 記録の確認（Mirror Node で topic・sequence・内容を照合して `sellable`。US3 から移動。公開環境の版には HCS の記録が要るため、FR-004）。著者の認証は差し込み口（`AuthorVerifier`）だけ作り、Privy の検証は T054。それまで著者のルートは 401：`apps/api/src/articles/hcsConfirm.ts`
+- [ ] T057 [US1] ⚠️公開 HCS に版を書く著者用 CLI。途中で止まったら保存した送信 ID から再開（US3 から移動）。**進捗**：再開と二重記録の防止の中核は `scripts/lib/publish.ts` に実装してテスト済み（T030a）。残り：HCS へ実際に送る部分と CLI の入口。ルートの `scripts` から `@hiero-ledger/sdk` を使うための**依存の承認が要る**（承認済みは買い手と API のみ）：`scripts/publish-version.ts`
 - [ ] T043 [US1] 前提：T050・T051a・T051b・T056・T057。公開環境に二記事の版 1 を HCS で確定して投入してから、公開網の疎通（実 ENS → 実販売 MCP → 実 402 → Hedera 着金 → 本文）。実行時間・失敗理由・CPU 時間を記録し、research R-09 に追記する。T041 で作った 2 人目の著者のサブネームも解決し、窓口・受け取り先・資産・身元が引けた結果を同じ記録に残す（FR-026、動画では見せない）：`scripts/smoke-live.ts`、`docs/demo/test-log.md`
 
 **Checkpoint**: quickstart S1 が公開環境で通る（完成の判定の一回目）

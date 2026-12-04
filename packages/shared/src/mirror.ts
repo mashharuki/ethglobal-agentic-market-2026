@@ -208,14 +208,42 @@ export async function getHcsMessage(
     `/api/v1/topics/${topic}/messages/${sequence}`,
     hcsMessageSchema,
   );
-  if (!result) return null;
-  const bytes = Uint8Array.from(atob(result.message), (c) => c.charCodeAt(0));
+  return result ? decodeHcs(result) : null;
+}
+
+const hcsListSchema = z.object({
+  messages: z.array(hcsMessageSchema),
+  links: z.object({ next: z.string().nullable().optional() }).optional(),
+});
+
+const decodeHcs = (m: z.infer<typeof hcsMessageSchema>): HcsMessage => {
+  const bytes = Uint8Array.from(atob(m.message), (c) => c.charCodeAt(0));
   return {
-    topicId: result.topic_id,
-    sequence: result.sequence_number,
-    consensusTimestamp: result.consensus_timestamp,
+    topicId: m.topic_id,
+    sequence: m.sequence_number,
+    consensusTimestamp: m.consensus_timestamp,
     message: new TextDecoder().decode(bytes),
   };
+};
+
+/**
+ * One page of a topic's messages, newest first. `next` is the path of the following page, or
+ * null on the last page. Used to look for a record that may already exist before writing one.
+ */
+export async function listHcsMessages(
+  client: MirrorClient,
+  topicId: string,
+  options: { limit?: number; nextPath?: string } = {},
+): Promise<{ messages: HcsMessage[]; next: string | null }> {
+  const topic = normalizeAccountId(topicId);
+  const path =
+    options.nextPath ?? `/api/v1/topics/${topic}/messages?order=desc&limit=${options.limit ?? 100}`;
+  if (!path.startsWith(`/api/v1/topics/${topic}/messages`)) {
+    throw new MirrorError("unexpected next link from the mirror node");
+  }
+  const result = await request(client, path, hcsListSchema);
+  if (!result) return { messages: [], next: null };
+  return { messages: result.messages.map(decodeHcs), next: result.links?.next ?? null };
 }
 
 const contractCallSchema = z.object({ result: z.string() });

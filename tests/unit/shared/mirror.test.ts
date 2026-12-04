@@ -7,6 +7,7 @@ import {
   getHcsMessage,
   getTokenTransfers,
   isTokenAssociated,
+  listHcsMessages,
   MirrorError,
   normalizeAccountId,
   toMirrorTransactionId,
@@ -217,5 +218,47 @@ describe("createMirrorClient and `this` (Workers: Illegal invocation)", () => {
     } as unknown as typeof fetch;
     const client = createMirrorClient(BASE, strictFetch);
     expect(await isTokenAssociated(client, "0.0.7", "0.0.429274")).toBe(true);
+  });
+});
+
+describe("listing topic messages", () => {
+  const b64 = (text: string) => btoa(text);
+  const page = (sequences: number[], next: string | null) => ({
+    messages: sequences.map((n) => ({
+      message: b64(`m${n}`),
+      consensus_timestamp: `1700000000.${String(n).padStart(9, "0")}`,
+      sequence_number: n,
+      topic_id: "0.0.55",
+    })),
+    links: { next },
+  });
+
+  it("returns a page newest first with the link to the next page", async () => {
+    const client = createMirrorClient(
+      BASE,
+      fakeFetch({
+        "/api/v1/topics/0.0.55/messages?order=desc&limit=2": () =>
+          jsonResponse(
+            page([5, 4], "/api/v1/topics/0.0.55/messages?order=desc&limit=2&sequencenumber=lt:4"),
+          ),
+        "/api/v1/topics/0.0.55/messages?order=desc&limit=2&sequencenumber=lt:4": () =>
+          jsonResponse(page([3], null)),
+      }),
+    );
+    const first = await listHcsMessages(client, "0.0.55", { limit: 2 });
+    expect(first.messages.map((m) => m.message)).toEqual(["m5", "m4"]);
+    expect(first.next).toBe(
+      "/api/v1/topics/0.0.55/messages?order=desc&limit=2&sequencenumber=lt:4",
+    );
+    const second = await listHcsMessages(client, "0.0.55", { nextPath: first.next ?? "" });
+    expect(second).toMatchObject({ next: null });
+    expect(second.messages.map((m) => m.sequence)).toEqual([3]);
+  });
+
+  it("refuses a next link that points somewhere else", async () => {
+    const client = createMirrorClient(BASE, fakeFetch({}));
+    await expect(
+      listHcsMessages(client, "0.0.55", { nextPath: "/api/v1/accounts/0.0.7" }),
+    ).rejects.toThrow(MirrorError);
   });
 });

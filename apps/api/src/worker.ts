@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { articleRoutes } from "./articles/routes";
+import { type AuthorVerifier, rejectAllAuthors } from "./auth/author";
 import { type AppConfig, ConfigError, loadConfig } from "./config";
 import { describeError } from "./errors";
 import { createPaymentServers } from "./payments/server";
@@ -11,7 +12,11 @@ type Env = { Bindings: CloudflareBindings; Variables: { config: AppConfig; reque
 const X402_REQUEST_HEADERS = ["PAYMENT-SIGNATURE"];
 const X402_RESPONSE_HEADERS = ["PAYMENT-REQUIRED", "PAYMENT-RESPONSE"];
 
-export function createApp(): Hono<Env> {
+export interface AppOptions {
+  verifyAuthor?: AuthorVerifier;
+}
+
+export function createApp({ verifyAuthor = rejectAllAuthors }: AppOptions = {}): Hono<Env> {
   const app = new Hono<Env>();
 
   app.use("*", async (c, next) => {
@@ -30,7 +35,13 @@ export function createApp(): Hono<Env> {
   app.use("*", (c, next) =>
     cors({
       origin: (origin) => (c.var.config.allowedOrigins.includes(origin) ? origin : null),
-      allowHeaders: ["Authorization", "Content-Type", ...X402_REQUEST_HEADERS],
+      allowHeaders: [
+        "Authorization",
+        "Content-Type",
+        "X-Buyer-Account",
+        "X-Order-Id",
+        ...X402_REQUEST_HEADERS,
+      ],
       allowMethods: ["GET", "POST", "OPTIONS"],
       exposeHeaders: X402_RESPONSE_HEADERS,
       maxAge: 600,
@@ -38,7 +49,7 @@ export function createApp(): Hono<Env> {
   );
 
   app.get("/health", (c) => c.json({ ok: true }));
-  app.route("/api/articles", articleRoutes(createPaymentServers()));
+  app.route("/api/articles", articleRoutes({ servers: createPaymentServers(), verifyAuthor }));
 
   app.notFound((c) => c.json({ error: "not_found" }, 404));
 

@@ -13,6 +13,8 @@ const ConfigSchema = z.object({
   PAYMENT_NETWORK: z.string().default("hedera:testnet"),
   /** Mirror Node base URL: reads of accounts, transactions and HCS messages. */
   HEDERA_MIRROR_NODE_URL: z.string().optional(),
+  /** The HCS topic that holds version records. Only records on this topic make a version sellable. */
+  HCS_TOPIC_ID: z.string().optional(),
 });
 
 export interface PaymentConfig {
@@ -26,6 +28,8 @@ export interface AppConfig {
   allowedOrigins: string[];
   /** null until FACILITATOR_URL, PAYMENT_ASSET and HEDERA_MIRROR_NODE_URL are all set. */
   payment: PaymentConfig | null;
+  /** null until HCS_TOPIC_ID is set; confirming a version record answers 503 until then. */
+  hcsTopicId: string | null;
 }
 
 export class ConfigError extends Error {
@@ -51,7 +55,11 @@ export function loadConfig(env: Record<string, unknown>): AppConfig {
       throw new ConfigError(["ALLOWED_ORIGINS"]);
     }
   }
-  return { allowedOrigins, payment: loadPaymentConfig(parsed.data) };
+  const hcsTopicId = parsed.data.HCS_TOPIC_ID ?? null;
+  if (hcsTopicId !== null && !/^\d+\.\d+\.\d+$/.test(hcsTopicId)) {
+    throw new ConfigError(["HCS_TOPIC_ID"]);
+  }
+  return { allowedOrigins, payment: loadPaymentConfig(parsed.data), hcsTopicId };
 }
 
 const isHttpUrl = (value: string): boolean => {

@@ -1,11 +1,14 @@
 import type { Preview } from "@fetchdog/shared";
 import { VerificationConditionsSchema } from "@fetchdog/shared";
 import { Hono } from "hono";
+import { z } from "zod";
+import { type AuthorVerifier, bearerToken } from "../auth/author";
 import type { AppConfig } from "../config";
 import { createQuote } from "../payments/quote";
 import type { PaymentServers } from "../payments/server";
 import { type PayOutcome, payForOrder } from "../payments/settle";
-import { listSellable } from "../storage/d1";
+import { getVersion, listSellable } from "../storage/d1";
+import { confirmHcsRecord } from "./hcsConfirm";
 
 // Free search and the paid content route (x402). Search never touches the facilitator, so it keeps
 // working while payments are unavailable (FR-020).
@@ -14,7 +17,18 @@ type Env = { Bindings: CloudflareBindings; Variables: { config: AppConfig; reque
 
 const MAX_QUERY_LENGTH = 200;
 
-export function articleRoutes(servers: PaymentServers, now: () => Date = () => new Date()) {
+export interface ArticleRouteDeps {
+  servers: PaymentServers;
+  verifyAuthor: AuthorVerifier;
+  now?: () => Date;
+}
+
+const HcsRefBody = z.object({
+  topicId: z.string().regex(/^\d+\.\d+\.\d+$/),
+  sequence: z.number().int().min(1),
+});
+
+export function articleRoutes({ servers, verifyAuthor, now = () => new Date() }: ArticleRouteDeps) {
   const routes = new Hono<Env>();
 
   routes.get("/", async (c) => {
@@ -55,6 +69,11 @@ export function articleRoutes(servers: PaymentServers, now: () => Date = () => n
     const articleId = c.req.param("id");
     const version = Number(c.req.param("version"));
     if (!Number.isInteger(version) || version < 1) return c.json({ error: "invalid_version" }, 400);
+
+    // A version that cannot be sold is a 404 whether or not the facilitator is reachable.
+    const sellable = await getVersion(c.env.DB, articleId, version);
+    if (sellable === null || sellable.state !== "sellable")
+      return c.json({ error: "not_found" }, 404);
 
     let server: Awaited<ReturnType<PaymentServers>>;
     try {
@@ -124,6 +143,39 @@ export function articleRoutes(servers: PaymentServers, now: () => Date = () => n
         return c.json({ error: outcome.error }, 503);
       case "server_error":
         return c.json({ error: "internal_error", requestId: c.var.requestId }, 500);
+    }
+  });
+
+  // The author's CLI wrote the version record to HCS; the API checks it on the Mirror Node before
+  // the version can be sold. Needs an author; the version must belong to them.
+  routes.post("/:id/versions/:version/hcs", async (c) => {
+    const token = bearerToken(c.req.header("Authorization"));
+    const author = token === null ? null : await verifyAuthor(token);
+    if (author === null) return c.json({ error: "unauthorized" }, 401);
+    const { payment, hcsTopicId } = c.var.config;
+    if (payment === null || hcsTopicId === null) {
+      return c.json({ error: "hcs_not_configured" }, 503);
+    }
+    const version = Number(c.req.param("version"));
+    const body = HcsRefBody.safeParse(await c.req.json().catch(() => null));
+    if (!Number.isInteger(version) || version < 1 || !body.success) {
+      return c.json({ error: "invalid_request" }, 400);
+    }
+    const outcome = await confirmHcsRecord(
+      { db: c.env.DB, bodies: c.env.BODIES, mirrorUrl: payment.mirrorUrl, topicId: hcsTopicId },
+      { authorId: author.authorId, articleId: c.req.param("id"), version, ...body.data },
+    );
+    switch (outcome.kind) {
+      case "sellable":
+        return c.json({ state: "sellable" }, 200);
+      case "not_found":
+        return c.json({ error: "not_found" }, 404);
+      case "forbidden":
+        return c.json({ error: "forbidden" }, 403);
+      case "mismatch":
+        return c.json({ error: "hcs_mismatch", reason: outcome.reason }, 409);
+      case "unavailable":
+        return c.json({ error: outcome.reason }, 503);
     }
   });
 
