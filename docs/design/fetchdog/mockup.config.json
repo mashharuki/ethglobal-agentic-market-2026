@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 2,
+  "title": "FetchDog",
+  "imports": [
+    "lucide-react",
+    "motion"
+  ],
+  "pages": {
+    "landing": {
+      "label": "エラーと記事の照合",
+      "category": "FetchDog",
+      "order": 10
+    },
+    "blog": {
+      "label": "技術ブログの記事一覧",
+      "category": "FetchDog",
+      "order": 20
+    },
+    "article": {
+      "label": "記事の無料プレビュー",
+      "category": "FetchDog",
+      "order": 30
+    }
+  }
+}

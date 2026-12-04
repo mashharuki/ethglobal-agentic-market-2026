@@ -1,0 +1,28 @@
+@layer lism-custom {
+  .c--blog {
+    font-feature-settings: "palt" 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .c--blog :focus-visible {
+    outline: solid var(--brand);
+    outline-offset: var(--s5);
+  }
+
+  .c--blogSearch:focus-within {
+    outline: solid var(--brand);
+    outline-offset: var(--s5);
+  }
+
+  .c--blogSearch input:focus-visible {
+    outline: none;
+  }
+
+  .c--blogScope > li {
+    list-style: disc;
+  }
+
+  .c--articleDetailsToggle {
+    cursor: pointer;
+  }
+}
