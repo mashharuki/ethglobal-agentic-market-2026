@@ -5,15 +5,12 @@
       "**",
       "!!**/node_modules",
       "!!**/dist",
-      "!!**/cdk.out",
-      "!!**/.lake",
       "!!**/.pnpm-store",
       "!!**/.serena",
-      "!!**/.kiro",
-      "!!**/comparison/cdk-nag/results",
-      "!!**/slides",
-      "!!**/packages/site",
-      "!!**/.claude"
+      "!!**/.claude",
+      "!!**/.agents",
+      "!!**/.codegraph",
+      "!!**/.specify",
     ]
   },
   "formatter": {
