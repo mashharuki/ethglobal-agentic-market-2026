@@ -1,3 +1,4 @@
+# 反映済み（2026-12-04、T014）。以後の正本は packages/openapi/backend.yaml。ここは spec 段階の記録として残し、編集しない。
 # 契約案。実装時に packages/openapi/backend.yaml へ反映し、型を生成する。
 # 初版（実装計画の packages/openapi/backend.yaml）に、実装計画「API契約とCI」の差分を加えたもの。
 openapi: 3.1.0

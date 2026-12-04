@@ -1,0 +1,191 @@
+# 正本（T014 で specs/001-verified-line-purchase/contracts/backend.yaml から反映）。型は pnpm generate で generated/ に生成する。
+# 初版（実装計画の packages/openapi/backend.yaml）に、実装計画「API契約とCI」の差分を加えたもの。
+openapi: 3.1.0
+info: { title: Technical Blog Resource API, version: 0.2.0 }
+paths:
+  /api/articles:
+    get:
+      operationId: searchArticles
+      summary: 公開プレビューの検索（コードは送らない）
+      parameters:
+        - { in: query, name: q, schema: { type: string } }
+      responses:
+        '200':
+          description: Public previews
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Preview' } } } }
+    post:
+      operationId: createArticle
+      security: [{ Author: [] }]
+      requestBody: { $ref: '#/components/requestBodies/Manuscript' }
+      responses:
+        '201': { $ref: '#/components/responses/VersionStored' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/articles/{id}:
+    parameters: [{ $ref: '#/components/parameters/ArticleId' }]
+    put:
+      operationId: createRevision
+      security: [{ Author: [] }]
+      requestBody: { $ref: '#/components/requestBodies/Manuscript' }
+      responses:
+        '201': { $ref: '#/components/responses/VersionStored' }
+        '403': { description: Not the article owner }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      operationId: unlistArticle
+      security: [{ Author: [] }]
+      responses:
+        '204': { description: Removed from listings. Purchased versions remain. }
+  /api/articles/{id}/versions/{version}/hcs:
+    parameters: [{ $ref: '#/components/parameters/ArticleId' }, { $ref: '#/components/parameters/Version' }]
+    post:
+      operationId: confirmHcsRecord
+      summary: 著者 CLI が HCS に書いた記録を登録。API は Mirror Node で内容を照合してから販売可にする
+      security: [{ Author: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/HcsRef' } } }
+      responses:
+        '200': { description: Sellable, content: { application/json: { schema: { $ref: '#/components/schemas/Preview' } } } }
+        '409': { description: Hash or topic mismatch on Mirror Node }
+  /api/articles/{id}/versions/{version}/content:
+    parameters: [{ $ref: '#/components/parameters/ArticleId' }, { $ref: '#/components/parameters/Version' }]
+    get:
+      operationId: readVersion
+      summary: x402 の有料ルート。未払いは 402、検証→本文準備→ハッシュ照合→精算→200
+      parameters:
+        - { name: PAYMENT-SIGNATURE, in: header, schema: { type: string } }
+        - { name: X-Order-Id, in: header, schema: { type: string } }
+      responses:
+        '200':
+          description: Purchased version
+          headers: { PAYMENT-RESPONSE: { schema: { type: string }, description: Base64 settlement result } }
+          content: { application/json: { schema: { $ref: '#/components/schemas/Purchase' } } }
+        '402':
+          description: x402 v2 payment requirements bound to an order
+          headers: { PAYMENT-REQUIRED: { required: true, schema: { type: string } } }
+          content: { application/json: { schema: { $ref: '#/components/schemas/Quote' } } }
+        '409': { description: Concurrent order in progress for the same buyer and version }
+        '503': { description: Facilitator unavailable. Redeem and free search still work }
+  /api/redeem/challenge:
+    post:
+      operationId: issueRedeemChallenge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [articleId, version, transactionId]
+              properties: { articleId: { type: string }, version: { type: integer }, transactionId: { type: string } }
+      responses:
+        '201': { description: One-time challenge, content: { application/json: { schema: { $ref: '#/components/schemas/RedeemChallenge' } } } }
+  /api/redeem:
+    post:
+      operationId: redeem
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/RedeemRequest' } } }
+      responses:
+        '200': { description: Same version, no payment, content: { application/json: { schema: { $ref: '#/components/schemas/Purchase' } } } }
+        '401': { description: Challenge expired }
+        '402': { description: Not purchased }
+        '403': { description: Signature from a different key }
+        '404': { description: No purchase record for the transaction }
+        '409': { description: Challenge already consumed }
+  /api/transactions:
+    get:
+      operationId: listPublicTransactions
+      summary: 公開デモ用の過去の製品取引（日時・記事版・取引リンクのみ。本文・署名は含めない）
+      responses:
+        '200': { description: Public transactions, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/PublicTransaction' } } } } }
+components:
+  securitySchemes:
+    Author: { type: http, scheme: bearer, bearerFormat: JWT, description: Privy access token }
+  parameters:
+    ArticleId: { name: id, in: path, required: true, schema: { type: string } }
+    Version: { name: version, in: path, required: true, schema: { type: integer, minimum: 1 } }
+  schemas:
+    VerificationConditions:
+      type: object
+      required: [sdk, sdkVersion, environment, operation, evidenceKinds, exclusions]
+      properties:
+        sdk: { type: string }
+        sdkVersion: { type: string }
+        environment: { type: string }
+        operation: { type: string, description: Method and argument shape }
+        evidenceKinds: { type: array, minItems: 1, items: { type: string } }
+        exclusions: { type: array, items: { type: string }, description: e.g. build-time errors }
+    Preview:
+      type: object
+      required: [id, version, title, sellerEnsName, conditions, priceAtomic, bodySha256, hcs]
+      properties:
+        id: { type: string }
+        version: { type: integer }
+        title: { type: string }
+        sellerEnsName: { type: string }
+        conditions: { $ref: '#/components/schemas/VerificationConditions' }
+        priceAtomic: { type: string, pattern: '^[0-9]+$' }
+        bodySha256: { type: string, pattern: '^[0-9a-f]{64}$' }
+        hcs: { $ref: '#/components/schemas/HcsRef' }
+    HcsRef:
+      type: object
+      required: [topicId, sequence]
+      properties: { topicId: { type: string }, sequence: { type: integer }, consensusTimestamp: { type: string } }
+    Quote:
+      type: object
+      required: [orderId, articleId, version, bodySha256, priceAtomic, asset, network, payTo]
+      properties:
+        orderId: { type: string }
+        articleId: { type: string }
+        version: { type: integer }
+        bodySha256: { type: string }
+        priceAtomic: { type: string }
+        asset: { type: string }
+        network: { type: string }
+        payTo: { type: string, description: Must equal ENS payTo and ERC-8004 agentWallet }
+    Purchase:
+      type: object
+      required: [articleId, version, markdown, bodySha256, transactionId, hcs]
+      properties:
+        articleId: { type: string }
+        version: { type: integer }
+        markdown: { type: string }
+        bodySha256: { type: string }
+        transactionId: { type: string }
+        hcs: { $ref: '#/components/schemas/HcsRef' }
+    RedeemChallenge:
+      type: object
+      required: [nonce, message, expiresAt]
+      properties: { nonce: { type: string }, message: { type: string, description: Includes article version, origin and expiry }, expiresAt: { type: string, format: date-time } }
+    RedeemRequest:
+      type: object
+      required: [nonce, transactionId, publicKey, signature]
+      properties: { nonce: { type: string }, transactionId: { type: string }, publicKey: { type: string }, signature: { type: string } }
+    PublicTransaction:
+      type: object
+      required: [articleId, version, transactionId, consensusTimestamp]
+      properties: { articleId: { type: string }, version: { type: integer }, transactionId: { type: string }, consensusTimestamp: { type: string } }
+    ValidationErrorBody:
+      type: object
+      required: [missing]
+      properties: { missing: { type: array, items: { type: string } } }
+  requestBodies:
+    Manuscript:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [title, conditions, priceAtomic, markdown]
+            properties:
+              title: { type: string }
+              conditions: { $ref: '#/components/schemas/VerificationConditions' }
+              priceAtomic: { type: string, pattern: '^[0-9]+$' }
+              markdown: { type: string }
+  responses:
+    VersionStored:
+      description: Version stored; not sellable until the HCS record is confirmed
+      content: { application/json: { schema: { type: object, required: [id, version, bodySha256], properties: { id: { type: string }, version: { type: integer }, bodySha256: { type: string } } } } }
+    ValidationError:
+      description: Missing verification conditions
+      content: { application/json: { schema: { $ref: '#/components/schemas/ValidationErrorBody' } } }

@@ -14,7 +14,9 @@
       "!!**/*.md",
       "!!specs",
       "!!docs",
-      "!!apps/web/public"
+      "!!apps/web/public",
+      "!!**/generated",
+      "!!packages/openapi/*.yaml"
     ]
   },
   "formatter": {

@@ -1,3 +1,4 @@
+# 反映済み（2026-12-04、T014）。以後の正本は packages/openapi/mcp.yaml。ここは spec 段階の記録として残し、編集しない。
 # 契約案。実装時に packages/openapi/mcp.yaml へ反映する。x-mcp-tools の owner がツールの所属。
 openapi: 3.1.0
 info: { title: Technical Blog MCP Tool Schemas, version: 0.2.0 }

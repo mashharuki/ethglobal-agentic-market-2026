@@ -1,0 +1,101 @@
+# 正本（T014 で specs/001-verified-line-purchase/contracts/mcp.yaml から反映）。型は pnpm generate で generated/ に生成する。
+openapi: 3.1.0
+info: { title: Technical Blog MCP Tool Schemas, version: 0.2.0 }
+paths: {}
+x-mcp-tools:
+  # 販売 MCP（Cloudflare Workers、/mcp、Streamable HTTP）。公開情報だけを扱い、支払い操作を持たない
+  get_preview:
+    owner: seller
+    inputSchema: { type: object, required: [articleId], properties: { articleId: { type: string }, version: { type: integer } } }
+    outputSchema: { $ref: './backend.yaml#/components/schemas/Preview' }
+  ask_scope:
+    owner: seller
+    description: 対象の版・操作・対象外についての質問に、検証条件の項目を根拠に答える。未検証は unverified
+    inputSchema: { type: object, required: [articleId, version, question], properties: { articleId: { type: string }, version: { type: integer }, question: { type: string } } }
+    outputSchema:
+      type: object
+      required: [answer, status, sourceFields]
+      properties:
+        answer: { type: string }
+        status: { enum: [verified, excluded, unverified] }
+        sourceFields: { type: array, items: { type: string } }
+  get_quote:
+    owner: seller
+    inputSchema: { type: object, required: [articleId, version], properties: { articleId: { type: string }, version: { type: integer } } }
+    outputSchema:
+      type: object
+      required: [articleId, version, priceAtomic, contentUrl]
+      properties: { articleId: { type: string }, version: { type: integer }, priceAtomic: { type: string }, contentUrl: { type: string, format: uri } }
+  # 買い手 MCP（開発者の PC、stdio）。コードとエラーは手元に留める
+  resolve_seller:
+    owner: buyer
+    inputSchema: { type: object, required: [ensName], properties: { ensName: { type: string } } }
+    outputSchema: { $ref: '#/components/schemas/SellerResolution' }
+  search_articles:
+    owner: buyer
+    inputSchema: { type: object, required: [query], properties: { query: { type: string, description: Search terms only. No local source code } } }
+    outputSchema: { type: object, required: [articles], properties: { articles: { type: array, items: { $ref: './backend.yaml#/components/schemas/Preview' } } } }
+  assess_article:
+    owner: buyer
+    description: 事実と検証条件を決定的な規則で照合し、4 つの結果の 1 つを返す（research R-04）
+    inputSchema:
+      type: object
+      required: [facts, articleId, version, budgetAtomic]
+      properties:
+        facts: { $ref: '#/components/schemas/LocalFacts' }
+        articleId: { type: string }
+        version: { type: integer }
+        budgetAtomic: { type: string }
+    outputSchema: { $ref: '#/components/schemas/Decision' }
+  buy_article:
+    owner: buyer
+    description: 名前・身元・402 の宛先が一致し、予算内のときだけ署名する。不一致は署名 0 回で理由を返す
+    inputSchema: { type: object, required: [articleId, version, maxAmountAtomic], properties: { articleId: { type: string }, version: { type: integer }, maxAmountAtomic: { type: string } } }
+    outputSchema:
+      oneOf:
+        - { $ref: './backend.yaml#/components/schemas/Purchase' }
+        - { type: object, required: [stopped, reason], properties: { stopped: { const: true }, reason: { type: string } } }
+  redeem_article:
+    owner: buyer
+    inputSchema: { type: object, required: [articleId, version, transactionId], properties: { articleId: { type: string }, version: { type: integer }, transactionId: { type: string } } }
+    outputSchema: { $ref: './backend.yaml#/components/schemas/Purchase' }
+components:
+  schemas:
+    LocalFacts:
+      type: object
+      required: [errorKind, sdk, sdkVersion]
+      properties:
+        errorKind: { enum: [runtime, build, unknown] }
+        method: { type: string }
+        argumentShape: { type: string }
+        errorName: { type: string }
+        sdk: { type: string }
+        sdkVersion: { type: string }
+        attachedPermissionInfo: { enum: [present, absent, not_applicable] }
+    Decision:
+      type: object
+      required: [outcome, reasons]
+      properties:
+        outcome: { enum: [answer_free, ask_one, buy, skip] }
+        reasons: { type: array, items: { type: object, required: [field, result], properties: { field: { type: string }, result: { enum: [match, mismatch, excluded, unknown] } } } }
+        question: { type: string, description: Only for ask_one }
+        purchaseReason: { type: string, description: Only for buy. What the body lets the buyer verify }
+        unknowns: { type: array, items: { type: string } }
+        priceAtomic: { type: string }
+    SellerResolution:
+      type: object
+      required: [ensName, mcpEndpoint, payTo, paymentPreference, identity]
+      properties:
+        ensName: { type: string }
+        mcpEndpoint: { type: string, format: uri }
+        payTo: { type: object, required: [evmAddress, hederaAccountId], properties: { evmAddress: { type: string }, hederaAccountId: { type: string } } }
+        paymentPreference: { type: object, required: [chainId, asset], properties: { chainId: { type: integer }, asset: { type: string } } }
+        identity:
+          type: object
+          required: [registry, agentId, ensToRegistry, registryToEns, walletMatchesPayTo]
+          properties:
+            registry: { type: string }
+            agentId: { type: string }
+            ensToRegistry: { type: boolean }
+            registryToEns: { type: boolean }
+            walletMatchesPayTo: { type: boolean }

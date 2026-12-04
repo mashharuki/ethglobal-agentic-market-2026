@@ -52,7 +52,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 
 **⚠️ CRITICAL**: ここが終わるまでストーリーの作業に入らない
 
-- [ ] T014 契約案を `packages/openapi/backend.yaml`・`packages/openapi/mcp.yaml` に移し、`generate` で `packages/openapi/generated/{backend,mcp}.d.ts` を作る。`exports` を `./backend`・`./mcp` にする：`packages/openapi/`
+- [x] T014 契約案を `packages/openapi/backend.yaml`・`packages/openapi/mcp.yaml` に移し、`generate` で `packages/openapi/generated/{backend,mcp}.d.ts` を作る。`exports` を `./backend`・`./mcp` にする：`packages/openapi/`
 - [ ] T015 [P] ⚠️依存 `packages/shared` に zod（4.6.7、2026-12-04 に npm view で確認）を入れる（外部入力の検証と共有、constitution III）。Zod のスキーマ（VerificationConditions・Preview・Quote・Purchase・LocalFacts・Decision）を書き、`packages/openapi` の生成型と型が等価であることをコンパイル時のアサートで確かめる（型を手で二重に持たない）：`packages/shared/src/schemas.ts`
 - [ ] T016 [P] ⚠️依存 `packages/shared` に viem（2.58.10、同上）を入れる（ENS・ERC-8004 の読み取りと coinType 計算）。ENS の読み取り（`resolve(name, data)` で `agent-endpoint[mcp]`・addr（coinType は BigInt）・`payment-preference`・`agent-registration`）と ERC-7930 の復号を書く：`packages/shared/src/ens.ts`、`packages/shared/src/erc7930.ts`
 - [ ] T017 [P] ERC-8004 の登録簿の読み取りと、ENS との両方向の照合を書く：`packages/shared/src/erc8004.ts`
