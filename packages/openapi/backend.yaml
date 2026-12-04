@@ -35,6 +35,14 @@ paths:
       security: [{ Author: [] }]
       responses:
         '204': { description: Removed from listings. Purchased versions remain. }
+  /api/articles/{id}/versions/{version}:
+    parameters: [{ $ref: '#/components/parameters/ArticleId' }, { $ref: '#/components/parameters/Version' }]
+    get:
+      operationId: getPreview
+      summary: 版ごとの公開プレビュー（検証条件・価格・版の記録）。本文は含めない
+      responses:
+        '200': { description: Public preview, content: { application/json: { schema: { $ref: '#/components/schemas/Preview' } } } }
+        '404': { description: The version does not exist or is not sellable yet }
   /api/articles/{id}/versions/{version}/hcs:
     parameters: [{ $ref: '#/components/parameters/ArticleId' }, { $ref: '#/components/parameters/Version' }]
     post:

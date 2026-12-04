@@ -10,7 +10,7 @@ import {
   toHex,
 } from "viem";
 import { normalize, packetToBytes } from "viem/ens";
-import { agentRegistrationKey, decodePaymentPreference, type InteropAddress } from "./erc7930";
+import { agentRegistrationKey, decodePaymentPreference, type InteropAddress } from "./erc7930.ts";
 
 /**
  * Sepolia's ENSv2 deployment is older than ENS main: `text(bytes32,...)` called on a resolver

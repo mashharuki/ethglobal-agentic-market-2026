@@ -5,11 +5,10 @@ import { z } from "zod";
 // nodes (which return BUSY under load). Every response is validated before use.
 
 export class MirrorError extends Error {
-  constructor(
-    message: string,
-    readonly status: number | null = null,
-  ) {
+  readonly status: number | null;
+  constructor(message: string, status: number | null = null) {
     super(message);
+    this.status = status;
     this.name = "MirrorError";
   }
 }

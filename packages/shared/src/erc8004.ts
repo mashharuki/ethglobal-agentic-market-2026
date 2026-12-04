@@ -7,9 +7,9 @@ import {
   parseAbi,
 } from "viem";
 import { z } from "zod";
-import { type EnsReader, hasAgentRegistration, normalizeEnsName } from "./ens";
-import { encodeEvmInteropAddress } from "./erc7930";
-import { accountIdForEvmAddress, contractCall, type MirrorClient } from "./mirror";
+import { type EnsReader, hasAgentRegistration, normalizeEnsName } from "./ens.ts";
+import { encodeEvmInteropAddress } from "./erc7930.ts";
+import { accountIdForEvmAddress, contractCall, type MirrorClient } from "./mirror.ts";
 
 // ERC-8004 Identity Registry on Hedera, read through the Mirror Node, and the two-way check
 // that ties it to an ENS name (ENSIP-25).

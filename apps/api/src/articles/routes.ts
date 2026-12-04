@@ -7,7 +7,7 @@ import type { AppConfig } from "../config";
 import { createQuote } from "../payments/quote";
 import type { PaymentServers } from "../payments/server";
 import { type PayOutcome, payForOrder } from "../payments/settle";
-import { getVersion, listSellable } from "../storage/d1";
+import { getSeller, getVersion, listSellable, type SellableRow } from "../storage/d1";
 import { confirmHcsRecord } from "./hcsConfirm";
 
 // Free search and the paid content route (x402). Search never touches the facilitator, so it keeps
@@ -28,6 +28,35 @@ const HcsRefBody = z.object({
   sequence: z.number().int().min(1),
 });
 
+function toPreview({ version, sellerEnsName }: SellableRow): Preview | null {
+  let json: unknown;
+  try {
+    json = JSON.parse(version.previewJson);
+  } catch {
+    return null;
+  }
+  const conditions = VerificationConditionsSchema.safeParse(json);
+  if (!conditions.success || version.hcsTopicId === null || version.hcsSequence === null) {
+    return null;
+  }
+  return {
+    id: version.articleId,
+    version: version.version,
+    title: version.title,
+    sellerEnsName,
+    conditions: conditions.data,
+    priceAtomic: version.priceAtomic,
+    bodySha256: version.bodySha256,
+    hcs: {
+      topicId: version.hcsTopicId,
+      sequence: version.hcsSequence,
+      ...(version.hcsConsensusTimestamp !== null && {
+        consensusTimestamp: version.hcsConsensusTimestamp,
+      }),
+    },
+  };
+}
+
 export function articleRoutes({ servers, verifyAuthor, now = () => new Date() }: ArticleRouteDeps) {
   const routes = new Hono<Env>();
 
@@ -36,31 +65,27 @@ export function articleRoutes({ servers, verifyAuthor, now = () => new Date() }:
     if (q !== undefined && q.length > MAX_QUERY_LENGTH)
       return c.json({ error: "query_too_long" }, 400);
     const rows = await listSellable(c.env.DB, q === undefined || q === "" ? null : q);
-    const previews: Preview[] = rows.flatMap(({ version, sellerEnsName }) => {
-      const conditions = VerificationConditionsSchema.safeParse(JSON.parse(version.previewJson));
-      if (!conditions.success || version.hcsTopicId === null || version.hcsSequence === null) {
-        return [];
-      }
-      return [
-        {
-          id: version.articleId,
-          version: version.version,
-          title: version.title,
-          sellerEnsName,
-          conditions: conditions.data,
-          priceAtomic: version.priceAtomic,
-          bodySha256: version.bodySha256,
-          hcs: {
-            topicId: version.hcsTopicId,
-            sequence: version.hcsSequence,
-            ...(version.hcsConsensusTimestamp !== null && {
-              consensusTimestamp: version.hcsConsensusTimestamp,
-            }),
-          },
-        },
-      ];
-    });
+    const previews = rows.flatMap((row) => toPreview(row) ?? []);
     return c.json(previews);
+  });
+
+  routes.get("/:id/versions/:version", async (c) => {
+    const version = Number(c.req.param("version"));
+    if (!Number.isInteger(version) || version < 1) return c.json({ error: "invalid_version" }, 400);
+    const [row, seller] = await Promise.all([
+      getVersion(c.env.DB, c.req.param("id"), version),
+      getSeller(c.env.DB, c.req.param("id")),
+    ]);
+    if (
+      row === null ||
+      seller === null ||
+      row.state !== "sellable" ||
+      seller.articleStatus === "draft"
+    ) {
+      return c.json({ error: "not_found" }, 404);
+    }
+    const preview = toPreview({ version: row, sellerEnsName: seller.sellerEnsName });
+    return preview === null ? c.json({ error: "not_found" }, 404) : c.json(preview);
   });
 
   routes.get("/:id/versions/:version/content", async (c) => {

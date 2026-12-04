@@ -1,5 +1,5 @@
 import type { Decision, LocalFacts, Preview } from "@fetchdog/shared";
-import { normalizeFacts } from "./facts";
+import { normalizeFacts } from "./facts.ts";
 
 // The buyer's decision is a fixed set of rules over structured facts and the article's public
 // verification conditions (research R-04, FR-007, FR-012). Same facts + same conditions give the

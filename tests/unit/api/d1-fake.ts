@@ -6,10 +6,12 @@ import migration from "../../../apps/api/migrations/0001_init.sql?raw";
 
 class Statement {
   private params: unknown[] = [];
-  constructor(
-    private readonly db: DatabaseSync,
-    readonly sql: string,
-  ) {}
+  private readonly db: DatabaseSync;
+  readonly sql: string;
+  constructor(db: DatabaseSync, sql: string) {
+    this.db = db;
+    this.sql = sql;
+  }
   bind(...params: unknown[]): Statement {
     const next = new Statement(this.db, this.sql);
     next.params = params;

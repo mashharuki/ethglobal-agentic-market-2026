@@ -99,15 +99,15 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [x] T033 [US1] 有料ルート `GET /api/articles/{id}/versions/{version}/content` と無料検索 `GET /api/articles`：`apps/api/src/articles/routes.ts`
 - [ ] T034 [P] [US1] （承認済みの依存 `@modelcontextprotocol/sdk` 1.32.2・`agents` 0.34.1・`zod` 4.6.7 をこのタスクで入れる）販売 MCP の `/mcp`（McpAgent、Durable Objects）と `get_preview`・`get_quote`。Origin・要求サイズ・頻度の検査：`apps/seller-mcp/src/worker.ts`、`apps/seller-mcp/src/tools/preview.ts`、`apps/seller-mcp/wrangler.jsonc`
 - [x] T035 [P] [US1] **未決**：`resolve_seller` は `ensName` だけを受け取るが、ENSIP-25 のキー `agent-registration[<登録簿>][<agentId>]` には `agentId` が入るので、名前だけでは身元を引けない。案：ENS の `agent-context`（ENSIP-26）に登録簿と `agentId` を JSON で置き（運営だけが書く）、買い手がそれを読んで両方向を確かめる。承認を得て `contracts/ens-records.md` に足す。**実装は上の案どおり（`agent-context` に `{"registry","agentId"}` の JSON、登録簿は既知の Hedera Testnet のものだけ受け付ける）。`contracts/ens-records.md` への追記は承認待ちで、まだ足していない。** （承認済みの依存 `viem` 2.58.10（買い手） をこのタスクで入れる）`resolve_seller`（共有の ens・erc8004・mirror を使う）：`apps/buyer-mcp/src/discovery/resolveSeller.ts`
-- [ ] T036 [P] [US1] （承認済みの依存 `@hiero-ledger/sdk` 2.90.1（買い手） をこのタスクで入れる）`.env` の ECDSA 鍵での署名。鍵をログに出さず、ECDSA 以外は署名前に対応範囲を返す（R-15）：`apps/buyer-mcp/src/wallet/signer.ts`
+- [x] T036 [P] [US1] （承認済みの依存 `@hiero-ledger/sdk` 2.90.1（買い手） をこのタスクで入れる）`.env` の ECDSA 鍵での署名。鍵をログに出さず、ECDSA 以外は署名前に対応範囲を返す（R-15）：`apps/buyer-mcp/src/wallet/signer.ts`
 - [x] T037 [US1] 署名前の照合 1〜5 と予算の確認：`apps/buyer-mcp/src/wallet/preflight.ts`
-- [ ] T038 [US1] 注文ごとの支出履歴（手元のファイル、鍵とは別）：`apps/buyer-mcp/src/ledger/spend.ts`
+- [x] T038 [US1] 注文ごとの支出履歴（手元のファイル、鍵とは別）：`apps/buyer-mcp/src/ledger/spend.ts`
 - [x] T046 [US1] （承認済みの依存 `zod` 4.6.7（買い手） をこのタスクで入れる）LocalFacts の検証（Zod）と正規化（FR-012）。`method`・`errorName` は大文字小文字と空白を正規化し、`argumentShape` は型名の並びに揃えてから比べる。コードとエラーの本文は手元にだけ置く（US2 から移動）：`apps/buyer-mcp/src/decision/facts.ts`
 - [x] T047 [US1] 事実と検証条件を照合して 4 つの結果と理由を返す決定的な規則（research R-04）。4 つの結果をすべて実装する（US2 から移動）：`apps/buyer-mcp/src/decision/rules.ts`
-- [ ] T048 [US1] `assess_article` ツール（理由・未確認事項・聞き返しの一問・購入理由を署名前に返す。US2 から移動）：`apps/buyer-mcp/src/tools/assess.ts`
+- [x] T048 [US1] `assess_article` ツール（理由・未確認事項・聞き返しの一問・購入理由を署名前に返す。US2 から移動）：`apps/buyer-mcp/src/tools/assess.ts`
 - [ ] T050 [US1] Claude Code に渡す買い手の指示（事実の抜き出し方、`assess_article` → `buy_article` の順、コードを外に出さない）をリポジトリに置く（US2 から移動。S1 の前提）：`docs/demo/buyer-prompt.md`、`.mcp.json` の例
 - [ ] T051b [US1] ⚠️人 S1 の入力（`NoPermission` の実行時エラーと関連コード）を用意する：`docs/demo/inputs/runtime/`
-- [ ] T039 [US1] （承認済みの依存 `@x402/fetch`・`@x402/hedera` 2.33.0（買い手） をこのタスクで入れる）stdio MCP サーバーと `search_articles`・`buy_article`（引用の実在確認を含む）：`apps/buyer-mcp/src/stdio.ts`、`apps/buyer-mcp/src/tools/buy.ts`
+- [x] T039 [US1] （承認済みの依存 `@x402/fetch`・`@x402/hedera` 2.33.0（買い手） をこのタスクで入れる）stdio MCP サーバーと `search_articles`・`buy_article`（引用の実在確認を含む）：**実装の注記**：公開プレビュー取得のため API に `GET /api/articles/{id}/versions/{version}`（`getPreview`）を足した。環境変数名は `BUYER_ACCOUNT_ID`・`BUYER_PRIVATE_KEY`・`API_BASE_URL`・`BUYER_SPEND_LOG`（`.env.example` と要照合）。Node で直接動かすため、`packages/shared` と買い手の相対 import に `.ts` を付け、`erasableSyntaxOnly` を有効にした：`apps/buyer-mcp/src/stdio.ts`、`apps/buyer-mcp/src/tools/buy.ts`
 - [ ] T040 [US1] （承認済みの依存 `lism-css` 1.1.0 をこのタスクで入れる）引用・記事の版・HCS の版ハッシュ・HashScan の取引リンクを一画面に出す表示：`apps/web/src/receipt/ReceiptView.tsx`
   - 画面は[照合デモの「購入記録の見本」](../../docs/design/fetchdog/pages/landing.jsx)を参照する。引用、版、著者、支出、取引のまとまりを参考にし、上記の HCS と HashScan の情報を表示する。
 - [ ] T041 [US1] ⚠️公開 提出用の親の名前（`<親の名前>.eth`）を新しく取る。`register-seller` は、親の名前の下に著者のサブネーム（`<著者>.<親の名前>.eth`）を作り、専用リゾルバーと記録（窓口・addr・payment-preference・agent-registration）を設定し、ERC-8004 の登録情報を新しい名前と窓口に更新する（FR-026）。同じスクリプトで 2 人目の著者のサブネームを作れることを確かめる（動画では見せなくてよい）。取得名と取引は README に記録。取得した名前と agentId で `docs/*.drawio` の仮の値（`<著者>.<親の名前>`・`#<agentId>`）を差し替え、書き出した画像も更新する：`scripts/register-seller.ts`、`docs/*.drawio`

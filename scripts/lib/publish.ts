@@ -63,9 +63,11 @@ export class PublishPendingError extends Error {
 
 /** The ledger already holds a different record for this version. Versions never change. */
 export class VersionConflictError extends Error {
-  constructor(readonly sequence: number) {
+  readonly sequence: number;
+  constructor(sequence: number) {
     super(`HCS message ${sequence} already records a different body for this version`);
     this.name = "VersionConflictError";
+    this.sequence = sequence;
   }
 }
 

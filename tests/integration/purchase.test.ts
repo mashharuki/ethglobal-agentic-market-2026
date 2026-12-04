@@ -394,6 +394,24 @@ describe("facilitator trouble (FR-020)", () => {
   });
 });
 
+describe("free preview of one version", () => {
+  it("returns the public preview, with no paid body, even while the facilitator is down", async () => {
+    await seedVersion();
+    facilitator.mode = "down";
+    const response = await app.request(`/api/articles/${ARTICLE}/versions/1`, {}, env());
+    expect(response.status).toBe(200);
+    const preview = (await response.json()) as Record<string, unknown>;
+    expect(preview).toMatchObject({ id: ARTICLE, version: 1, priceAtomic: PRICE });
+    expect(JSON.stringify(preview)).not.toContain("権限の追加");
+  });
+
+  it("is 404 for a version that is not sellable or does not exist", async () => {
+    await seedVersion("stored");
+    expect((await app.request(`/api/articles/${ARTICLE}/versions/1`, {}, env())).status).toBe(404);
+    expect((await app.request(`/api/articles/${ARTICLE}/versions/9`, {}, env())).status).toBe(404);
+  });
+});
+
 describe("free search", () => {
   it("lists previews of sellable versions only, and finds by title or conditions", async () => {
     await seedVersion("stored");

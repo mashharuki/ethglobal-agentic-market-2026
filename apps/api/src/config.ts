@@ -33,9 +33,11 @@ export interface AppConfig {
 }
 
 export class ConfigError extends Error {
-  constructor(readonly invalid: string[]) {
+  readonly invalid: string[];
+  constructor(invalid: string[]) {
     super("invalid configuration");
     this.name = "ConfigError";
+    this.invalid = invalid;
   }
 }
 
