@@ -1,7 +1,7 @@
 {
   "threshold": 5,
   "reporters": ["console"],
-  "path": ["apps", "packages/shared"],
+  "path": ["apps", "packages/shared", "scripts"],
   "ignore": [
     "**/node_modules/**",
     "**/dist/**",
