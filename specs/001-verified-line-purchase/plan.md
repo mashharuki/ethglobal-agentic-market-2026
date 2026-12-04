@@ -1,4 +1,4 @@
-# Implementation Plan: その一行を確かめた人に、AIが払う（提出 MVP）
+# Implementation Plan: FetchDog：その一行を確かめた人に、AIが払う（提出 MVP）
 
 **Branch**: `001-verified-line-purchase` | **Date**: 2026-12-04 | **Spec**: [spec.md](./spec.md)
 

@@ -3,7 +3,7 @@
 description: "Task list for 001-verified-line-purchase"
 ---
 
-# Tasks: その一行を確かめた人に、AIが払う（提出 MVP）
+# Tasks: FetchDog：その一行を確かめた人に、AIが払う（提出 MVP）
 
 **Input**: `specs/001-verified-line-purchase/` の plan.md、spec.md、research.md、data-model.md、contracts/、quickstart.md
 
@@ -103,7 +103,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [ ] T051b [US1] ⚠️人 S1 の入力（`NoPermission` の実行時エラーと関連コード）を用意する：`docs/demo/inputs/runtime/`
 - [ ] T039 [US1] stdio MCP サーバーと `search_articles`・`buy_article`（引用の実在確認を含む）：`apps/buyer-mcp/src/stdio.ts`、`apps/buyer-mcp/src/tools/buy.ts`
 - [ ] T040 [US1] 引用・記事の版・HCS の版ハッシュ・HashScan の取引リンクを一画面に出す表示：`apps/web/src/receipt/ReceiptView.tsx`
-- [ ] T041 [US1] ⚠️公開 提出用の販売者のサブネームを新しく取り、専用リゾルバーと記録（窓口・addr・payment-preference・agent-registration）を設定し、ERC-8004 の登録情報を新しい名前と窓口に更新するスクリプト。取得名と取引は README に記録。取得した名前と agentId で `docs/*.drawio` の仮の値（`<提出用の名前>`・`#<agentId>`）を差し替え、書き出した画像も更新する：`scripts/register-seller.ts`、`docs/*.drawio`
+- [ ] T041 [US1] ⚠️公開 提出用の親の名前（`<ブログ名>.eth`）を新しく取る。`register-seller` は、親の名前の下に著者のサブネーム（`<著者>.<ブログ名>.eth`）を作り、専用リゾルバーと記録（窓口・addr・payment-preference・agent-registration）を設定し、ERC-8004 の登録情報を新しい名前と窓口に更新する（FR-026）。同じスクリプトで 2 人目の著者のサブネームを作れることを確かめる（動画では見せなくてよい）。取得名と取引は README に記録。取得した名前と agentId で `docs/*.drawio` の仮の値（`<著者>.<ブログ名>`・`#<agentId>`）を差し替え、書き出した画像も更新する：`scripts/register-seller.ts`、`docs/*.drawio`
 - [ ] T042 [US1] ⚠️公開 API と販売 MCP を Workers のテスト環境にデプロイし、秘密を Wrangler secret で設定する。公開 URL が決まってから ENS の窓口を設定する：`apps/api/wrangler.jsonc`、`apps/seller-mcp/wrangler.jsonc`
 - [ ] T056 [US1] HCS 記録の確認（Mirror Node で topic・sequence・内容を照合して `sellable`。US3 から移動。公開環境の版には HCS の記録が要るため、FR-004）：`apps/api/src/articles/hcsConfirm.ts`
 - [ ] T057 [US1] ⚠️公開 HCS に版を書く著者用 CLI。途中で止まったら保存した送信 ID から再開（US3 から移動）：`scripts/publish-version.ts`
