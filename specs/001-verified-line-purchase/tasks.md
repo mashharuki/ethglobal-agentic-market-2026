@@ -37,10 +37,10 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [x] T005 [P] `knip.json` を作り直す（research R-03：両 Worker、買い手の stdio、Web の main、`scripts/*.ts`、`tests/**/*.test.ts` を entry にする）：`knip.json`
 - [x] T006 [P] `.jscpd.json` の対象を `apps/`・`packages/shared/`・`scripts/` にし、生成型・ビルド出力・テストの fixture を除く：`.jscpd.json`
 - [x] T007 [P] 変数名だけを並べた `.env.example` を作る（値・受け取り先の例 `0.0.1234` は書かない）。ルートの `.gitignore` が `.env` と `.env.*` を除外し、`.env.example` は除外しないことを確かめる：`.env.example`、`.gitignore`
-- [ ] T008 [P] ⚠️依存 `apps/buyer-mcp` から hono・wrangler を外し（wrangler は Knip のゲートのため 2026-12-04 に先行して外した）、MCP SDK・@x402/fetch・viem・zod を入れる。`tsconfig.json` の hono/jsx の設定を外す：`apps/buyer-mcp/package.json`、`apps/buyer-mcp/tsconfig.json`
-- [ ] T009 [P] ⚠️依存 `apps/api` に zod・@x402/core・@x402/hono・@x402/hedera・@hiero-ledger/sdk を入れる：`apps/api/package.json`
-- [ ] T010 [P] ⚠️依存 `apps/seller-mcp` に MCP SDK・agents（McpAgent）・zod を入れ、hono を外すかを決める：`apps/seller-mcp/package.json`
-- [ ] T011 [P] ⚠️依存 `apps/web` に Privy・lism-css・viem を入れる：`apps/web/package.json`
+- [x] T008 [P] ⚠️依存 `apps/buyer-mcp` から hono・wrangler を外し（wrangler は Knip のゲートのため 2026-12-04 に先行して外した）、MCP SDK・@x402/fetch・viem・zod を入れる。`tsconfig.json` の hono/jsx の設定を外す。依存の版は 2026-12-04 に承認済み（完全固定）。Knip のゲートを除外で通さないため、使う前の依存は入れず、最初に使うタスクで入れる。済：hono を外し、`@modelcontextprotocol/sdk` 1.32.2 を入れて stdio の入口を置き、tsconfig から hono/jsx を外した。残り：`@x402/fetch`・`@x402/hedera` 2.33.0 → T039、`@hiero-ledger/sdk` 2.90.1 → T036、`viem` 2.58.10 → T035、`zod` 4.6.7 → T046：`apps/buyer-mcp/package.json`、`apps/buyer-mcp/tsconfig.json`
+- [x] T009 [P] ⚠️依存 `apps/api` に zod・@x402/core・@x402/hono・@x402/hedera・@hiero-ledger/sdk を入れる。依存の版は 2026-12-04 に承認済み（完全固定）。Knip のゲートを除外で通さないため、使う前の依存は入れず、最初に使うタスクで入れる。`zod` 4.6.7 → T022、`@x402/core`・`@x402/hono`・`@x402/hedera` 2.33.0 → T031、`@hiero-ledger/sdk` 2.90.1（`@x402/hedera` が固定している版に揃える）→ T070：`apps/api/package.json`
+- [x] T010 [P] ⚠️依存 `apps/seller-mcp` に MCP SDK・agents（McpAgent）・zod を入れ、hono を外すかを決める。依存の版は 2026-12-04 に承認済み（完全固定）。Knip のゲートを除外で通さないため、使う前の依存は入れず、最初に使うタスクで入れる。hono は外すと決め、外した（雛形は 501 を返す最小の Worker、型は `wrangler types` で生成）。`@modelcontextprotocol/sdk` 1.32.2・`agents` 0.34.1・`zod` 4.6.7 → T034：`apps/seller-mcp/package.json`
+- [x] T011 [P] ⚠️依存 `apps/web` に Privy・lism-css・viem を入れる。依存の版は 2026-12-04 に承認済み（完全固定）。Knip のゲートを除外で通さないため、使う前の依存は入れず、最初に使うタスクで入れる。`lism-css` 1.1.0 → T040、`@privy-io/react-auth` 3.52.2 → T059、`viem` 2.58.10 → T063：`apps/web/package.json`
 - [ ] T012 GitHub Actions の CI を作る。`.nvmrc` の Node、pnpm の frozen lockfile で `pnpm check` を実行し、公開網の鍵は使わない：`.github/workflows/ci.yml`
 - [x] T013 `pnpm check` を通し、jscpd の初回の結果を見て許容値を決め、`.jscpd.json` に書く（以降は増やさない）。2026-12-04 時点の雛形はどのファイルも最小トークン数（70）未満で分析対象が 0 件だったため、許容値は 5% で仮置きし、実装が入った最初の Checkpoint（Phase 2 の終わり）で決め直す：`.jscpd.json`
 
@@ -60,7 +60,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [ ] T019 [P] 共有部分の単体テスト（coinType が負にならない、ERC-7930 の復号、口座 ID の正規化、`consensus_timestamp` での前後比較）：`tests/unit/shared/*.test.ts`
 - [ ] T020 D1 のスキーマを data-model のとおりに作る（一意制約：処理中の注文、transactionId、版、nonce）：`apps/api/migrations/0001_init.sql`
 - [ ] T021 D1・R2 のバインディング、`nodejs_compat`、`compatibility_date` を設定する。`vars` に秘密を書かない：`apps/api/wrangler.jsonc`
-- [ ] T022 Hono の Worker の骨組み：設定の検査、CORS（Vercel の origin と x402 のヘッダー）、ログから秘密・署名・本文を除くエラー処理：`apps/api/src/worker.ts`、`apps/api/src/config.ts`
+- [ ] T022 （承認済みの依存 `zod` 4.6.7 をこのタスクで入れる）Hono の Worker の骨組み：設定の検査、CORS（Vercel の origin と x402 のヘッダー）、ログから秘密・署名・本文を除くエラー処理：`apps/api/src/worker.ts`、`apps/api/src/config.ts`
 - [ ] T023 [P] D1・R2 の読み書き：`apps/api/src/storage/d1.ts`、`apps/api/src/storage/r2.ts`
 - [ ] T024 [P] テスト用のファシリテーターのスタブ（検証・精算・障害の切り替え）：`tests/integration/stub-facilitator.ts`
 - [ ] T025 Postman Collection とローカルの環境、Newman の実行スクリプトの骨組み：`tests/postman/articles.postman_collection.json`、`tests/postman/local.postman_environment.json`
@@ -88,21 +88,21 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 
 ### Implementation for User Story 1
 
-- [ ] T031 [US1] 注文の作成と、注文に結び付いた 402 の応答（価格・資産・ネットワーク・payTo・版・ハッシュを固定）：`apps/api/src/payments/quote.ts`
+- [ ] T031 [US1] （承認済みの依存 `@x402/core`・`@x402/hono`・`@x402/hedera` 2.33.0 をこのタスクで入れる）注文の作成と、注文に結び付いた 402 の応答（価格・資産・ネットワーク・payTo・版・ハッシュを固定）：`apps/api/src/payments/quote.ts`
 - [ ] T032 [US1] 検証 → 本文準備とハッシュ照合 → 復旧情報の保存 → 精算 → 購入権の原子的な記録 → 200（research R-13）。ファシリテーター障害は 503：`apps/api/src/payments/settle.ts`
 - [ ] T033 [US1] 有料ルート `GET /api/articles/{id}/versions/{version}/content` と無料検索 `GET /api/articles`：`apps/api/src/articles/routes.ts`
-- [ ] T034 [P] [US1] 販売 MCP の `/mcp`（McpAgent、Durable Objects）と `get_preview`・`get_quote`。Origin・要求サイズ・頻度の検査：`apps/seller-mcp/src/worker.ts`、`apps/seller-mcp/src/tools/preview.ts`、`apps/seller-mcp/wrangler.jsonc`
-- [ ] T035 [P] [US1] `resolve_seller`（共有の ens・erc8004・mirror を使う）：`apps/buyer-mcp/src/discovery/resolveSeller.ts`
-- [ ] T036 [P] [US1] `.env` の ECDSA 鍵での署名。鍵をログに出さず、ECDSA 以外は署名前に対応範囲を返す（R-15）：`apps/buyer-mcp/src/wallet/signer.ts`
+- [ ] T034 [P] [US1] （承認済みの依存 `@modelcontextprotocol/sdk` 1.32.2・`agents` 0.34.1・`zod` 4.6.7 をこのタスクで入れる）販売 MCP の `/mcp`（McpAgent、Durable Objects）と `get_preview`・`get_quote`。Origin・要求サイズ・頻度の検査：`apps/seller-mcp/src/worker.ts`、`apps/seller-mcp/src/tools/preview.ts`、`apps/seller-mcp/wrangler.jsonc`
+- [ ] T035 [P] [US1] （承認済みの依存 `viem` 2.58.10（買い手） をこのタスクで入れる）`resolve_seller`（共有の ens・erc8004・mirror を使う）：`apps/buyer-mcp/src/discovery/resolveSeller.ts`
+- [ ] T036 [P] [US1] （承認済みの依存 `@hiero-ledger/sdk` 2.90.1（買い手） をこのタスクで入れる）`.env` の ECDSA 鍵での署名。鍵をログに出さず、ECDSA 以外は署名前に対応範囲を返す（R-15）：`apps/buyer-mcp/src/wallet/signer.ts`
 - [ ] T037 [US1] 署名前の照合 1〜5 と予算の確認：`apps/buyer-mcp/src/wallet/preflight.ts`
 - [ ] T038 [US1] 注文ごとの支出履歴（手元のファイル、鍵とは別）：`apps/buyer-mcp/src/ledger/spend.ts`
-- [ ] T046 [US1] LocalFacts の検証（Zod）と正規化（FR-012）。`method`・`errorName` は大文字小文字と空白を正規化し、`argumentShape` は型名の並びに揃えてから比べる。コードとエラーの本文は手元にだけ置く（US2 から移動）：`apps/buyer-mcp/src/decision/facts.ts`
+- [ ] T046 [US1] （承認済みの依存 `zod` 4.6.7（買い手） をこのタスクで入れる）LocalFacts の検証（Zod）と正規化（FR-012）。`method`・`errorName` は大文字小文字と空白を正規化し、`argumentShape` は型名の並びに揃えてから比べる。コードとエラーの本文は手元にだけ置く（US2 から移動）：`apps/buyer-mcp/src/decision/facts.ts`
 - [ ] T047 [US1] 事実と検証条件を照合して 4 つの結果と理由を返す決定的な規則（research R-04）。4 つの結果をすべて実装する（US2 から移動）：`apps/buyer-mcp/src/decision/rules.ts`
 - [ ] T048 [US1] `assess_article` ツール（理由・未確認事項・聞き返しの一問・購入理由を署名前に返す。US2 から移動）：`apps/buyer-mcp/src/tools/assess.ts`
 - [ ] T050 [US1] Claude Code に渡す買い手の指示（事実の抜き出し方、`assess_article` → `buy_article` の順、コードを外に出さない）をリポジトリに置く（US2 から移動。S1 の前提）：`docs/demo/buyer-prompt.md`、`.mcp.json` の例
 - [ ] T051b [US1] ⚠️人 S1 の入力（`NoPermission` の実行時エラーと関連コード）を用意する：`docs/demo/inputs/runtime/`
-- [ ] T039 [US1] stdio MCP サーバーと `search_articles`・`buy_article`（引用の実在確認を含む）：`apps/buyer-mcp/src/stdio.ts`、`apps/buyer-mcp/src/tools/buy.ts`
-- [ ] T040 [US1] 引用・記事の版・HCS の版ハッシュ・HashScan の取引リンクを一画面に出す表示：`apps/web/src/receipt/ReceiptView.tsx`
+- [ ] T039 [US1] （承認済みの依存 `@x402/fetch`・`@x402/hedera` 2.33.0（買い手） をこのタスクで入れる）stdio MCP サーバーと `search_articles`・`buy_article`（引用の実在確認を含む）：`apps/buyer-mcp/src/stdio.ts`、`apps/buyer-mcp/src/tools/buy.ts`
+- [ ] T040 [US1] （承認済みの依存 `lism-css` 1.1.0 をこのタスクで入れる）引用・記事の版・HCS の版ハッシュ・HashScan の取引リンクを一画面に出す表示：`apps/web/src/receipt/ReceiptView.tsx`
 - [ ] T041 [US1] ⚠️公開 提出用の親の名前（`<親の名前>.eth`）を新しく取る。`register-seller` は、親の名前の下に著者のサブネーム（`<著者>.<親の名前>.eth`）を作り、専用リゾルバーと記録（窓口・addr・payment-preference・agent-registration）を設定し、ERC-8004 の登録情報を新しい名前と窓口に更新する（FR-026）。同じスクリプトで 2 人目の著者のサブネームを作れることを確かめる（動画では見せなくてよい）。取得名と取引は README に記録。取得した名前と agentId で `docs/*.drawio` の仮の値（`<著者>.<親の名前>`・`#<agentId>`）を差し替え、書き出した画像も更新する：`scripts/register-seller.ts`、`docs/*.drawio`
 - [ ] T042 [US1] ⚠️公開 API と販売 MCP を Workers のテスト環境にデプロイし、秘密を Wrangler secret で設定する。公開 URL が決まってから ENS の窓口を設定する：`apps/api/wrangler.jsonc`、`apps/seller-mcp/wrangler.jsonc`
 - [ ] T056 [US1] HCS 記録の確認（Mirror Node で topic・sequence・内容を照合して `sellable`。US3 から移動。公開環境の版には HCS の記録が要るため、FR-004）：`apps/api/src/articles/hcsConfirm.ts`
@@ -149,7 +149,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [ ] T054 [US3] ⚠️依存 Privy のトークンを Workers で検証する（JWKS）。`apps/api` に jose（6.2.19、2026-12-04 に npm view で確認）を入れる案。Privy 公式の `@privy-io/node`（0.42.0）が Workers で動くなら、それでもよい。どちらにするかは実測して決め、結果を research R-11 に追記：`apps/api/src/auth/privy.ts`
 - [ ] T055 [US3] 投稿・改版・公開停止（本文の UTF-8 バイト列の SHA-256、R2 に保存、D1 に `stored`）：`apps/api/src/articles/write.ts`
 - [ ] T058 [US3] 著者の受け取り口座の関連付けの確認と、足りないときの理由・再確認手順：`apps/api/src/authors/check.ts`
-- [ ] T059 [P] [US3] 著者のログイン・投稿・編集・自分の記事一覧の画面：`apps/web/src/author/`
+- [ ] T059 [P] [US3] （承認済みの依存 `@privy-io/react-auth` 3.52.2 をこのタスクで入れる）著者のログイン・投稿・編集・自分の記事一覧の画面：`apps/web/src/author/`
 - [ ] T060 [P] [US3] 記事の一覧と詳細（プレビュー、検証条件、価格、版）の画面：`apps/web/src/articles/`
 
 **Checkpoint**: 手作業なしで記事を投稿・公開でき、S1・S2 をその記事で回せる
@@ -169,7 +169,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 
 ### Implementation for User Story 5
 
-- [ ] T063 [US5] 名前の解決ページ（窓口・受け取り先・資産・身元の両方向・財布の一致をその場で表示）：`apps/web/src/resolve/ResolvePage.tsx`
+- [ ] T063 [US5] （承認済みの依存 `viem` 2.58.10（Web） をこのタスクで入れる）名前の解決ページ（窓口・受け取り先・資産・身元の両方向・財布の一致をその場で表示）：`apps/web/src/resolve/ResolvePage.tsx`
 - [ ] T064 [US5] 販売エージェントへの質問（ブラウザから `/mcp` の `ask_scope`）：`apps/web/src/resolve/AskSeller.tsx`
 - [ ] T065 [US5] 公開取引の一覧 `GET /api/transactions` と画面：`apps/api/src/transactions/list.ts`、`apps/web/src/receipt/PublicTransactions.tsx`
 - [ ] T066 [US5] ⚠️公開 EAC で著者に窓口と価格の記録だけの書き込み権を渡すスクリプト。別の著者・受け取り先の変更が拒否されることも確かめる：`scripts/grant-eac.ts`
@@ -192,7 +192,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 
 ### Implementation for User Story 4
 
-- [ ] T070 [US4] nonce の発行と読み直し（Mirror Node で成功・資産・送金元・送金先・額を照合し、nonce を一度だけ消費）：`apps/api/src/receipts/challenge.ts`、`apps/api/src/receipts/redeem.ts`
+- [ ] T070 [US4] （承認済みの依存 `@hiero-ledger/sdk` 2.90.1（API） をこのタスクで入れる）nonce の発行と読み直し（Mirror Node で成功・資産・送金元・送金先・額を照合し、nonce を一度だけ消費）：`apps/api/src/receipts/challenge.ts`、`apps/api/src/receipts/redeem.ts`
 - [ ] T071 [US4] 買い手の `redeem_article`：`apps/buyer-mcp/src/tools/redeem.ts`
 - [ ] T072 [P] [US4] 購入者の版別の閲覧画面：`apps/web/src/receipt/VersionHistory.tsx`
 
