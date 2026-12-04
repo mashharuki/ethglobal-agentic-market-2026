@@ -6,9 +6,6 @@
   "dependencies": {
     "hono": "^4.13.16"
   },
-  "devDependencies": {
-    "wrangler": "^4.110.0"
-  },
   "engines": {
     "node": ">=26"
   },
