@@ -22,7 +22,7 @@
 
 ### 理由を取り違えないために
 
-**revert した取引を見ても、理由は分からない。** Etherscan は、この種の revert を `Fail` とだけ表示する（別アカウントの同じ操作 `0x45fc563bd5e8b24c9a54e7699fc1ee988c6655425cd8f38008669259f085e7ff`、ブロック 12261745 で確認）。理由は、**送る前に `simulateContract` でエラーのセレクタを読む**ことで分かる。
+**revert した取引を見ても、理由は分からない。** Etherscan は、時間待ちの前の承認の revert を `Fail` とだけ表示する（`0xd4899168…`、ブロック 12270356。別アカウントの同じ操作 `0x45fc563bd5e8b24c9a54e7699fc1ee988c6655425cd8f38008669259f085e7ff`、ブロック 12261745 でも同じ）。理由は、**送る前に `simulateContract` でエラーのセレクタを読む**ことで分かる。
 
 - `0xee142cd7` → `BeforeReleaseTime`（時間待ちが明けていない）
 - `0xf37a3442` → `NoPermission`（権限がない）
@@ -34,7 +34,7 @@
 | 1回目（txId 13） | SIGN_REQ_APPROVE だけ | `NoPermission` | `0xccee5de8ce5c9ebdffdcacb4af2050fd06d3ac182424b96adaeaf0ce97ec9545` |
 | 2回目（txId 19）、権限の付け直し後 | TD_APPROVE・TD_CANCEL・SIGN_REQ_APPROVE | `BeforeReleaseTime` | `0xd489916822e532f45e9a0fc1bba9654ba22afe295283d99f63d7fcc38b8c38df` |
 
-1回目のとき、Etherscan にはエラー名まで出ていた（別アカウントの同じ状況、`0x5d1a5de8e5dace23ecd793d9f2387d334b1df7ae10bec1d1ab5267931898c80b`、ブロック 12261695）。`Fail with error 'NoPermission (caller=0xcA341C…)'`。つまり、権限が足りない状態の revert は `NoPermission` だったのに、時間待ちの失敗と取り違えかけた。
+1回目のとき、Etherscan にはエラー名まで出ていた（`0xccee5de8…`、ブロック 12270339。別アカウントの同じ状況 `0x5d1a5de8e5dace23ecd793d9f2387d334b1df7ae10bec1d1ab5267931898c80b`、ブロック 12261695 でも同じ）。`Fail with error 'NoPermission (caller=0xcA341C…)'`。つまり、同じ「早すぎる承認」でも、権限不足は理由が表示され、時間待ちの前は `Fail` だけになる。つまり、権限が足りない状態の revert は `NoPermission` だったのに、時間待ちの失敗と取り違えかけた。
 
 ### 直し方
 
@@ -58,4 +58,4 @@
 ### 確かめたこと・確かめていないこと
 
 - 確かめた：権限がそろった状態で、早すぎる承認が `BeforeReleaseTime` で止まる。権限が足りない状態では同じ操作が `NoPermission` で止まる（Sepolia、上の版）
-- 確かめていない：期間が明けた後の承認の成功、他の版、`0xccee5de8…`・`0xd4899168…` の Etherscan 上の表示
+- 確かめていない：期間が明けた後の承認の成功、他の版
