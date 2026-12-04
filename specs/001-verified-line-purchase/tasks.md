@@ -36,7 +36,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [x] T004 [P] `tsconfig.base.json` を作り、各パッケージの tsconfig が継承するようにする。TypeScript 7 で `openapi-typescript`・`wrangler types`・Vitest が動くかを実測し、結果を `specs/001-verified-line-purchase/research.md` の R-02 に追記する：`tsconfig.base.json`、`apps/*/tsconfig*.json`
 - [x] T005 [P] `knip.json` を作り直す（research R-03：両 Worker、買い手の stdio、Web の main、`scripts/*.ts`、`tests/**/*.test.ts` を entry にする）：`knip.json`
 - [x] T006 [P] `.jscpd.json` の対象を `apps/`・`packages/shared/`・`scripts/` にし、生成型・ビルド出力・テストの fixture を除く：`.jscpd.json`
-- [ ] T007 [P] 変数名だけを並べた `.env.example` を作る（値・受け取り先の例 `0.0.1234` は書かない）。ルートの `.gitignore` が `.env` と `.env.*` を除外し、`.env.example` は除外しないことを確かめる：`.env.example`、`.gitignore`
+- [x] T007 [P] 変数名だけを並べた `.env.example` を作る（値・受け取り先の例 `0.0.1234` は書かない）。ルートの `.gitignore` が `.env` と `.env.*` を除外し、`.env.example` は除外しないことを確かめる：`.env.example`、`.gitignore`
 - [ ] T008 [P] ⚠️依存 `apps/buyer-mcp` から hono・wrangler を外し（wrangler は Knip のゲートのため 2026-12-04 に先行して外した）、MCP SDK・@x402/fetch・viem・zod を入れる。`tsconfig.json` の hono/jsx の設定を外す：`apps/buyer-mcp/package.json`、`apps/buyer-mcp/tsconfig.json`
 - [ ] T009 [P] ⚠️依存 `apps/api` に zod・@x402/core・@x402/hono・@x402/hedera・@hiero-ledger/sdk を入れる：`apps/api/package.json`
 - [ ] T010 [P] ⚠️依存 `apps/seller-mcp` に MCP SDK・agents（McpAgent）・zod を入れ、hono を外すかを決める：`apps/seller-mcp/package.json`
