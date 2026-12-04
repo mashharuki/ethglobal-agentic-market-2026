@@ -32,7 +32,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 
 - [x] T001 各パッケージ名を `@fetchdog/*`（`web`・`api`・`seller-mcp`・`buyer-mcp`・`openapi`・`shared`）に揃え、ルートの `package.json` の `name` を `fetchdog` にし、`"type": "module"` と Node 26 の `engines` を付ける：`apps/*/package.json`、`packages/*/package.json`
 - [x] T002 ⚠️依存 ルートの `package.json` に devDependencies（typescript・@biomejs/biome・knip・jscpd・vitest・tsx・newman・openapi-typescript）と、ゲートのスクリプト（`generate`・`typecheck`・`lint`・`knip`・`jscpd`・`test`・`build`・`dryrun`・`newman`・それらを順に実行する `check`）を書く。`check` は 9 項目のゲート専用の名前とし、書き換えを伴う整形は `lint:fix`・`format` に分ける。Biome などのツールは `pnpm dlx` で呼ばず、devDependencies に完全固定する。まだ存在しない項目（`generate:check`・`newman`）は T014・T025 で `check` に加える：`package.json`
-- [ ] T003 [P] ⚠️依存 `apps/web` から oxlint を外し、Biome に統一する（research R-01）：`apps/web/package.json`、`apps/web/.oxlintrc.json` を削除
+- [x] T003 [P] ⚠️依存 `apps/web` から oxlint を外し、Biome に統一する（research R-01）：`apps/web/package.json`、`apps/web/.oxlintrc.json` を削除
 - [ ] T004 [P] `tsconfig.base.json` を作り、各パッケージの tsconfig が継承するようにする。TypeScript 7 で `openapi-typescript`・`wrangler types`・Vitest が動くかを実測し、結果を `specs/001-verified-line-purchase/research.md` の R-02 に追記する：`tsconfig.base.json`、`apps/*/tsconfig*.json`
 - [ ] T005 [P] `knip.json` を作り直す（research R-03：両 Worker、買い手の stdio、Web の main、`scripts/*.ts`、`tests/**/*.test.ts` を entry にする）：`knip.json`
 - [ ] T006 [P] `.jscpd.json` の対象を `apps/`・`packages/shared/`・`scripts/` にし、生成型・ビルド出力・テストの fixture を除く：`.jscpd.json`

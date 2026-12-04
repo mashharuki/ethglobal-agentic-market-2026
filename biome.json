@@ -10,7 +10,11 @@
       "!!**/.claude",
       "!!**/.agents",
       "!!**/.codegraph",
-      "!!**/.specify"
+      "!!**/.specify",
+      "!!**/*.md",
+      "!!specs",
+      "!!docs",
+      "!!apps/web/public"
     ]
   },
   "formatter": {
