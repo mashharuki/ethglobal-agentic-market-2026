@@ -5,7 +5,14 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "format": "pnpm dlx biome format --write .",
+    "check": "pnpm dlx biome check --write .",
+    "web": "pnpm --filter web",
+    "api": "pnpm --filter api",
+    "selley-mcp": "pnpm --filter selley-mcp",
+    "buyer-mc@": "pnpm --filter buyer-mc@",
+    "openapi": "pnpm --filter openapi",
+    "shared": "pnpm --filter shared"
   },
   "keywords": [],
   "author": "",
