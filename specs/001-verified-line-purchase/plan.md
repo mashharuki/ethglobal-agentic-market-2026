@@ -91,8 +91,8 @@ apps/
   buyer-mcp/      # stdio MCP（開発者の PC）。照合・判断・解決・署名・支出履歴
     src/{stdio,discovery,decision,wallet,ledger}/
 packages/
-  openapi/        # @techblog/openapi：backend.yaml・mcp.yaml → generated/*.d.ts
-  shared/         # @techblog/shared：ENS・ERC-7930・coinType・Mirror Node の読み取り、Zod スキーマ
+  openapi/        # @fetchdog/openapi：backend.yaml・mcp.yaml → generated/*.d.ts
+  shared/         # @fetchdog/shared：ENS・ERC-7930・coinType・Mirror Node の読み取り、Zod スキーマ
 scripts/          # publish-version.ts、register-seller.ts、check-receipt.ts、smoke-live.ts
 tests/            # unit/、integration/、postman/
 evaluation/       # （範囲外。別 feature）
@@ -102,7 +102,7 @@ docs/demo/        # 一枚図、収録台本、取引リンク、提出原稿
 
 **Structure Decision**: 実装計画の「提出リポジトリの構成」を採用し、ENS・Mirror Node の読み取りと
 Zod スキーマを `packages/shared` に置く（API・販売 MCP・買い手 MCP・Web・CLI の 5 か所で使うため。
-重複は jscpd のゲートに掛かる）。パッケージ名は `@techblog/*` に揃える。
+重複は jscpd のゲートに掛かる）。パッケージ名は `@fetchdog/*` に揃える。
 
 ## Complexity Tracking
 

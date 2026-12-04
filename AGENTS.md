@@ -37,7 +37,7 @@ ETHGlobal Agentic Markets 2026 への提出物「その一行を確かめた人�
 | 目的 | コマンド（予定） | 状態 |
 |---|---|---|
 | インストール | `pnpm install`（pnpm 10、Node 26.x） | 未確認 |
-| 型の生成 | `pnpm --filter @techblog/openapi generate` | 未確認 |
+| 型の生成 | `pnpm --filter @fetchdog/openapi generate` | 未確認 |
 | 開発サーバー | 未定（web は Vite、Worker は `wrangler dev`） | 未確認 |
 | 型検査 | 未定 | 未確認 |
 | lint | `biome ci .`（ほかに Knip・jscpd） | 未確認 |
