@@ -105,7 +105,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [x] T046 [US1] （承認済みの依存 `zod` 4.6.7（買い手） をこのタスクで入れる）LocalFacts の検証（Zod）と正規化（FR-012）。`method`・`errorName` は大文字小文字と空白を正規化し、`argumentShape` は型名の並びに揃えてから比べる。コードとエラーの本文は手元にだけ置く（US2 から移動）：`apps/buyer-mcp/src/decision/facts.ts`
 - [x] T047 [US1] 事実と検証条件を照合して 4 つの結果と理由を返す決定的な規則（research R-04）。4 つの結果をすべて実装する（US2 から移動）：`apps/buyer-mcp/src/decision/rules.ts`
 - [x] T048 [US1] `assess_article` ツール（理由・未確認事項・聞き返しの一問・購入理由を署名前に返す。US2 から移動）：`apps/buyer-mcp/src/tools/assess.ts`
-- [ ] T050 [US1] Claude Code に渡す買い手の指示（事実の抜き出し方、`assess_article` → `buy_article` の順、コードを外に出さない）をリポジトリに置く（US2 から移動。S1 の前提）：`docs/demo/buyer-prompt.md`、`.mcp.json` の例
+- [x] T050 [US1] Claude Code に渡す買い手の指示（事実の抜き出し方、`assess_article` → `buy_article` の順、コードを外に出さない）をリポジトリに置く（US2 から移動。S1 の前提）：`docs/demo/buyer-prompt.md`、`.mcp.json` の例
 - [ ] T051b [US1] ⚠️人 S1 の入力（`NoPermission` の実行時エラーと関連コード）を用意する：`docs/demo/inputs/runtime/`
 - [x] T039 [US1] （承認済みの依存 `@x402/fetch`・`@x402/hedera` 2.33.0（買い手） をこのタスクで入れる）stdio MCP サーバーと `search_articles`・`buy_article`（引用の実在確認を含む）：**実装の注記**：公開プレビュー取得のため API に `GET /api/articles/{id}/versions/{version}`（`getPreview`）を足した。環境変数名は `BUYER_ACCOUNT_ID`・`BUYER_PRIVATE_KEY`・`API_BASE_URL`・`BUYER_SPEND_LOG`（`.env.example` と要照合）。Node で直接動かすため、`packages/shared` と買い手の相対 import に `.ts` を付け、`erasableSyntaxOnly` を有効にした：`apps/buyer-mcp/src/stdio.ts`、`apps/buyer-mcp/src/tools/buy.ts`
 - [ ] T040 [US1] （承認済みの依存 `lism-css` 1.1.0 をこのタスクで入れる）引用・記事の版・HCS の版ハッシュ・HashScan の取引リンクを一画面に出す表示：`apps/web/src/receipt/ReceiptView.tsx`
