@@ -1,0 +1,299 @@
+// D1 access for the API. Every statement is parameterized (constitution: never concatenate SQL).
+// Multi-step changes use db.batch so they commit or fail together.
+
+export type OrderState = "quoted" | "verified" | "settling" | "settled" | "failed";
+type VersionState = "stored" | "hcs_pending" | "sellable";
+
+export interface VersionRow {
+  articleId: string;
+  version: number;
+  title: string;
+  previewJson: string;
+  priceAtomic: string;
+  bodySha256: string;
+  bodyR2Key: string;
+  hcsTopicId: string | null;
+  hcsSequence: number | null;
+  hcsConsensusTimestamp: string | null;
+  hcsSubmitTxId: string | null;
+  state: VersionState;
+}
+
+export interface OrderRow {
+  id: string;
+  buyerAccountId: string;
+  articleId: string;
+  version: number;
+  bodySha256: string;
+  priceAtomic: string;
+  asset: string;
+  network: string;
+  payTo: string;
+  state: OrderState;
+  recoveryJson: string | null;
+  transactionId: string | null;
+  createdAt: string;
+}
+
+type Row = Record<string, unknown>;
+
+const toVersion = (r: Row): VersionRow => ({
+  articleId: r.article_id as string,
+  version: r.version as number,
+  title: r.title as string,
+  previewJson: r.preview_json as string,
+  priceAtomic: r.price_atomic as string,
+  bodySha256: r.body_sha256 as string,
+  bodyR2Key: r.body_r2_key as string,
+  hcsTopicId: (r.hcs_topic_id as string | null) ?? null,
+  hcsSequence: (r.hcs_sequence as number | null) ?? null,
+  hcsConsensusTimestamp: (r.hcs_consensus_timestamp as string | null) ?? null,
+  hcsSubmitTxId: (r.hcs_submit_tx_id as string | null) ?? null,
+  state: r.state as VersionState,
+});
+
+const toOrder = (r: Row): OrderRow => ({
+  id: r.id as string,
+  buyerAccountId: r.buyer_account_id as string,
+  articleId: r.article_id as string,
+  version: r.version as number,
+  bodySha256: r.body_sha256 as string,
+  priceAtomic: r.price_atomic as string,
+  asset: r.asset as string,
+  network: r.network as string,
+  payTo: r.pay_to as string,
+  state: r.state as OrderState,
+  recoveryJson: (r.recovery_json as string | null) ?? null,
+  transactionId: (r.transaction_id as string | null) ?? null,
+  createdAt: r.created_at as string,
+});
+
+export async function getVersion(
+  db: D1Database,
+  articleId: string,
+  version: number,
+): Promise<VersionRow | null> {
+  const row = await db
+    .prepare("SELECT * FROM article_versions WHERE article_id = ?1 AND version = ?2")
+    .bind(articleId, version)
+    .first<Row>();
+  return row ? toVersion(row) : null;
+}
+
+/** Inserts a new immutable version in the `stored` state. Fails if (article, version) exists. */
+export async function insertVersion(
+  db: D1Database,
+  v: Pick<
+    VersionRow,
+    "articleId" | "version" | "title" | "previewJson" | "priceAtomic" | "bodySha256" | "bodyR2Key"
+  >,
+): Promise<void> {
+  await db
+    .prepare(
+      `INSERT INTO article_versions
+         (article_id, version, title, preview_json, price_atomic, body_sha256, body_r2_key)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`,
+    )
+    .bind(v.articleId, v.version, v.title, v.previewJson, v.priceAtomic, v.bodySha256, v.bodyR2Key)
+    .run();
+}
+
+/** Records the HCS submit transaction id so a stopped publish resumes instead of resubmitting. */
+export async function markHcsPending(
+  db: D1Database,
+  articleId: string,
+  version: number,
+  submitTxId: string,
+): Promise<void> {
+  await db
+    .prepare(
+      `UPDATE article_versions SET state = 'hcs_pending', hcs_submit_tx_id = ?3
+       WHERE article_id = ?1 AND version = ?2 AND state IN ('stored', 'hcs_pending')`,
+    )
+    .bind(articleId, version, submitTxId)
+    .run();
+}
+
+/** Makes a version sellable once its HCS record is confirmed. Returns false if not applicable. */
+export async function markSellable(
+  db: D1Database,
+  articleId: string,
+  version: number,
+  hcs: { topicId: string; sequence: number; consensusTimestamp: string },
+): Promise<boolean> {
+  const result = await db
+    .prepare(
+      `UPDATE article_versions
+         SET state = 'sellable', hcs_topic_id = ?3, hcs_sequence = ?4, hcs_consensus_timestamp = ?5
+       WHERE article_id = ?1 AND version = ?2 AND state IN ('stored', 'hcs_pending')`,
+    )
+    .bind(articleId, version, hcs.topicId, hcs.sequence, hcs.consensusTimestamp)
+    .run();
+  return (result.meta.changes ?? 0) === 1;
+}
+
+export type NewOrder = Pick<
+  OrderRow,
+  | "id"
+  | "buyerAccountId"
+  | "articleId"
+  | "version"
+  | "bodySha256"
+  | "priceAtomic"
+  | "asset"
+  | "network"
+  | "payTo"
+  | "createdAt"
+>;
+
+/**
+ * Creates a `quoted` order. Returns null when the buyer already has an in-flight order for this
+ * version (the partial unique index): concurrent purchases settle once.
+ */
+export async function createOrder(db: D1Database, o: NewOrder): Promise<OrderRow | null> {
+  try {
+    await db
+      .prepare(
+        `INSERT INTO orders
+           (id, buyer_account_id, article_id, version, body_sha256, price_atomic, asset, network, pay_to, created_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)`,
+      )
+      .bind(
+        o.id,
+        o.buyerAccountId,
+        o.articleId,
+        o.version,
+        o.bodySha256,
+        o.priceAtomic,
+        o.asset,
+        o.network,
+        o.payTo,
+        o.createdAt,
+      )
+      .run();
+  } catch (error) {
+    if (error instanceof Error && /UNIQUE constraint failed/.test(error.message)) return null;
+    throw error;
+  }
+  return getOrder(db, o.id);
+}
+
+export async function getOrder(db: D1Database, id: string): Promise<OrderRow | null> {
+  const row = await db.prepare("SELECT * FROM orders WHERE id = ?1").bind(id).first<Row>();
+  return row ? toOrder(row) : null;
+}
+
+const NEXT_STATE: Record<OrderState, OrderState[]> = {
+  quoted: ["verified", "failed"],
+  verified: ["settling", "failed"],
+  settling: ["settled", "failed"],
+  settled: [],
+  failed: [],
+};
+
+/** Moves an order forward only along the allowed path. Returns false if the move is not allowed. */
+export async function advanceOrder(
+  db: D1Database,
+  id: string,
+  from: OrderState,
+  to: OrderState,
+  recoveryJson?: string,
+): Promise<boolean> {
+  if (!NEXT_STATE[from].includes(to)) return false;
+  const result = await db
+    .prepare(
+      `UPDATE orders SET state = ?3, recovery_json = COALESCE(?4, recovery_json)
+       WHERE id = ?1 AND state = ?2`,
+    )
+    .bind(id, from, to, recoveryJson ?? null)
+    .run();
+  return (result.meta.changes ?? 0) === 1;
+}
+
+/**
+ * Settles an order and creates the entitlement in one batch: both happen or neither does.
+ * Returns false when the order is not `settling` (or the transaction id is already used).
+ */
+export async function settleOrder(
+  db: D1Database,
+  order: Pick<OrderRow, "id" | "buyerAccountId" | "articleId" | "version">,
+  transactionId: string,
+  buyerPublicKey: string,
+  now: string,
+): Promise<boolean> {
+  try {
+    const [update] = await db.batch([
+      db
+        .prepare(
+          `UPDATE orders SET state = 'settled', transaction_id = ?2
+           WHERE id = ?1 AND state = 'settling'`,
+        )
+        .bind(order.id, transactionId),
+      db
+        .prepare(
+          `INSERT INTO entitlements
+             (buyer_account_id, article_id, version, transaction_id, buyer_public_key, created_at)
+           SELECT buyer_account_id, article_id, version, ?2, ?3, ?4
+           FROM orders WHERE id = ?1 AND state = 'settled' AND transaction_id = ?2`,
+        )
+        .bind(order.id, transactionId, buyerPublicKey, now),
+    ]);
+    return (update?.meta.changes ?? 0) === 1;
+  } catch (error) {
+    if (error instanceof Error && /UNIQUE constraint failed/.test(error.message)) return false;
+    throw error;
+  }
+}
+
+export async function hasEntitlement(
+  db: D1Database,
+  buyerAccountId: string,
+  articleId: string,
+  version: number,
+): Promise<boolean> {
+  const row = await db
+    .prepare(
+      `SELECT 1 AS found FROM entitlements
+       WHERE buyer_account_id = ?1 AND article_id = ?2 AND version = ?3`,
+    )
+    .bind(buyerAccountId, articleId, version)
+    .first<Row>();
+  return row !== null;
+}
+
+export async function issueChallenge(
+  db: D1Database,
+  c: { nonce: string; articleId: string; version: number; origin: string; expiresAt: string },
+): Promise<void> {
+  await db
+    .prepare(
+      `INSERT INTO redeem_challenges (nonce, article_id, version, origin, expires_at)
+       VALUES (?1, ?2, ?3, ?4, ?5)`,
+    )
+    .bind(c.nonce, c.articleId, c.version, c.origin, c.expiresAt)
+    .run();
+}
+
+export type ChallengeResult = "consumed" | "unknown" | "expired" | "reused";
+
+/** Consumes a nonce exactly once. The atomic UPDATE is what stops a replay. */
+export async function consumeChallenge(
+  db: D1Database,
+  nonce: string,
+  now: string,
+): Promise<ChallengeResult> {
+  const result = await db
+    .prepare(
+      `UPDATE redeem_challenges SET consumed_at = ?2
+       WHERE nonce = ?1 AND consumed_at IS NULL AND expires_at > ?2`,
+    )
+    .bind(nonce, now)
+    .run();
+  if ((result.meta.changes ?? 0) === 1) return "consumed";
+  const row = await db
+    .prepare("SELECT consumed_at, expires_at FROM redeem_challenges WHERE nonce = ?1")
+    .bind(nonce)
+    .first<{ consumed_at: string | null; expires_at: string }>();
+  if (!row) return "unknown";
+  return row.consumed_at !== null ? "reused" : "expired";
+}

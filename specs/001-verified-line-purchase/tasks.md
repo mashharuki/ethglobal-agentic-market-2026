@@ -61,7 +61,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [x] T020 D1 のスキーマを data-model のとおりに作る（一意制約：処理中の注文、transactionId、版、nonce）：`apps/api/migrations/0001_init.sql` （SQLite で実測：二重の処理中の注文・同じ transactionId・同じ版・同じ nonce・存在しない版への注文・HCS なしの `sellable`・数字以外の価格を拒否することを確認）
 - [x] T021 D1・R2 のバインディング、`nodejs_compat`、`compatibility_date` を設定する。`vars` に秘密を書かない：`apps/api/wrangler.jsonc` （`database_id` は仮の値。T042 で実際の D1 を作って差し替える。dry-run は両 Worker で `pnpm dryrun` に入っている）
 - [x] T022 （承認済みの依存 `zod` 4.6.7 をこのタスクで入れる）Hono の Worker の骨組み：設定の検査、CORS（Vercel の origin と x402 のヘッダー）、ログから秘密・署名・本文を除くエラー処理：`apps/api/src/worker.ts`、`apps/api/src/config.ts` （Worker の入口は `src/worker.ts`（`createApp()`）。CORS は x402 v2 のヘッダー `PAYMENT-SIGNATURE`・`PAYMENT-REQUIRED`・`PAYMENT-RESPONSE`。`seller-mcp` の入口も `worker.ts` に改名）
-- [ ] T023 [P] D1・R2 の読み書き：`apps/api/src/storage/d1.ts`、`apps/api/src/storage/r2.ts`
+- [x] T023 [P] D1・R2 の読み書き：`apps/api/src/storage/d1.ts`、`apps/api/src/storage/r2.ts`（実際の D1 は使わず、`node:sqlite` の本物の SQLite に本物のマイグレーションを流す偽物でテスト。二重の処理中の注文・nonce の一度きりの消費・精算と購入権の原子性・R2 の上書き拒否とハッシュ不一致の検出を確認）
 - [ ] T024 [P] テスト用のファシリテーターのスタブ（検証・精算・障害の切り替え）：`tests/integration/stub-facilitator.ts`
 - [ ] T025 Postman Collection とローカルの環境、Newman の実行スクリプトの骨組み：`tests/postman/articles.postman_collection.json`、`tests/postman/local.postman_environment.json`
 - [ ] T051a ⚠️人 二記事の本文と検証条件（対象外にビルドエラーを含む）を用意する。T026 の前提：`docs/demo/articles/`
