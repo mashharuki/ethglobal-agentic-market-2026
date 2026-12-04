@@ -1,5 +1,26 @@
 {
   "skills": {
+    "lism-css-guide": {
+      "commit": "327ae98dc362aa97b8b82b599118b09f29b94fe8",
+      "computedHash": "08b889a71ec2d1e9a1372c3e5ab4cb5bd35b1f871f30ce62de3ee2617409dfe8",
+      "skillPath": "skills/lism-css-guide/SKILL.md",
+      "source": "lism-css/core",
+      "sourceType": "github"
+    },
+    "lism-css-refactor": {
+      "commit": "327ae98dc362aa97b8b82b599118b09f29b94fe8",
+      "computedHash": "d89e06927fc1415755d9c29cee7c6e5f34f4856d8cd830c0c31ebb47144e945d",
+      "skillPath": "skills/lism-css-refactor/SKILL.md",
+      "source": "lism-css/core",
+      "sourceType": "github"
+    },
+    "lism-mockup-guide": {
+      "commit": "327ae98dc362aa97b8b82b599118b09f29b94fe8",
+      "computedHash": "1d8a935dc49cac471be5f28b461616f35cb955f9b7763ae4b424385accd29838",
+      "skillPath": "skills/lism-mockup-guide/SKILL.md",
+      "source": "lism-css/core",
+      "sourceType": "github"
+    },
     "privy": {
       "computedHash": "a65cb3985b1df5658da7ce8d00b314f4c1c3a9efa020b34922d847aa8fc025e1",
       "source": "docs.privy.io",
