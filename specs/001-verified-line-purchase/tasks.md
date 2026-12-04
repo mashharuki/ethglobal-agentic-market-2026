@@ -85,7 +85,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 
 ### Tests for User Story 1
 
-- [ ] T027 [P] [US1] 署名前の照合（contracts/ens-records.md の 1〜5）のどれかが false なら署名 0 回で止まるテスト（古い受け取り先を含む）：`tests/unit/buyer/preflight.test.ts`
+- [x] T027 [P] [US1] 署名前の照合（contracts/ens-records.md の 1〜5）のどれかが false なら署名 0 回で止まるテスト（古い受け取り先を含む）：`tests/unit/buyer/preflight.test.ts`
 - [x] T028 [P] [US1] 402 → 署名 → 検証 → 本文のハッシュ照合 → 精算 → 200 の結合テスト。同時 2 回で送金 1 回・1 件は 409、精算直後の切断でも送金 1 回、障害時 503：`tests/integration/purchase.test.ts`
 - [x] T029 [P] [US1] Newman に未購入 402・購入後 200・障害時 503 を追加：`tests/postman/articles.postman_collection.json`
 - [x] T030 [P] [US1] 引用行が受け取った版の本文に実在するかを確かめる関数のテスト（関数は `apps/buyer-mcp/src/tools/citation.ts`。ハッシュ不一致・実在しない・短すぎる引用を区別して拒否する）：`tests/unit/buyer/citation.test.ts`
@@ -98,9 +98,9 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [x] T032 [US1] 検証 → 本文準備とハッシュ照合 → 復旧情報の保存 → 精算 → 購入権の原子的な記録 → 200（research R-13）。ファシリテーター障害は 503：`apps/api/src/payments/settle.ts`
 - [x] T033 [US1] 有料ルート `GET /api/articles/{id}/versions/{version}/content` と無料検索 `GET /api/articles`：`apps/api/src/articles/routes.ts`
 - [ ] T034 [P] [US1] （承認済みの依存 `@modelcontextprotocol/sdk` 1.32.2・`agents` 0.34.1・`zod` 4.6.7 をこのタスクで入れる）販売 MCP の `/mcp`（McpAgent、Durable Objects）と `get_preview`・`get_quote`。Origin・要求サイズ・頻度の検査：`apps/seller-mcp/src/worker.ts`、`apps/seller-mcp/src/tools/preview.ts`、`apps/seller-mcp/wrangler.jsonc`
-- [ ] T035 [P] [US1] **未決**：`resolve_seller` は `ensName` だけを受け取るが、ENSIP-25 のキー `agent-registration[<登録簿>][<agentId>]` には `agentId` が入るので、名前だけでは身元を引けない。案：ENS の `agent-context`（ENSIP-26）に登録簿と `agentId` を JSON で置き（運営だけが書く）、買い手がそれを読んで両方向を確かめる。承認を得て `contracts/ens-records.md` に足す。 （承認済みの依存 `viem` 2.58.10（買い手） をこのタスクで入れる）`resolve_seller`（共有の ens・erc8004・mirror を使う）：`apps/buyer-mcp/src/discovery/resolveSeller.ts`
+- [x] T035 [P] [US1] **未決**：`resolve_seller` は `ensName` だけを受け取るが、ENSIP-25 のキー `agent-registration[<登録簿>][<agentId>]` には `agentId` が入るので、名前だけでは身元を引けない。案：ENS の `agent-context`（ENSIP-26）に登録簿と `agentId` を JSON で置き（運営だけが書く）、買い手がそれを読んで両方向を確かめる。承認を得て `contracts/ens-records.md` に足す。**実装は上の案どおり（`agent-context` に `{"registry","agentId"}` の JSON、登録簿は既知の Hedera Testnet のものだけ受け付ける）。`contracts/ens-records.md` への追記は承認待ちで、まだ足していない。** （承認済みの依存 `viem` 2.58.10（買い手） をこのタスクで入れる）`resolve_seller`（共有の ens・erc8004・mirror を使う）：`apps/buyer-mcp/src/discovery/resolveSeller.ts`
 - [ ] T036 [P] [US1] （承認済みの依存 `@hiero-ledger/sdk` 2.90.1（買い手） をこのタスクで入れる）`.env` の ECDSA 鍵での署名。鍵をログに出さず、ECDSA 以外は署名前に対応範囲を返す（R-15）：`apps/buyer-mcp/src/wallet/signer.ts`
-- [ ] T037 [US1] 署名前の照合 1〜5 と予算の確認：`apps/buyer-mcp/src/wallet/preflight.ts`
+- [x] T037 [US1] 署名前の照合 1〜5 と予算の確認：`apps/buyer-mcp/src/wallet/preflight.ts`
 - [ ] T038 [US1] 注文ごとの支出履歴（手元のファイル、鍵とは別）：`apps/buyer-mcp/src/ledger/spend.ts`
 - [x] T046 [US1] （承認済みの依存 `zod` 4.6.7（買い手） をこのタスクで入れる）LocalFacts の検証（Zod）と正規化（FR-012）。`method`・`errorName` は大文字小文字と空白を正規化し、`argumentShape` は型名の並びに揃えてから比べる。コードとエラーの本文は手元にだけ置く（US2 から移動）：`apps/buyer-mcp/src/decision/facts.ts`
 - [x] T047 [US1] 事実と検証条件を照合して 4 つの結果と理由を返す決定的な規則（research R-04）。4 つの結果をすべて実装する（US2 から移動）：`apps/buyer-mcp/src/decision/rules.ts`

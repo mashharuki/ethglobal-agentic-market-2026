@@ -79,12 +79,27 @@ export const DecisionSchema = z.object({
   priceAtomic: z.string().optional(),
 });
 
+export const SellerResolutionSchema = z.object({
+  ensName: z.string(),
+  mcpEndpoint: z.url(),
+  payTo: z.object({ evmAddress: z.string(), hederaAccountId: z.string() }),
+  paymentPreference: z.object({ chainId: z.number().int(), asset: z.string() }),
+  identity: z.object({
+    registry: z.string(),
+    agentId: z.string(),
+    ensToRegistry: z.boolean(),
+    registryToEns: z.boolean(),
+    walletMatchesPayTo: z.boolean(),
+  }),
+});
+
 export type VerificationConditions = z.infer<typeof VerificationConditionsSchema>;
 export type Preview = z.infer<typeof PreviewSchema>;
 export type Quote = z.infer<typeof QuoteSchema>;
 export type Purchase = z.infer<typeof PurchaseSchema>;
 export type LocalFacts = z.infer<typeof LocalFactsSchema>;
 export type Decision = z.infer<typeof DecisionSchema>;
+export type SellerResolution = z.infer<typeof SellerResolutionSchema>;
 
 // Compile-time check: each inferred type and its generated type must be assignable both ways.
 type Mutual<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
@@ -97,4 +112,5 @@ export type SchemaMatchesContract = [
   Assert<Mutual<Purchase, BackendComponents["schemas"]["Purchase"]>>,
   Assert<Mutual<LocalFacts, McpComponents["schemas"]["LocalFacts"]>>,
   Assert<Mutual<Decision, McpComponents["schemas"]["Decision"]>>,
+  Assert<Mutual<SellerResolution, McpComponents["schemas"]["SellerResolution"]>>,
 ];

@@ -6,6 +6,7 @@ import {
   getAccountEcdsaKey,
   getHcsMessage,
   getTokenTransfers,
+  hederaIdFromLongZeroAddress,
   isTokenAssociated,
   listHcsMessages,
   MirrorError,
@@ -260,5 +261,20 @@ describe("listing topic messages", () => {
     await expect(
       listHcsMessages(client, "0.0.55", { nextPath: "/api/v1/accounts/0.0.7" }),
     ).rejects.toThrow(MirrorError);
+  });
+});
+
+describe("long-zero addresses", () => {
+  it("turns the USDC token's EVM address into its Hedera id", () => {
+    expect(hederaIdFromLongZeroAddress("0x0000000000000000000000000000000000068cda")).toBe(
+      "0.0.429274",
+    );
+    expect(hederaIdFromLongZeroAddress("0x0000000000000000000000000000000000B2C3E3")).toBe(
+      "0.0.11715555",
+    );
+  });
+  it("returns null for an alias address or anything that is not an address", () => {
+    expect(hederaIdFromLongZeroAddress("0x326e3f24542507f2b8dc251dc7da529c0c2b5972")).toBeNull();
+    expect(hederaIdFromLongZeroAddress("0.0.5")).toBeNull();
   });
 });

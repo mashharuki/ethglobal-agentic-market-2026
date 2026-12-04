@@ -34,6 +34,16 @@ export function normalizeAccountId(input: string): string {
   return withoutChecksum;
 }
 
+/**
+ * A Hedera entity's EVM "long-zero" address (`0x00000000000000000000000000000000` + the entity
+ * number) as an id `0.0.n`; null for an alias address. Token ids are expressed this way in ENS.
+ */
+export function hederaIdFromLongZeroAddress(address: string): string | null {
+  const hex = address.toLowerCase().replace(/^0x/, "");
+  if (!/^[0-9a-f]{40}$/.test(hex) || !/^0{24}/.test(hex)) return null;
+  return `0.0.${BigInt(`0x${hex.slice(24)}`)}`;
+}
+
 /** `0.0.1234@1700000000.123456789` (SDK form) -> `0.0.1234-1700000000-123456789` (Mirror form). */
 export function toMirrorTransactionId(id: string): string {
   const sdk = /^(\d+\.\d+\.\d+)@(\d+)\.(\d{1,9})$/.exec(id.trim());
