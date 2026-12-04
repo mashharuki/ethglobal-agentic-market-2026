@@ -86,17 +86,17 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 ### Tests for User Story 1
 
 - [ ] T027 [P] [US1] 署名前の照合（contracts/ens-records.md の 1〜5）のどれかが false なら署名 0 回で止まるテスト（古い受け取り先を含む）：`tests/unit/buyer/preflight.test.ts`
-- [ ] T028 [P] [US1] 402 → 署名 → 検証 → 本文のハッシュ照合 → 精算 → 200 の結合テスト。同時 2 回で送金 1 回・1 件は 409、精算直後の切断でも送金 1 回、障害時 503：`tests/integration/purchase.test.ts`
-- [ ] T029 [P] [US1] Newman に未購入 402・購入後 200・障害時 503 を追加：`tests/postman/articles.postman_collection.json`
+- [x] T028 [P] [US1] 402 → 署名 → 検証 → 本文のハッシュ照合 → 精算 → 200 の結合テスト。同時 2 回で送金 1 回・1 件は 409、精算直後の切断でも送金 1 回、障害時 503：`tests/integration/purchase.test.ts`
+- [x] T029 [P] [US1] Newman に未購入 402・購入後 200・障害時 503 を追加：`tests/postman/articles.postman_collection.json`
 - [x] T030 [P] [US1] 引用行が受け取った版の本文に実在するかを確かめる関数のテスト（関数は `apps/buyer-mcp/src/tools/citation.ts`。ハッシュ不一致・実在しない・短すぎる引用を区別して拒否する）：`tests/unit/buyer/citation.test.ts`
 - [ ] T030a [P] [US1] HCS の記録の確認と書き込みのテスト：Mirror Node の内容が保存した本文のハッシュと違えば 409 で `sellable` にならない（T056）、`publish-version` を途中で止めて再開しても同じ版が二重に記録されない（T057、US3 AS5）：`tests/integration/hcs-confirm.test.ts`、`tests/unit/scripts/publish-version.test.ts`
 - [x] T044 [P] [US1] 決定的な規則のテスト（US2 から移動。US1 では買う経路と購入理由を先に通す）：同じ事実・検証条件で 5 回同じ結果と理由の項目、入力 A → `answer_free` か理由付き `buy`、入力 B → `ask_one`（質問 1 つ）、ビルドエラー → `skip`：`tests/unit/buyer/decision.test.ts`
 
 ### Implementation for User Story 1
 
-- [ ] T031 [US1] （承認済みの依存 `@x402/core`・`@x402/hono`・`@x402/hedera` 2.33.0 をこのタスクで入れる）注文の作成と、注文に結び付いた 402 の応答（価格・資産・ネットワーク・payTo・版・ハッシュを固定）：`apps/api/src/payments/quote.ts`
-- [ ] T032 [US1] 検証 → 本文準備とハッシュ照合 → 復旧情報の保存 → 精算 → 購入権の原子的な記録 → 200（research R-13）。ファシリテーター障害は 503：`apps/api/src/payments/settle.ts`
-- [ ] T033 [US1] 有料ルート `GET /api/articles/{id}/versions/{version}/content` と無料検索 `GET /api/articles`：`apps/api/src/articles/routes.ts`
+- [x] T031 [US1] （承認済みの依存 `@x402/core`・`@x402/hono`・`@x402/hedera` 2.33.0 をこのタスクで入れる）注文の作成と、注文に結び付いた 402 の応答（価格・資産・ネットワーク・payTo・版・ハッシュを固定）。**実装の注記**：`@x402/hono` のミドルウェアは使わず、`@x402/core`（`x402ResourceServer`・`HTTPFacilitatorClient`）と `@x402/hedera/exact/server` の部品で順序を自前で組んだ（注文の固定・復旧情報の保存・精算と購入権の原子的な記録が R-13 の順に要るため）。そのため `@x402/hono` は入れていない：`apps/api/src/payments/quote.ts`、`apps/api/src/payments/server.ts`
+- [x] T032 [US1] 検証 → 本文準備とハッシュ照合 → 復旧情報の保存 → 精算 → 購入権の原子的な記録 → 200（research R-13）。ファシリテーター障害は 503：`apps/api/src/payments/settle.ts`
+- [x] T033 [US1] 有料ルート `GET /api/articles/{id}/versions/{version}/content` と無料検索 `GET /api/articles`：`apps/api/src/articles/routes.ts`
 - [ ] T034 [P] [US1] （承認済みの依存 `@modelcontextprotocol/sdk` 1.32.2・`agents` 0.34.1・`zod` 4.6.7 をこのタスクで入れる）販売 MCP の `/mcp`（McpAgent、Durable Objects）と `get_preview`・`get_quote`。Origin・要求サイズ・頻度の検査：`apps/seller-mcp/src/worker.ts`、`apps/seller-mcp/src/tools/preview.ts`、`apps/seller-mcp/wrangler.jsonc`
 - [ ] T035 [P] [US1] **未決**：`resolve_seller` は `ensName` だけを受け取るが、ENSIP-25 のキー `agent-registration[<登録簿>][<agentId>]` には `agentId` が入るので、名前だけでは身元を引けない。案：ENS の `agent-context`（ENSIP-26）に登録簿と `agentId` を JSON で置き（運営だけが書く）、買い手がそれを読んで両方向を確かめる。承認を得て `contracts/ens-records.md` に足す。 （承認済みの依存 `viem` 2.58.10（買い手） をこのタスクで入れる）`resolve_seller`（共有の ens・erc8004・mirror を使う）：`apps/buyer-mcp/src/discovery/resolveSeller.ts`
 - [ ] T036 [P] [US1] （承認済みの依存 `@hiero-ledger/sdk` 2.90.1（買い手） をこのタスクで入れる）`.env` の ECDSA 鍵での署名。鍵をログに出さず、ECDSA 以外は署名前に対応範囲を返す（R-15）：`apps/buyer-mcp/src/wallet/signer.ts`

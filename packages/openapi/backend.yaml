@@ -55,6 +55,7 @@ paths:
       parameters:
         - { name: PAYMENT-SIGNATURE, in: header, schema: { type: string } }
         - { name: X-Order-Id, in: header, schema: { type: string } }
+        - { name: X-Buyer-Account, in: header, schema: { type: string }, description: Hedera account id of the buyer. Required to get a quote; the payer in the signed payment must be this account }
       responses:
         '200':
           description: Purchased version
@@ -64,7 +65,9 @@ paths:
           description: x402 v2 payment requirements bound to an order
           headers: { PAYMENT-REQUIRED: { required: true, schema: { type: string } } }
           content: { application/json: { schema: { $ref: '#/components/schemas/Quote' } } }
-        '409': { description: Concurrent order in progress for the same buyer and version }
+        '400': { description: Missing or invalid buyer account or order id }
+        '404': { description: The version does not exist or is not sellable yet }
+        '409': { description: "Concurrent order in progress, order already settled, or the quote changed. Body: { error }" }
         '503': { description: Facilitator unavailable. Redeem and free search still work }
   /api/redeem/challenge:
     post:

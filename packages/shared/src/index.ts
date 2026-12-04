@@ -4,3 +4,4 @@ export * from "./erc8004";
 export * from "./hash";
 export * from "./mirror";
 export * from "./schemas";
+export * from "./storage-key";

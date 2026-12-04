@@ -17,12 +17,12 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { bodyKey } from "../apps/api/src/storage/r2.ts";
 import { sha256Hex } from "../packages/shared/src/hash.ts";
 import {
   type VerificationConditions,
   VerificationConditionsSchema,
 } from "../packages/shared/src/schemas.ts";
+import { bodyKey } from "../packages/shared/src/storage-key.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const articlesDir = join(root, "docs/demo/articles");

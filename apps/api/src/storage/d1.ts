@@ -297,3 +297,80 @@ export async function consumeChallenge(
   if (!row) return "unknown";
   return row.consumed_at !== null ? "reused" : "expired";
 }
+
+export interface SellerRow {
+  authorId: string;
+  sellerEnsName: string;
+  payToAccountId: string;
+  articleStatus: "draft" | "published" | "unlisted";
+}
+
+/** The author behind an article: who gets paid, and under which name. */
+export async function getSeller(db: D1Database, articleId: string): Promise<SellerRow | null> {
+  const row = await db
+    .prepare(
+      `SELECT a.id AS author_id, a.seller_ens_name, a.pay_to_account_id, r.status
+       FROM articles r JOIN authors a ON a.id = r.author_id WHERE r.id = ?1`,
+    )
+    .bind(articleId)
+    .first<Row>();
+  return row
+    ? {
+        authorId: row.author_id as string,
+        sellerEnsName: row.seller_ens_name as string,
+        payToAccountId: row.pay_to_account_id as string,
+        articleStatus: row.status as SellerRow["articleStatus"],
+      }
+    : null;
+}
+
+export interface SellableRow {
+  version: VersionRow;
+  sellerEnsName: string;
+}
+
+/**
+ * Newest sellable version of every published article, optionally filtered by a search text that
+ * is matched against the title and the public verification conditions only (never the body).
+ */
+export async function listSellable(db: D1Database, query: string | null): Promise<SellableRow[]> {
+  const needle = query === null ? null : `%${query.replace(/[\\%_]/g, "\\$&")}%`;
+  const rows = await db
+    .prepare(
+      `SELECT v.*, a.seller_ens_name FROM article_versions v
+         JOIN articles r ON r.id = v.article_id
+         JOIN authors a ON a.id = r.author_id
+       WHERE v.state = 'sellable' AND r.status = 'published'
+         AND v.version = (SELECT MAX(v2.version) FROM article_versions v2
+                          WHERE v2.article_id = v.article_id AND v2.state = 'sellable')
+         AND (?1 IS NULL OR v.title LIKE ?1 ESCAPE '\\' OR v.preview_json LIKE ?1 ESCAPE '\\')
+       ORDER BY v.article_id`,
+    )
+    .bind(needle)
+    .all<Row>();
+  return rows.results.map((r) => ({
+    version: toVersion(r),
+    sellerEnsName: r.seller_ens_name as string,
+  }));
+}
+
+/**
+ * Frees the buyer's in-flight slot for orders that were quoted or verified but never paid.
+ * Orders already `settling` are never expired: money may have moved.
+ */
+export async function expireStaleOrders(
+  db: D1Database,
+  buyerAccountId: string,
+  articleId: string,
+  version: number,
+  olderThan: string,
+): Promise<void> {
+  await db
+    .prepare(
+      `UPDATE orders SET state = 'failed'
+       WHERE buyer_account_id = ?1 AND article_id = ?2 AND version = ?3
+         AND state IN ('quoted', 'verified') AND created_at < ?4`,
+    )
+    .bind(buyerAccountId, articleId, version, olderThan)
+    .run();
+}

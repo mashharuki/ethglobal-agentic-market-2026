@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "FetchDog API",
-    "description": "Resource API checks run by Newman against a local `wrangler dev`. Requests for articles, purchases and redeeming are added by the tasks that implement them (T029, T053, T069).",
+    "description": "Resource API checks run by Newman against a local `wrangler dev` with a stub facilitator. Authoring, revising and redeeming requests are added by T053 and T069.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -146,6 +146,475 @@
           }
         }
       ]
+    },
+    {
+      "name": "Purchase (x402)",
+      "item": [
+        {
+          "name": "free search finds a sellable article and shows no paid body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('previews only', () => { const list = pm.response.json(); pm.expect(list.length).to.be.at.least(1); const p = list.find(x => x.id === 'article-1-cancel-nopermission'); pm.expect(p).to.be.an('object'); pm.expect(p.conditions.exclusions).to.be.an('array'); pm.expect(p.hcs.topicId).to.be.a('string'); pm.expect(JSON.stringify(list)).to.not.include('引用できる一行'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles?q=cancelTimeLockExecution",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "cancelTimeLockExecution"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "unpurchased content asks for a quote account (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('400', () => pm.response.to.have.status(400));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/article-1-cancel-nopermission/versions/1/content",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "api",
+                "articles",
+                "article-1-cancel-nopermission",
+                "versions",
+                "1",
+                "content"
+              ]
+            }
+          }
+        },
+        {
+          "name": "unpurchased content returns 402 with an order-bound quote",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('402 with a bound quote', () => { pm.response.to.have.status(402); const q = pm.response.json(); pm.expect(q.orderId).to.be.a('string'); pm.expect(q.priceAtomic).to.eql('10000'); pm.expect(q.network).to.eql('hedera:testnet'); pm.expect(q.bodySha256).to.match(/^[0-9a-f]{64}$/); });",
+                  "pm.test('PAYMENT-REQUIRED header carries x402 v2 requirements', () => { const r = JSON.parse(CryptoJS.enc.Utf8.stringify(CryptoJS.enc.Base64.parse(pm.response.headers.get('PAYMENT-REQUIRED')))); pm.expect(r.x402Version).to.eql(2); pm.expect(r.accepts[0].amount).to.eql('10000'); pm.expect(r.accepts[0].payTo).to.eql(pm.response.json().payTo); });",
+                  "pm.test('the quote does not contain the paid body', () => pm.expect(pm.response.text()).to.not.include('markdown'));",
+                  "pm.collectionVariables.set('orderId', pm.response.json().orderId);",
+                  "pm.collectionVariables.set('paymentRequired', pm.response.headers.get('PAYMENT-REQUIRED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Buyer-Account",
+                "value": "{{buyer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/article-1-cancel-nopermission/versions/1/content",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "api",
+                "articles",
+                "article-1-cancel-nopermission",
+                "versions",
+                "1",
+                "content"
+              ]
+            }
+          }
+        },
+        {
+          "name": "a second quote for the same buyer and version is refused while one is open (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 order_in_progress', () => { pm.response.to.have.status(409); pm.expect(pm.response.json().error).to.eql('order_in_progress'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Buyer-Account",
+                "value": "{{buyer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/article-1-cancel-nopermission/versions/1/content",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "api",
+                "articles",
+                "article-1-cancel-nopermission",
+                "versions",
+                "1",
+                "content"
+              ]
+            }
+          }
+        },
+        {
+          "name": "after payment the body is returned (200) and settled once",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('payer', pm.collectionVariables.get('buyer'));",
+                  "const required = JSON.parse(CryptoJS.enc.Utf8.stringify(CryptoJS.enc.Base64.parse(pm.collectionVariables.get('paymentRequired'))));",
+                  "const payer = pm.variables.get('payer');",
+                  "const signed = { x402Version: 2, accepted: required.accepts[0], payload: { payer, nonce: String(Date.now()) + Math.random() } };",
+                  "pm.collectionVariables.set('paymentSignature', CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(JSON.stringify(signed))));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with the purchased version', () => { pm.response.to.have.status(200); const p = pm.response.json(); pm.expect(p.version).to.eql(1); pm.expect(p.markdown).to.include('引用できる一行'); pm.expect(p.transactionId).to.match(/^0\\.0\\.\\d+-\\d+-\\d{9}$/); pm.expect(p.hcs.topicId).to.be.a('string'); });",
+                  "pm.test('the body matches the recorded hash', () => { const p = pm.response.json(); pm.expect(CryptoJS.SHA256(p.markdown).toString()).to.eql(p.bodySha256); });",
+                  "pm.test('PAYMENT-RESPONSE header reports success', () => { const r = JSON.parse(CryptoJS.enc.Utf8.stringify(CryptoJS.enc.Base64.parse(pm.response.headers.get('PAYMENT-RESPONSE')))); pm.expect(r.success).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Buyer-Account",
+                "value": "{{buyer}}"
+              },
+              {
+                "key": "X-Order-Id",
+                "value": "{{orderId}}"
+              },
+              {
+                "key": "PAYMENT-SIGNATURE",
+                "value": "{{paymentSignature}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/article-1-cancel-nopermission/versions/1/content",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "api",
+                "articles",
+                "article-1-cancel-nopermission",
+                "versions",
+                "1",
+                "content"
+              ]
+            }
+          }
+        },
+        {
+          "name": "the facilitator was asked to settle exactly once",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('one settlement', () => pm.expect(pm.response.json().settlements).to.eql(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{stubUrl}}/control/state",
+              "host": ["{{stubUrl}}"],
+              "path": ["control", "state"]
+            }
+          }
+        },
+        {
+          "name": "replaying the same payment never returns the body again (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 already_settled and no body', () => { pm.response.to.have.status(409); pm.expect(pm.response.json().error).to.eql('already_settled'); pm.expect(pm.response.text()).to.not.include('引用できる一行'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Buyer-Account",
+                "value": "{{buyer}}"
+              },
+              {
+                "key": "X-Order-Id",
+                "value": "{{orderId}}"
+              },
+              {
+                "key": "PAYMENT-SIGNATURE",
+                "value": "{{paymentSignature}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/article-1-cancel-nopermission/versions/1/content",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "api",
+                "articles",
+                "article-1-cancel-nopermission",
+                "versions",
+                "1",
+                "content"
+              ]
+            }
+          }
+        },
+        {
+          "name": "stub facilitator: down",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('mode set', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{stubUrl}}/control/mode",
+              "host": ["{{stubUrl}}"],
+              "path": ["control", "mode"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"mode\": \"down\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "while the facilitator is down, a quote still works for another buyer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('402 with a bound quote', () => { pm.response.to.have.status(402); const q = pm.response.json(); pm.expect(q.orderId).to.be.a('string'); pm.expect(q.priceAtomic).to.eql('10000'); pm.expect(q.network).to.eql('hedera:testnet'); pm.expect(q.bodySha256).to.match(/^[0-9a-f]{64}$/); });",
+                  "pm.test('PAYMENT-REQUIRED header carries x402 v2 requirements', () => { const r = JSON.parse(CryptoJS.enc.Utf8.stringify(CryptoJS.enc.Base64.parse(pm.response.headers.get('PAYMENT-REQUIRED')))); pm.expect(r.x402Version).to.eql(2); pm.expect(r.accepts[0].amount).to.eql('10000'); pm.expect(r.accepts[0].payTo).to.eql(pm.response.json().payTo); });",
+                  "pm.test('the quote does not contain the paid body', () => pm.expect(pm.response.text()).to.not.include('markdown'));",
+                  "pm.collectionVariables.set('orderId', pm.response.json().orderId);",
+                  "pm.collectionVariables.set('paymentRequired', pm.response.headers.get('PAYMENT-REQUIRED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Buyer-Account",
+                "value": "{{buyer2}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/article-1-cancel-nopermission/versions/1/content",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "api",
+                "articles",
+                "article-1-cancel-nopermission",
+                "versions",
+                "1",
+                "content"
+              ]
+            }
+          }
+        },
+        {
+          "name": "while the facilitator is down, paying gives 503",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('payer', pm.collectionVariables.get('buyer2'));",
+                  "const required = JSON.parse(CryptoJS.enc.Utf8.stringify(CryptoJS.enc.Base64.parse(pm.collectionVariables.get('paymentRequired'))));",
+                  "const payer = pm.variables.get('payer');",
+                  "const signed = { x402Version: 2, accepted: required.accepts[0], payload: { payer, nonce: String(Date.now()) + Math.random() } };",
+                  "pm.collectionVariables.set('paymentSignature', CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(JSON.stringify(signed))));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('503 and no body', () => { pm.response.to.have.status(503); pm.expect(pm.response.text()).to.not.include('引用できる一行'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Buyer-Account",
+                "value": "{{buyer2}}"
+              },
+              {
+                "key": "X-Order-Id",
+                "value": "{{orderId}}"
+              },
+              {
+                "key": "PAYMENT-SIGNATURE",
+                "value": "{{paymentSignature}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/article-1-cancel-nopermission/versions/1/content",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "api",
+                "articles",
+                "article-1-cancel-nopermission",
+                "versions",
+                "1",
+                "content"
+              ]
+            }
+          }
+        },
+        {
+          "name": "while the facilitator is down, free search still works",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles"]
+            }
+          }
+        },
+        {
+          "name": "stub facilitator: ok",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('mode set', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{stubUrl}}/control/mode",
+              "host": ["{{stubUrl}}"],
+              "path": ["control", "mode"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"mode\": \"ok\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "buyer",
+      "value": "0.0.5005"
+    },
+    {
+      "key": "buyer2",
+      "value": "0.0.6006"
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "paymentRequired",
+      "value": ""
+    },
+    {
+      "key": "paymentSignature",
+      "value": ""
     }
   ]
 }

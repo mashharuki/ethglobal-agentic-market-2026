@@ -3,6 +3,7 @@ import {
   accountIdForEvmAddress,
   compareConsensusTimestamps,
   createMirrorClient,
+  getAccountEcdsaKey,
   getHcsMessage,
   getTokenTransfers,
   isTokenAssociated,
@@ -179,5 +180,42 @@ describe("mirror node reads", () => {
     await expect(isTokenAssociated(client, "0.0.9", "0.0.429274")).rejects.toMatchObject({
       status: 503,
     });
+  });
+});
+
+describe("account key (ECDSA only, R-15)", () => {
+  const KEY = `02${"ab".repeat(32)}`;
+  const clientFor = (account: unknown, status = 200) =>
+    createMirrorClient(
+      BASE,
+      fakeFetch({ "/api/v1/accounts/0.0.77": () => jsonResponse(account, status) }),
+    );
+
+  it("returns the compressed ECDSA secp256k1 public key of the account", async () => {
+    const client = clientFor({ account: "0.0.77", key: { _type: "ECDSA_SECP256K1", key: KEY } });
+    expect(await getAccountEcdsaKey(client, "0.0.77")).toEqual({ kind: "ecdsa", publicKey: KEY });
+  });
+
+  it("reports an Ed25519 or multi-key account as unsupported instead of guessing", async () => {
+    const ed = clientFor({ account: "0.0.77", key: { _type: "ED25519", key: "cd".repeat(32) } });
+    expect(await getAccountEcdsaKey(ed, "0.0.77")).toEqual({ kind: "unsupported" });
+    const list = clientFor({ account: "0.0.77", key: { _type: "ProtobufEncoded", key: "0a00" } });
+    expect(await getAccountEcdsaKey(list, "0.0.77")).toEqual({ kind: "unsupported" });
+  });
+
+  it("returns null for an unknown account", async () => {
+    expect(await getAccountEcdsaKey(clientFor({}, 404), "0.0.77")).toBeNull();
+  });
+});
+
+describe("createMirrorClient and `this` (Workers: Illegal invocation)", () => {
+  it("calls the given fetch as a plain function, not as a method of the client", async () => {
+    // Workers' `fetch` throws "Illegal invocation" when it is called with `this` set to another object.
+    const strictFetch = function (this: unknown): Promise<Response> {
+      if (this !== undefined) throw new TypeError("Illegal invocation");
+      return Promise.resolve(jsonResponse({ tokens: [{ token_id: "0.0.429274" }] }));
+    } as unknown as typeof fetch;
+    const client = createMirrorClient(BASE, strictFetch);
+    expect(await isTokenAssociated(client, "0.0.7", "0.0.429274")).toBe(true);
   });
 });

@@ -1,13 +1,6 @@
-import { sha256Hex } from "@fetchdog/shared";
+import { bodyKey, sha256Hex } from "@fetchdog/shared";
 
 // Private R2 storage for paid article bodies: one immutable object per (article, version).
-
-export const bodyKey = (articleId: string, version: number): string => {
-  if (!/^[A-Za-z0-9_-]+$/.test(articleId) || !Number.isInteger(version) || version < 1) {
-    throw new Error("invalid article id or version for an R2 key");
-  }
-  return `bodies/${articleId}/v${version}.md`;
-};
 
 /** Stores a version's body. Refuses to overwrite: versions are immutable. */
 export async function putBody(

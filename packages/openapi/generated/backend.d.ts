@@ -361,6 +361,8 @@ export interface operations {
             header?: {
                 "PAYMENT-SIGNATURE"?: string;
                 "X-Order-Id"?: string;
+                /** @description Hedera account id of the buyer. Required to get a quote; the payer in the signed payment must be this account */
+                "X-Buyer-Account"?: string;
             };
             path: {
                 id: components["parameters"]["ArticleId"];
@@ -381,6 +383,13 @@ export interface operations {
                     "application/json": components["schemas"]["Purchase"];
                 };
             };
+            /** @description Missing or invalid buyer account or order id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description x402 v2 payment requirements bound to an order */
             402: {
                 headers: {
@@ -391,7 +400,14 @@ export interface operations {
                     "application/json": components["schemas"]["Quote"];
                 };
             };
-            /** @description Concurrent order in progress for the same buyer and version */
+            /** @description The version does not exist or is not sellable yet */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Concurrent order in progress, order already settled, or the quote changed. Body: { error } */
             409: {
                 headers: {
                     [name: string]: unknown;

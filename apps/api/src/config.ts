@@ -6,10 +6,26 @@ import { z } from "zod";
 const ConfigSchema = z.object({
   /** Comma-separated origins allowed by CORS (the Vercel app). Empty means no browser origin. */
   ALLOWED_ORIGINS: z.string().default(""),
+  /** x402 facilitator (Blocky402). Not a secret; payment routes answer 503 while unset. */
+  FACILITATOR_URL: z.string().optional(),
+  /** Hedera token id of the payment asset (test USDC). Buyers compare it with the seller's ENS. */
+  PAYMENT_ASSET: z.string().optional(),
+  PAYMENT_NETWORK: z.string().default("hedera:testnet"),
+  /** Mirror Node base URL: reads of accounts, transactions and HCS messages. */
+  HEDERA_MIRROR_NODE_URL: z.string().optional(),
 });
+
+export interface PaymentConfig {
+  facilitatorUrl: string;
+  asset: string;
+  network: string;
+  mirrorUrl: string;
+}
 
 export interface AppConfig {
   allowedOrigins: string[];
+  /** null until FACILITATOR_URL, PAYMENT_ASSET and HEDERA_MIRROR_NODE_URL are all set. */
+  payment: PaymentConfig | null;
 }
 
 export class ConfigError extends Error {
@@ -35,5 +51,40 @@ export function loadConfig(env: Record<string, unknown>): AppConfig {
       throw new ConfigError(["ALLOWED_ORIGINS"]);
     }
   }
-  return { allowedOrigins };
+  return { allowedOrigins, payment: loadPaymentConfig(parsed.data) };
+}
+
+const isHttpUrl = (value: string): boolean => {
+  try {
+    return ["http:", "https:"].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+};
+
+function loadPaymentConfig(env: z.infer<typeof ConfigSchema>): PaymentConfig | null {
+  const { FACILITATOR_URL, PAYMENT_ASSET, HEDERA_MIRROR_NODE_URL } = env;
+  if (
+    FACILITATOR_URL === undefined &&
+    PAYMENT_ASSET === undefined &&
+    HEDERA_MIRROR_NODE_URL === undefined
+  ) {
+    return null;
+  }
+  const invalid: string[] = [];
+  if (FACILITATOR_URL === undefined || !isHttpUrl(FACILITATOR_URL)) invalid.push("FACILITATOR_URL");
+  if (PAYMENT_ASSET === undefined || !/^\d+\.\d+\.\d+$/.test(PAYMENT_ASSET)) {
+    invalid.push("PAYMENT_ASSET");
+  }
+  if (HEDERA_MIRROR_NODE_URL === undefined || !isHttpUrl(HEDERA_MIRROR_NODE_URL)) {
+    invalid.push("HEDERA_MIRROR_NODE_URL");
+  }
+  if (!/^[a-z0-9]+:[a-z0-9-]+$/.test(env.PAYMENT_NETWORK)) invalid.push("PAYMENT_NETWORK");
+  if (invalid.length > 0) throw new ConfigError(invalid);
+  return {
+    facilitatorUrl: (FACILITATOR_URL ?? "").replace(/\/+$/, ""),
+    asset: PAYMENT_ASSET ?? "",
+    network: env.PAYMENT_NETWORK,
+    mirrorUrl: (HEDERA_MIRROR_NODE_URL ?? "").replace(/\/+$/, ""),
+  };
 }

@@ -2,6 +2,7 @@
   "name": "fetchdog",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "",
   "scripts": {
     "generate": "pnpm --filter @fetchdog/openapi generate",

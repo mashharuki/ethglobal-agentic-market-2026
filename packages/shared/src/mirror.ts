@@ -20,7 +20,9 @@ export interface MirrorClient {
 }
 
 export function createMirrorClient(baseUrl: string, fetchImpl: typeof fetch = fetch): MirrorClient {
-  return { baseUrl: baseUrl.replace(/\/+$/, ""), fetch: fetchImpl };
+  // Wrapped on purpose: `client.fetch(...)` would call a bare Workers `fetch` with `this` set to
+  // the client, which Workers rejects ("Illegal invocation").
+  return { baseUrl: baseUrl.replace(/\/+$/, ""), fetch: (input, init) => fetchImpl(input, init) };
 }
 
 const ACCOUNT_ID = /^(\d+)\.(\d+)\.(\d+)$/;
@@ -79,6 +81,35 @@ export async function accountIdForEvmAddress(
 ): Promise<string | null> {
   const result = await request(client, `/api/v1/accounts/${address.toLowerCase()}`, accountSchema);
   return result ? normalizeAccountId(result.account) : null;
+}
+
+const accountKeySchema = z.object({
+  account: z.string(),
+  key: z.object({ _type: z.string(), key: z.string() }).nullish(),
+});
+
+export type AccountKey = { kind: "ecdsa"; publicKey: string } | { kind: "unsupported" };
+
+/**
+ * The account's public key, when it is a single compressed ECDSA secp256k1 key (the only kind a
+ * signature can be checked against, R-15). Any other key shape is reported as unsupported.
+ * null when the account does not exist.
+ */
+export async function getAccountEcdsaKey(
+  client: MirrorClient,
+  accountId: string,
+): Promise<AccountKey | null> {
+  const result = await request(
+    client,
+    `/api/v1/accounts/${normalizeAccountId(accountId)}`,
+    accountKeySchema,
+  );
+  if (!result) return null;
+  const key = result.key;
+  if (key?._type === "ECDSA_SECP256K1" && /^0[23][0-9a-f]{64}$/i.test(key.key)) {
+    return { kind: "ecdsa", publicKey: key.key.toLowerCase() };
+  }
+  return { kind: "unsupported" };
 }
 
 const tokenRelationshipSchema = z.object({

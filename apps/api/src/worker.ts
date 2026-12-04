@@ -1,7 +1,9 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { articleRoutes } from "./articles/routes";
 import { type AppConfig, ConfigError, loadConfig } from "./config";
 import { describeError } from "./errors";
+import { createPaymentServers } from "./payments/server";
 
 type Env = { Bindings: CloudflareBindings; Variables: { config: AppConfig; requestId: string } };
 
@@ -36,6 +38,7 @@ export function createApp(): Hono<Env> {
   );
 
   app.get("/health", (c) => c.json({ ok: true }));
+  app.route("/api/articles", articleRoutes(createPaymentServers()));
 
   app.notFound((c) => c.json({ error: "not_found" }, 404));
 

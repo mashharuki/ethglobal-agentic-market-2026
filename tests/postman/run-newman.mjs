@@ -4,6 +4,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import newman from "newman";
+import { startStubServer } from "./stub-server.mjs";
 
 const PORT = Number(process.env.NEWMAN_PORT ?? 8799);
 const ORIGIN = "https://fetchdog.example";
@@ -17,13 +18,14 @@ const wrangler = (args, options = {}) => [
   { cwd: root, ...options },
 ];
 
-const migrate = spawnSync(...wrangler(["d1", "migrations", "apply", "fetchdog", "--local"]), {
-  encoding: "utf8",
-});
-if (migrate.status !== 0) {
-  console.error(migrate.stdout, migrate.stderr);
+// Migrations and the two demo articles (version 1, with an HCS reference), local D1 and R2 only.
+const seed = spawnSync("node", ["scripts/seed-fixture.ts"], { cwd: root, encoding: "utf8" });
+if (seed.status !== 0) {
+  console.error(seed.stdout, seed.stderr);
   process.exit(1);
 }
+
+const stub = await startStubServer();
 
 const server = spawn(
   ...wrangler(
@@ -36,6 +38,12 @@ const server = spawn(
       String(PORT),
       "--var",
       `ALLOWED_ORIGINS:${ORIGIN}`,
+      "--var",
+      `FACILITATOR_URL:${stub.origin}/facilitator`,
+      "--var",
+      "PAYMENT_ASSET:0.0.429274",
+      "--var",
+      `HEDERA_MIRROR_NODE_URL:${stub.origin}/mirror`,
     ],
     { detached: true, stdio: ["ignore", "pipe", "pipe"] },
   ),
@@ -80,17 +88,23 @@ try {
       {
         collection,
         environment,
-        envVar: [{ key: "baseUrl", value: `http://127.0.0.1:${PORT}` }],
+        envVar: [
+          { key: "baseUrl", value: `http://127.0.0.1:${PORT}` },
+          { key: "stubUrl", value: stub.origin },
+        ],
         reporters: "cli",
       },
       (error, result) => (error ? reject(error) : resolve(result)),
     );
   });
   failed = summary.run.failures.length > 0;
+  if (failed || process.env.NEWMAN_DEBUG)
+    console.error(serverLog.split("\n").slice(-60).join("\n"));
 } catch (error) {
   console.error(String(error));
   console.error(serverLog.split("\n").slice(-30).join("\n"));
 } finally {
   stop();
+  await stub.close();
 }
 process.exit(failed ? 1 : 0);

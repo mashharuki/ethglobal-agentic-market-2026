@@ -18,6 +18,9 @@ class Statement {
   async first<T>(): Promise<T | null> {
     return (this.db.prepare(this.sql).get(...this.params) as T | undefined) ?? null;
   }
+  async all<T>() {
+    return { results: this.db.prepare(this.sql).all(...this.params) as T[] };
+  }
   async run() {
     const result = this.db.prepare(this.sql).run(...this.params);
     return { success: true, meta: { changes: Number(result.changes) } };
