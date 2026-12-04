@@ -18,6 +18,7 @@ description: "Task list for 001-verified-line-purchase"
 - **⚠️依存**：依存関係の追加・変更を含む。実行前に「何を・なぜ・どの版で」を示して承認を得る
 - **⚠️公開**：公開環境（Workers・Vercel のデプロイ、ENS の記録、ERC-8004、HCS への書き込み）を変える。実行前に確認を取る
 - **⚠️人**：Haruki が用意するもの
+- **成果物: Dn**：各 Phase の見出しに、どの成果物（D1 Finalist 動画、D2 ENS 動画＋ライブデモ、D3 スライド、D4 公開ソース、D5 提出文面）のためかを書く（constitution I）。Phase 1・2 は、それを使うストーリーの成果物を書く
 
 ## Path Conventions
 
@@ -25,7 +26,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 
 ---
 
-## Phase 1: Setup（共通の土台）
+## Phase 1: Setup（共通の土台）　成果物: D4（公開ソース）。品質ゲートは全成果物の前提
 
 **Purpose**: 雛形を constitution と plan に合わせ、9 項目の品質ゲートを動く状態にする
 
@@ -47,13 +48,13 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 
 ---
 
-## Phase 2: Foundational（すべてのストーリーの前提）
+## Phase 2: Foundational（すべてのストーリーの前提）　成果物: D4（D1・D2 の実演の前提）
 
 **⚠️ CRITICAL**: ここが終わるまでストーリーの作業に入らない
 
 - [ ] T014 契約案を `packages/openapi/backend.yaml`・`packages/openapi/mcp.yaml` に移し、`generate` で `packages/openapi/generated/{backend,mcp}.d.ts` を作る。`exports` を `./backend`・`./mcp` にする：`packages/openapi/`
-- [ ] T015 [P] Zod のスキーマ（VerificationConditions・Preview・Quote・Purchase・LocalFacts・Decision）を生成型と一致させて書く：`packages/shared/src/schemas.ts`
-- [ ] T016 [P] ENS の読み取り（`resolve(name, data)` で `agent-endpoint[mcp]`・addr（coinType は BigInt）・`payment-preference`・`agent-registration`）と ERC-7930 の復号を書く：`packages/shared/src/ens.ts`、`packages/shared/src/erc7930.ts`
+- [ ] T015 [P] ⚠️依存 `packages/shared` に zod（4.6.7、2026-12-04 に npm view で確認）を入れる（外部入力の検証と共有、constitution III）。Zod のスキーマ（VerificationConditions・Preview・Quote・Purchase・LocalFacts・Decision）を書き、`packages/openapi` の生成型と型が等価であることをコンパイル時のアサートで確かめる（型を手で二重に持たない）：`packages/shared/src/schemas.ts`
+- [ ] T016 [P] ⚠️依存 `packages/shared` に viem（2.58.10、同上）を入れる（ENS・ERC-8004 の読み取りと coinType 計算）。ENS の読み取り（`resolve(name, data)` で `agent-endpoint[mcp]`・addr（coinType は BigInt）・`payment-preference`・`agent-registration`）と ERC-7930 の復号を書く：`packages/shared/src/ens.ts`、`packages/shared/src/erc7930.ts`
 - [ ] T017 [P] ERC-8004 の登録簿の読み取りと、ENS との両方向の照合を書く：`packages/shared/src/erc8004.ts`
 - [ ] T018 [P] Mirror Node の読み取り（EVM アドレス→口座 ID、USDC の関連付け、取引の成功・送金元・送金先・額、HCS のメッセージ）を書く：`packages/shared/src/mirror.ts`
 - [ ] T019 [P] 共有部分の単体テスト（coinType が負にならない、ERC-7930 の復号、口座 ID の正規化、`consensus_timestamp` での前後比較）：`tests/unit/shared/*.test.ts`
@@ -63,13 +64,14 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [ ] T023 [P] D1・R2 の読み書き：`apps/api/src/storage/d1.ts`、`apps/api/src/storage/r2.ts`
 - [ ] T024 [P] テスト用のファシリテーターのスタブ（検証・精算・障害の切り替え）：`tests/integration/stub-facilitator.ts`
 - [ ] T025 Postman Collection とローカルの環境、Newman の実行スクリプトの骨組み：`tests/postman/articles.postman_collection.json`、`tests/postman/local.postman_environment.json`
-- [ ] T026 ローカル用の fixture（記事 2 件の版 1、HCS 参照つき）を D1・R2 に入れるスクリプト：`scripts/seed-fixture.ts`
+- [ ] T051a ⚠️人 二記事の本文と検証条件（対象外にビルドエラーを含む）を用意する。T026 の前提：`docs/demo/articles/`
+- [ ] T026 T051a の記事を使い、ローカル用の fixture（記事 2 件の版 1、HCS 参照つき）を D1・R2 に入れるスクリプト：`scripts/seed-fixture.ts`
 
 **Checkpoint**: 共有部分と API の骨組みができ、ゲートが通る
 
 ---
 
-## Phase 3: User Story 1 - 当てはまる記事を買い、一行を得る (Priority: P1) 🎯 MVP
+## Phase 3: User Story 1 - 当てはまる記事を買い、一行を得る (Priority: P1) 🎯 MVP　成果物: D1（動画の中心場面）・D2（ENS の名前から払う）
 
 **Goal**: 実行時エラー（`NoPermission`）で、ENS から解決した著者へ 0.01 テスト USDC を払い、引用・版・取引を一画面に出す
 
@@ -81,6 +83,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [ ] T028 [P] [US1] 402 → 署名 → 検証 → 本文のハッシュ照合 → 精算 → 200 の結合テスト。同時 2 回で送金 1 回・1 件は 409、精算直後の切断でも送金 1 回、障害時 503：`tests/integration/purchase.test.ts`
 - [ ] T029 [P] [US1] Newman に未購入 402・購入後 200・障害時 503 を追加：`tests/postman/articles.postman_collection.json`
 - [ ] T030 [P] [US1] 引用行が受け取った版の本文に実在するかを確かめる関数のテスト：`tests/unit/buyer/citation.test.ts`
+- [ ] T044 [P] [US1] 決定的な規則のテスト（US2 から移動。US1 では買う経路と購入理由を先に通す）：同じ事実・検証条件で 5 回同じ結果と理由の項目、入力 A → `answer_free` か理由付き `buy`、入力 B → `ask_one`（質問 1 つ）、ビルドエラー → `skip`：`tests/unit/buyer/decision.test.ts`
 
 ### Implementation for User Story 1
 
@@ -92,41 +95,44 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [ ] T036 [P] [US1] `.env` の ECDSA 鍵での署名。鍵をログに出さず、ECDSA 以外は署名前に対応範囲を返す（R-15）：`apps/buyer-mcp/src/wallet/signer.ts`
 - [ ] T037 [US1] 署名前の照合 1〜5 と予算の確認：`apps/buyer-mcp/src/wallet/preflight.ts`
 - [ ] T038 [US1] 注文ごとの支出履歴（手元のファイル、鍵とは別）：`apps/buyer-mcp/src/ledger/spend.ts`
+- [ ] T046 [US1] LocalFacts の検証（Zod）。コードとエラーの本文は手元にだけ置く（US2 から移動）：`apps/buyer-mcp/src/decision/facts.ts`
+- [ ] T047 [US1] 事実と検証条件を照合して 4 つの結果と理由を返す決定的な規則（research R-04）。4 つの結果をすべて実装する（US2 から移動）：`apps/buyer-mcp/src/decision/rules.ts`
+- [ ] T048 [US1] `assess_article` ツール（理由・未確認事項・聞き返しの一問・購入理由を署名前に返す。US2 から移動）：`apps/buyer-mcp/src/tools/assess.ts`
 - [ ] T039 [US1] stdio MCP サーバーと `search_articles`・`buy_article`（引用の実在確認を含む）：`apps/buyer-mcp/src/stdio.ts`、`apps/buyer-mcp/src/tools/buy.ts`
 - [ ] T040 [US1] 引用・記事の版・HCS の版ハッシュ・HashScan の取引リンクを一画面に出す表示：`apps/web/src/receipt/ReceiptView.tsx`
 - [ ] T041 [US1] ⚠️公開 提出用の販売者のサブネームを新しく取り、専用リゾルバーと記録（窓口・addr・payment-preference・agent-registration）を設定し、ERC-8004 の登録情報を新しい名前と窓口に更新するスクリプト。取得名と取引は README に記録：`scripts/register-seller.ts`
 - [ ] T042 [US1] ⚠️公開 API と販売 MCP を Workers のテスト環境にデプロイし、秘密を Wrangler secret で設定する。公開 URL が決まってから ENS の窓口を設定する：`apps/api/wrangler.jsonc`、`apps/seller-mcp/wrangler.jsonc`
-- [ ] T043 [US1] 公開網の疎通（実 ENS → 実販売 MCP → 実 402 → Hedera 着金 → 本文）。実行時間・失敗理由・CPU 時間を記録し、research R-09 に追記：`scripts/smoke-live.ts`、`docs/demo/test-log.md`
+- [ ] T056 [US1] HCS 記録の確認（Mirror Node で topic・sequence・内容を照合して `sellable`。US3 から移動。公開環境の版には HCS の記録が要るため、FR-004）：`apps/api/src/articles/hcsConfirm.ts`
+- [ ] T057 [US1] ⚠️公開 HCS に版を書く著者用 CLI。途中で止まったら保存した送信 ID から再開（US3 から移動）：`scripts/publish-version.ts`
+- [ ] T043 [US1] 前提：T051a・T056・T057。公開環境に二記事の版 1 を HCS で確定して投入してから、公開網の疎通（実 ENS → 実販売 MCP → 実 402 → Hedera 着金 → 本文）。実行時間・失敗理由・CPU 時間を記録し、research R-09 に追記：`scripts/smoke-live.ts`、`docs/demo/test-log.md`
 
 **Checkpoint**: quickstart S1 が公開環境で通る（完成の判定の一回目）
 
 ---
 
-## Phase 4: User Story 2 - エラーが変わると見送る (Priority: P1)
+## Phase 4: User Story 2 - エラーが変わると見送る (Priority: P1)　成果物: D1（見送りの場面）
 
-**Goal**: 同じ記事・版・価格・予算で、ビルドエラーなら見送り（署名 0・支出 0）、情報不足なら一問だけ聞き返し、無料で答えられれば答える
+**Goal**: 同じ記事・版・価格・予算で、ビルドエラーなら見送り（署名 0・支出 0）、情報不足なら一問だけ聞き返し、無料で答えられれば答える。判断の規則とその実装は US1（T046〜T048）で作り済みで、US2 は、その規則が購入以外の経路でも署名 0・支出 0 で終わることと、販売エージェントの質問応答を確かめる
 
 **Independent Test**: quickstart S2・S3。5 回とも同じ結果
 
 ### Tests for User Story 2
 
-- [ ] T044 [P] [US2] 決定的な規則のテスト：ビルドエラー → `skip`、入力 A → `answer_free` か理由付き `buy`、入力 B → `ask_one`（質問 1 つ）、同じ入力 5 回で同じ結果：`tests/unit/buyer/decision.test.ts`
+- [ ] T044a [P] [US2] `assess_article` 経由で、ビルドエラー・入力 B・入力 A のとき署名要求 0 回・支出 0 になる結合テスト（見送り・聞き返し・無料回答の各経路）：`tests/integration/no-spend.test.ts`
 - [ ] T045 [P] [US2] `ask_scope` が検証条件の項目だけを根拠に答え、未検証は `unverified` を返すテスト：`tests/unit/seller/askScope.test.ts`
 
 ### Implementation for User Story 2
 
-- [ ] T046 [US2] LocalFacts の検証（Zod）。コードとエラーの本文は手元にだけ置く：`apps/buyer-mcp/src/decision/facts.ts`
-- [ ] T047 [US2] 事実と検証条件を照合して 4 つの結果と理由を返す決定的な規則（research R-04）：`apps/buyer-mcp/src/decision/rules.ts`
-- [ ] T048 [US2] `assess_article` ツール（理由・未確認事項・聞き返しの一問・購入理由を返す）：`apps/buyer-mcp/src/tools/assess.ts`
 - [ ] T049 [P] [US2] 販売 MCP の `ask_scope`：`apps/seller-mcp/src/tools/askScope.ts`
 - [ ] T050 [US2] Claude Code に渡す買い手の指示（事実の抜き出し方、`assess_article` → `buy_article` の順、コードを外に出さない）をリポジトリに置く：`docs/demo/buyer-prompt.md`、`.mcp.json` の例
-- [ ] T051 [US2] ⚠️人 二記事の本文と検証条件（対象外にビルドエラーを含む）と、デモの入力（実行時エラー、同じ呼び出しを含むコードのビルドエラーとコンパイラ出力、入力 A・B）を用意する：`docs/demo/inputs/`
+- [ ] T050a [US2] SC-009：実演の相談 4 件（実行時エラー・ビルドエラー・入力 A・入力 B）を各 5 回、Claude Code で事実の抜き出しから通し、LocalFacts の一致を記録する。一致しない相談は実演に使わず、入力を直す。`pnpm check` には入れない（LLM を呼ぶため）：`scripts/check-extraction.ts`、`docs/demo/test-log.md`
+- [ ] T051b [US2] ⚠️人 デモの入力（実行時エラー、同じ呼び出しを含むコードのビルドエラーとコンパイラ出力、入力 A・B）を用意する：`docs/demo/inputs/`
 
 **Checkpoint**: quickstart S1・S2・S3 が通る（完成の判定の二回目まで）
 
 ---
 
-## Phase 5: User Story 3 - 著者が投稿し、版を固定して公開する (Priority: P2)
+## Phase 5: User Story 3 - 著者が投稿し、版を固定して公開する (Priority: P2)　成果物: D4
 
 **Goal**: ログインした著者が検証条件付きで投稿し、HCS の記録が確定してから販売可になる。編集は新しい版
 
@@ -134,15 +140,13 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 
 ### Tests for User Story 3
 
-- [ ] T052 [P] [US3] 必須項目の欠落で 422、版の不変、HCS の内容不一致で 409、所有者以外の編集で 403：`tests/integration/articles.test.ts`
+- [ ] T052 [P] [US3] 必須項目の欠落で 422、版の不変、HCS の内容不一致で 409、所有者以外の編集で 403、公開の途中で止めて再開しても同じ版が二重に記録されない（US3 AS5）：`tests/integration/articles.test.ts`
 - [ ] T053 [P] [US3] Newman に投稿・改版・公開停止・HCS 確認を追加：`tests/postman/articles.postman_collection.json`
 
 ### Implementation for User Story 3
 
-- [ ] T054 [US3] Privy のトークンを Workers で検証する（JWKS）。結果を research R-11 に追記：`apps/api/src/auth/privy.ts`
+- [ ] T054 [US3] ⚠️依存 Privy のトークンを Workers で検証する（JWKS）。`apps/api` に jose（6.2.19、2026-12-04 に npm view で確認）を入れる案。Privy 公式の `@privy-io/node`（0.42.0）が Workers で動くなら、それでもよい。どちらにするかは実測して決め、結果を research R-11 に追記：`apps/api/src/auth/privy.ts`
 - [ ] T055 [US3] 投稿・改版・公開停止（本文の UTF-8 バイト列の SHA-256、R2 に保存、D1 に `stored`）：`apps/api/src/articles/write.ts`
-- [ ] T056 [US3] HCS 記録の確認（Mirror Node で topic・sequence・内容を照合して `sellable`）：`apps/api/src/articles/hcsConfirm.ts`
-- [ ] T057 [US3] ⚠️公開 HCS に版を書く著者用 CLI。途中で止まったら保存した送信 ID から再開：`scripts/publish-version.ts`
 - [ ] T058 [US3] 著者の受け取り口座の関連付けの確認と、足りないときの理由・再確認手順：`apps/api/src/authors/check.ts`
 - [ ] T059 [P] [US3] 著者のログイン・投稿・編集・自分の記事一覧の画面：`apps/web/src/author/`
 - [ ] T060 [P] [US3] 記事の一覧と詳細（プレビュー、検証条件、価格、版）の画面：`apps/web/src/articles/`
@@ -151,7 +155,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 
 ---
 
-## Phase 6: User Story 5 - 審査員が名前から確かめる（ライブデモ） (Priority: P2)
+## Phase 6: User Story 5 - 審査員が名前から確かめる（ライブデモ） (Priority: P2)　成果物: D2（ライブデモ）
 
 **Goal**: ログインなしで ENS 名から窓口・受け取り先・資産・身元の一致を見られ、販売エージェントに質問でき、著者が EAC で自分の記録を直せる
 
@@ -175,7 +179,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 
 ---
 
-## Phase 7: User Story 4 - 一度買った版を払わずに読み直す (Priority: P3)
+## Phase 7: User Story 4 - 一度買った版を払わずに読み直す (Priority: P3)　成果物: D4
 
 **Goal**: 購入の証明（取引＋本人の署名＋一度きりの nonce）で、同じ版を払わずに受け取る
 
@@ -195,7 +199,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 
 ---
 
-## Phase 8: Polish・提出（D1〜D5）
+## Phase 8: Polish・提出（D1〜D5）　成果物: D3（T077）・D4（T073〜T075）・D5（T078）・D1／D2（T076・T079）
 
 - [ ] T073 [P] README：何を作ったか、構成図、セットアップ、環境変数の一覧（値なし）、ENS の記録のキーと値、使ったコントラクト・トピック、取引のリンク、HCS を選んだ理由（正本 U9）、chain 296 の表し方と他アプリとの互換性が未確認なこと（U8）、新規実装と再利用（事前検証・devcon8-workshop の参照コミット）の境界、AI ツールの利用箇所：`README.md`
 - [ ] T074 [P] 公開網の疎通を手動で回すワークフロー：`.github/workflows/smoke-live.yml`
@@ -213,9 +217,10 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 
 - Phase 1 → Phase 2 → ストーリー。Phase 1・2 が終わるまでストーリーに入らない
 - US1（Phase 3）は US2・US3・US5・US4 の前提（注文・402・解決・署名を共有する）
-- US2 は US1 の `buy_article` と販売 MCP を使う
-- US3 は US1 と独立に進められる（US1 は fixture の記事で動く）。ただし T051 の本文は US3 で投稿し直せる
-- US5 は US1 の解決（T035）と販売 MCP（T034）を使う
+- US1 は、判断の規則と購入理由（T044・T046〜T048）、記事の本文（T051a）、HCS の確認と書き込み（T056・T057）を含む。公開環境の版には HCS の記録が要るため（FR-004）
+- US2 は US1 の `assess_article`・`buy_article` と販売 MCP を使い、見送り・聞き返し・無料回答の経路と `ask_scope` を確かめる
+- US3 の残り（T052〜T055・T058〜T060）は US1 と独立に進められる。T051a の本文は US3 で投稿し直せる
+- US5 は US1 の解決（T035）と販売 MCP（T034）、US2 の `ask_scope`（T049）を使う
 - US4 は US1 の購入権（T032）を使う
 - Phase 8 はすべての後。T073・T075・T078 は途中から並行で書き始めてよい
 
