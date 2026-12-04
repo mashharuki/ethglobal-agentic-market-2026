@@ -1,8 +1,8 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
-    "lib": ["ESNext", "DOM"],
+    "lib": ["ESNext"],
     "types": []
   },
-  "include": ["**/*.ts"]
+  "include": ["**/*.ts", "../apps/api/worker-configuration.d.ts"]
 }

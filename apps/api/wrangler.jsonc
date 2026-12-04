@@ -1,38 +1,28 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "api",
-  "main": "src/index.ts",
-  "compatibility_date": "2026-12-04"
-  // "compatibility_flags": [
-  //   "nodejs_compat"
-  // ],
-  // "vars": {
-  //   "MY_VAR": "my-variable"
-  // },
-  // "kv_namespaces": [
-  //   {
-  //     "binding": "MY_KV_NAMESPACE",
-  //     "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-  //   }
-  // ],
-  // "r2_buckets": [
-  //   {
-  //     "binding": "MY_BUCKET",
-  //     "bucket_name": "my-bucket"
-  //   }
-  // ],
-  // "d1_databases": [
-  //   {
-  //     "binding": "MY_DB",
-  //     "database_name": "my-database",
-  //     "database_id": ""
-  //   }
-  // ],
-  // "ai": {
-  //   "binding": "AI"
-  // },
-  // "observability": {
-  //   "enabled": true,
-  //   "head_sampling_rate": 1
-  // }
+  "name": "fetchdog-api",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-04",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // Secrets never go in "vars": set them with `wrangler secret put` (constitution IV).
+  // Non-secret settings (Mirror Node URL, Sepolia RPC URL, parent ENS name, ...) are added to
+  // "vars" by the task that first reads them.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fetchdog",
+      "migrations_dir": "migrations",
+      // Placeholder id for local development and dry-runs. T042 creates the real database
+      // (a public-environment change, confirmed first) and replaces this value.
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "r2_buckets": [
+    {
+      // Private bucket: paid article bodies and measurement logs, one object per version.
+      "binding": "BODIES",
+      "bucket_name": "fetchdog-bodies"
+    }
+  ]
 }
