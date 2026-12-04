@@ -42,7 +42,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [ ] T010 [P] ⚠️依存 `apps/seller-mcp` に MCP SDK・agents（McpAgent）・zod を入れ、hono を外すかを決める：`apps/seller-mcp/package.json`
 - [ ] T011 [P] ⚠️依存 `apps/web` に Privy・lism-css・viem を入れる：`apps/web/package.json`
 - [ ] T012 GitHub Actions の CI を作る。`.nvmrc` の Node、pnpm の frozen lockfile で `pnpm check` を実行し、公開網の鍵は使わない：`.github/workflows/ci.yml`
-- [ ] T013 `pnpm check` を通し、jscpd の初回の結果を見て許容値を決め、`.jscpd.json` に書く（以降は増やさない）。2026-12-04 時点の雛形はどのファイルも最小トークン数（70）未満で分析対象が 0 件だったため、許容値は 5% で仮置きし、実装が入った最初の Checkpoint（Phase 2 の終わり）で決め直す：`.jscpd.json`
+- [x] T013 `pnpm check` を通し、jscpd の初回の結果を見て許容値を決め、`.jscpd.json` に書く（以降は増やさない）。2026-12-04 時点の雛形はどのファイルも最小トークン数（70）未満で分析対象が 0 件だったため、許容値は 5% で仮置きし、実装が入った最初の Checkpoint（Phase 2 の終わり）で決め直す：`.jscpd.json`
 
 **Checkpoint**: 空の状態で 9 項目のゲートがすべて通る
 
