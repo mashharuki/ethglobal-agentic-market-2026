@@ -16,6 +16,7 @@
       "!!docs",
       "!!apps/web/public",
       "!!**/generated",
+      "!!**/worker-configuration.d.ts",
       "!!packages/openapi/*.yaml"
     ]
   },
