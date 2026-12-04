@@ -1,5 +1,5 @@
 {
-  "name": "ethglobal-agentic-market-2026",
+  "name": "fetchdog",
   "version": "1.0.0",
   "private": true,
   "description": "",
@@ -7,12 +7,12 @@
   "scripts": {
     "format": "pnpm dlx biome format --write .",
     "check": "pnpm dlx biome check --write .",
-    "web": "pnpm --filter web",
-    "api": "pnpm --filter api",
-    "selley-mcp": "pnpm --filter selley-mcp",
-    "buyer-mc@": "pnpm --filter buyer-mc@",
-    "openapi": "pnpm --filter openapi",
-    "shared": "pnpm --filter shared"
+    "web": "pnpm --filter @fetchdog/web",
+    "api": "pnpm --filter @fetchdog/api",
+    "seller-mcp": "pnpm --filter @fetchdog/seller-mcp",
+    "buyer-mcp": "pnpm --filter @fetchdog/buyer-mcp",
+    "openapi": "pnpm --filter @fetchdog/openapi",
+    "shared": "pnpm --filter @fetchdog/shared"
   },
   "keywords": [],
   "author": "",

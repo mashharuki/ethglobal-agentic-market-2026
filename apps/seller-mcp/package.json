@@ -1,5 +1,5 @@
 {
-  "name": "seller-mcp",
+  "name": "@fetchdog/seller-mcp",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -13,5 +13,8 @@
   },
   "devDependencies": {
     "wrangler": "^4.110.0"
+  },
+  "engines": {
+    "node": ">=26"
   }
 }
