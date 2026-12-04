@@ -1,4 +1,4 @@
-# CLAUDE.md
+# AGENTS.md
 
 どのセッションでも作業の仕方を同じにするための決まり。迷ったら、まずここと下の正本を見る。
 
@@ -12,13 +12,13 @@ ETHGlobal Agentic Markets 2026 への提出物「その一行を確かめた人�
 | 実装計画 | `/Users/harukikondo/Documents/Obsidian_Vault/12_hackathon_judge/cases/agentic-markets-2026/technical-blog/implementation-plan.md` |
 | 事前検証の記録 64 | `/Users/harukikondo/Documents/Obsidian_Vault/02_idea/20261127_ethglobal_agentic_markets/64_検証済みの部品と手順.md` |
 | 大会ルール・賞の要件 | `.claude/rules/ehtglobal.md`（公式ページと食い違えば公式が正しい） |
-| Spec Kit の constitution | `.specify/memory/constitution.md`（**未作成**。2026-12-04 時点でリポジトリに無い） |
+| Spec Kit の constitution | `.specify/memory/constitution.md`（v1.1.0、2026-12-04 承認。Spec Kit の plan/spec/tasks は実行時にこれを読む） |
 
 - **仕様で迷ったら正本 66 が優先。** 中身はここに書き写さない。
-- 2026-12-04 時点のリポジトリは `.claude/` と `.agents/` だけで、コードも `package.json` も無い。`.claude/rules/ehtglobal.md` が言及する `AGENTS.md` も無い。
+- 2026-12-05 時点のリポジトリには、`apps/`（api・buyer-mcp・seller-mcp・web）、`packages/`（openapi・shared）、`tests/`、`specs/001-verified-line-purchase`、`.specify/`、`package.json` がある。`AGENTS.md`（このファイル）と、これを指す `CLAUDE.md` もある。中身の完成度は未確認。
 - 提出期限は 66 と ehtglobal.md で表記が違う（日本時間 12/7 02:00 ／ 12/6 12:00 EST）。公式ページで最終確認する。
 
-## 2. 構成（実装計画の「アプリの境界」。**すべて予定で、まだ存在しない**）
+## 2. 構成（実装計画の「アプリの境界」。2026-12-05 時点で `apps/*`・`packages/openapi`・`packages/shared`・`tests/` は存在する。`scripts/`・`evaluation/` は未確認）
 
 | パス | 役割 |
 |---|---|
@@ -32,7 +32,7 @@ ETHGlobal Agentic Markets 2026 への提出物「その一行を確かめた人�
 
 ## 3. よく使うコマンド
 
-**動作を確かめたものは、まだ1つも無い**（コード自体が無いため）。実装計画に書かれた予定だけを挙げる。確かめたら、この表を更新して「未確認」を外す。
+**動作を確かめたものは、まだ1つも無い**（コードは存在するが、このファイルを直した時点でコマンドを実行して確かめていない）。実装計画に書かれた予定だけを挙げる。確かめたら、この表を更新して「未確認」を外す。
 
 | 目的 | コマンド（予定） | 状態 |
 |---|---|---|
@@ -48,7 +48,7 @@ ETHGlobal Agentic Markets 2026 への提出物「その一行を確かめた人�
 
 ## 4. 作業の決まり
 
-- **Spec Kit の流れで進める：specify → plan → tasks → implement。** `.specify/` は未作成なので、最初に初期化して constitution を置く。`.claude/commands/kiro/` もあるが、Spec Kit との関係は未確認。
+- **Spec Kit の流れで進める：specify → plan → tasks → implement。** `.specify/`（constitution v1.1.0 を含む）は初期化済み。`.claude/commands/kiro/` もあるが、Spec Kit との関係は未確認。
 - **各作業は、正本 66 の成果物 D1〜D5 のどれのためかを言える単位にする。** D1 Finalist 動画、D2 ENS 動画＋ライブデモ、D3 スライド、D4 公開ソース、D5 提出文面。
 - **完成の判定**は、実装計画の「同じ二記事での二回の実演」（買う ／ エラーだけ変えて見送り・支出ゼロ）。
 - **言語**：会話とドキュメントは日本語。コードの識別子は英語。コミットメッセージは英語（Conventional Commits）。
