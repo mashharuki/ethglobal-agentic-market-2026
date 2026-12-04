@@ -58,9 +58,9 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [x] T017 [P] ERC-8004 の登録簿の読み取りと、ENS との両方向の照合を書く：`packages/shared/src/erc8004.ts` （読み取りは Mirror Node の `contracts/call` 経由。コントラクトの書き込みは T041。`agentId` の出どころは T035 の未決事項を参照）
 - [x] T018 [P] Mirror Node の読み取り（EVM アドレス→口座 ID、USDC の関連付け、取引の成功・送金元・送金先・額、HCS のメッセージ）を書く：`packages/shared/src/mirror.ts`
 - [x] T019 [P] 共有部分の単体テスト（coinType が負にならない、ERC-7930 の復号、口座 ID の正規化、`consensus_timestamp` での前後比較）：`tests/unit/shared/*.test.ts` （ネットワークなし：ENS クライアントと Mirror Node の `fetch` を偽物にして検証。`tests/tsconfig.json` を足し、`typecheck` にテストも含めた）
-- [ ] T020 D1 のスキーマを data-model のとおりに作る（一意制約：処理中の注文、transactionId、版、nonce）：`apps/api/migrations/0001_init.sql`
-- [ ] T021 D1・R2 のバインディング、`nodejs_compat`、`compatibility_date` を設定する。`vars` に秘密を書かない：`apps/api/wrangler.jsonc`
-- [ ] T022 （承認済みの依存 `zod` 4.6.7 をこのタスクで入れる）Hono の Worker の骨組み：設定の検査、CORS（Vercel の origin と x402 のヘッダー）、ログから秘密・署名・本文を除くエラー処理：`apps/api/src/worker.ts`、`apps/api/src/config.ts`
+- [x] T020 D1 のスキーマを data-model のとおりに作る（一意制約：処理中の注文、transactionId、版、nonce）：`apps/api/migrations/0001_init.sql` （SQLite で実測：二重の処理中の注文・同じ transactionId・同じ版・同じ nonce・存在しない版への注文・HCS なしの `sellable`・数字以外の価格を拒否することを確認）
+- [x] T021 D1・R2 のバインディング、`nodejs_compat`、`compatibility_date` を設定する。`vars` に秘密を書かない：`apps/api/wrangler.jsonc` （`database_id` は仮の値。T042 で実際の D1 を作って差し替える。dry-run は両 Worker で `pnpm dryrun` に入っている）
+- [x] T022 （承認済みの依存 `zod` 4.6.7 をこのタスクで入れる）Hono の Worker の骨組み：設定の検査、CORS（Vercel の origin と x402 のヘッダー）、ログから秘密・署名・本文を除くエラー処理：`apps/api/src/worker.ts`、`apps/api/src/config.ts` （Worker の入口は `src/worker.ts`（`createApp()`）。CORS は x402 v2 のヘッダー `PAYMENT-SIGNATURE`・`PAYMENT-REQUIRED`・`PAYMENT-RESPONSE`。`seller-mcp` の入口も `worker.ts` に改名）
 - [ ] T023 [P] D1・R2 の読み書き：`apps/api/src/storage/d1.ts`、`apps/api/src/storage/r2.ts`
 - [ ] T024 [P] テスト用のファシリテーターのスタブ（検証・精算・障害の切り替え）：`tests/integration/stub-facilitator.ts`
 - [ ] T025 Postman Collection とローカルの環境、Newman の実行スクリプトの骨組み：`tests/postman/articles.postman_collection.json`、`tests/postman/local.postman_environment.json`
