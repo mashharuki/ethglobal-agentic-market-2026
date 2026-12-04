@@ -1,0 +1,151 @@
+{
+  "info": {
+    "name": "FetchDog API",
+    "description": "Resource API checks run by Newman against a local `wrangler dev`. Requests for articles, purchases and redeeming are added by the tasks that implement them (T029, T053, T069).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Platform",
+      "item": [
+        {
+          "name": "health is up",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('body is {ok:true}', () => pm.expect(pm.response.json()).to.eql({ ok: true }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "unknown route is a JSON 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('error body', () => pm.expect(pm.response.json()).to.eql({ error: 'not_found' }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/does-not-exist",
+              "host": ["{{baseUrl}}"],
+              "path": ["does-not-exist"]
+            }
+          }
+        },
+        {
+          "name": "CORS: configured origin may read x402 headers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('origin echoed', () => pm.expect(pm.response.headers.get('access-control-allow-origin')).to.eql(pm.environment.get('allowedOrigin')));",
+                  "pm.test('x402 v2 response headers exposed', () => { const h = pm.response.headers.get('access-control-expose-headers') || ''; pm.expect(h).to.include('PAYMENT-REQUIRED'); pm.expect(h).to.include('PAYMENT-RESPONSE'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{allowedOrigin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "CORS: another origin gets no CORS headers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('no allow-origin', () => pm.expect(pm.response.headers.has('access-control-allow-origin')).to.be.false);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://evil.example"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "CORS: preflight allows the x402 payment header",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('allow-headers includes PAYMENT-SIGNATURE', () => pm.expect(pm.response.headers.get('access-control-allow-headers') || '').to.include('PAYMENT-SIGNATURE'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "OPTIONS",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{allowedOrigin}}"
+              },
+              {
+                "key": "Access-Control-Request-Method",
+                "value": "GET"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/a/versions/1/content",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles", "a", "versions", "1", "content"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

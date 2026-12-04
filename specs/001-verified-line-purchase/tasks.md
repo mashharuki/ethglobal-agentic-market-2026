@@ -62,8 +62,8 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [x] T021 D1・R2 のバインディング、`nodejs_compat`、`compatibility_date` を設定する。`vars` に秘密を書かない：`apps/api/wrangler.jsonc` （`database_id` は仮の値。T042 で実際の D1 を作って差し替える。dry-run は両 Worker で `pnpm dryrun` に入っている）
 - [x] T022 （承認済みの依存 `zod` 4.6.7 をこのタスクで入れる）Hono の Worker の骨組み：設定の検査、CORS（Vercel の origin と x402 のヘッダー）、ログから秘密・署名・本文を除くエラー処理：`apps/api/src/worker.ts`、`apps/api/src/config.ts` （Worker の入口は `src/worker.ts`（`createApp()`）。CORS は x402 v2 のヘッダー `PAYMENT-SIGNATURE`・`PAYMENT-REQUIRED`・`PAYMENT-RESPONSE`。`seller-mcp` の入口も `worker.ts` に改名）
 - [x] T023 [P] D1・R2 の読み書き：`apps/api/src/storage/d1.ts`、`apps/api/src/storage/r2.ts`（実際の D1 は使わず、`node:sqlite` の本物の SQLite に本物のマイグレーションを流す偽物でテスト。二重の処理中の注文・nonce の一度きりの消費・精算と購入権の原子性・R2 の上書き拒否とハッシュ不一致の検出を確認）
-- [ ] T024 [P] テスト用のファシリテーターのスタブ（検証・精算・障害の切り替え）：`tests/integration/stub-facilitator.ts`
-- [ ] T025 Postman Collection とローカルの環境、Newman の実行スクリプトの骨組み：`tests/postman/articles.postman_collection.json`、`tests/postman/local.postman_environment.json`
+- [x] T024 [P] テスト用のファシリテーターのスタブ（検証・精算・障害の切り替え）：`tests/integration/stub-facilitator.ts` （`@x402/core` 2.33.0 の HTTP 契約に合わせた：`POST /verify`・`POST /settle`・`GET /supported`。モードは正常・検証失敗・精算失敗・停止中（503）。同じペイロードの二重精算の拒否と、精算を一時停止して同時購入を再現する仕組みつき）
+- [x] T025 Postman Collection とローカルの環境、Newman の実行スクリプトの骨組み：`tests/postman/articles.postman_collection.json`、`tests/postman/local.postman_environment.json` （`pnpm newman` が、ローカルで `wrangler dev` を起動して D1 のマイグレーションを当て、Newman を流し、必ず停止する。`pnpm check` の最後に入れた。アサーションを壊すと終了コード 1 になること、Worker のプロセスが残らないことを確認。記事・購入・読み直しのリクエストは T029・T053・T069 で足す）
 - [ ] T051a ⚠️人 二記事の本文と検証条件（対象外にビルドエラーを含む）を用意する。T026 の前提：`docs/demo/articles/`
 - [ ] T026 T051a の記事を使い、ローカル用の fixture（記事 2 件の版 1、HCS 参照つき）を D1・R2 に入れるスクリプト。最初の `scripts/` なので、`.jscpd.json` の `path` に `scripts` を足す：`scripts/seed-fixture.ts`、`.jscpd.json`
 
