@@ -24,6 +24,12 @@ description: "Task list for 001-verified-line-purchase"
 
 plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/{openapi,shared}/`、`scripts/`、`tests/`、`docs/demo/`。
 
+## フロントエンドのデザイン参照
+
+`apps/web` の画面を実装する前に、[FetchDog のモック](../../docs/design/fetchdog/README.md)を開き、対象画面の構成・文言・スマートフォン幅での並びを確認する。新しい画面でもモックの余白・配色・操作状態を手がかりにする。画面のデータと操作は `spec.md` と `contracts/` に沿って接続する。
+
+購入・見送りの二つの実演は、[操作できる概要図](../../docs/demo/fetchdog-flow.html)で順序を確認する。T063・T064 では著者の ENS 名から販売窓口・受取先・資産を解決し、公開条件への質問へ進む流れを参照する。
+
 ---
 
 ## Phase 1: Setup（共通の土台）　成果物: D4（公開ソース）。品質ゲートは全成果物の前提
@@ -103,6 +109,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [ ] T051b [US1] ⚠️人 S1 の入力（`NoPermission` の実行時エラーと関連コード）を用意する：`docs/demo/inputs/runtime/`
 - [ ] T039 [US1] （承認済みの依存 `@x402/fetch`・`@x402/hedera` 2.33.0（買い手） をこのタスクで入れる）stdio MCP サーバーと `search_articles`・`buy_article`（引用の実在確認を含む）：`apps/buyer-mcp/src/stdio.ts`、`apps/buyer-mcp/src/tools/buy.ts`
 - [ ] T040 [US1] （承認済みの依存 `lism-css` 1.1.0 をこのタスクで入れる）引用・記事の版・HCS の版ハッシュ・HashScan の取引リンクを一画面に出す表示：`apps/web/src/receipt/ReceiptView.tsx`
+  - 画面は[照合デモの「購入記録の見本」](../../docs/design/fetchdog/pages/landing.jsx)を参照する。引用、版、著者、支出、取引のまとまりを参考にし、上記の HCS と HashScan の情報を表示する。
 - [ ] T041 [US1] ⚠️公開 提出用の親の名前（`<親の名前>.eth`）を新しく取る。`register-seller` は、親の名前の下に著者のサブネーム（`<著者>.<親の名前>.eth`）を作り、専用リゾルバーと記録（窓口・addr・payment-preference・agent-registration）を設定し、ERC-8004 の登録情報を新しい名前と窓口に更新する（FR-026）。同じスクリプトで 2 人目の著者のサブネームを作れることを確かめる（動画では見せなくてよい）。取得名と取引は README に記録。取得した名前と agentId で `docs/*.drawio` の仮の値（`<著者>.<親の名前>`・`#<agentId>`）を差し替え、書き出した画像も更新する：`scripts/register-seller.ts`、`docs/*.drawio`
 - [ ] T042 [US1] ⚠️公開 API と販売 MCP を Workers のテスト環境にデプロイし、秘密を Wrangler secret で設定する。公開 URL が決まってから ENS の窓口を設定する：`apps/api/wrangler.jsonc`、`apps/seller-mcp/wrangler.jsonc`
 - [ ] T056 [US1] HCS 記録の確認（Mirror Node で topic・sequence・内容を照合して `sellable`。US3 から移動。公開環境の版には HCS の記録が要るため、FR-004）：`apps/api/src/articles/hcsConfirm.ts`
@@ -151,6 +158,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [ ] T058 [US3] 著者の受け取り口座の関連付けの確認と、足りないときの理由・再確認手順：`apps/api/src/authors/check.ts`
 - [ ] T059 [P] [US3] （承認済みの依存 `@privy-io/react-auth` 3.52.2 をこのタスクで入れる）著者のログイン・投稿・編集・自分の記事一覧の画面：`apps/web/src/author/`
 - [ ] T060 [P] [US3] 記事の一覧と詳細（プレビュー、検証条件、価格、版）の画面：`apps/web/src/articles/`
+  - [ブログ一覧](../../docs/design/fetchdog/pages/blog.jsx)と[記事詳細](../../docs/design/fetchdog/pages/article.jsx)を参照する。初期表示では困りごとと記事で分かることを日常語で示す。チェーン名・メソッド名・エラー名・対象外などは記事の「技術的な詳細」から開き、エラー名や SDK は検索にも使えるようにする。デスクトップとスマートフォン幅で、一覧から詳細と照合デモに進めることを確認する。
 
 **Checkpoint**: 手作業なしで記事を投稿・公開でき、S1・S2 をその記事で回せる
 

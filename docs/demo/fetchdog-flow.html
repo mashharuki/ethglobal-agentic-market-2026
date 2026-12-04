@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FetchDog のデータの流れ</title>
+<style>
+  :root {
+    color-scheme: light;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    color: #1c2c27;
+    background: #e9ede5;
+    --paper: #f9f7ef;
+    --muted: #52615a;
+    --green: #155b4c;
+    --active: #e3f0e8;
+    --line: #c9d3c9;
+    --gold: #f2dfae;
+    --rule: #deded2;
+    font-feature-settings: "palt" 1;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { max-width: 1008px; margin: auto; padding: 24px; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, input:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 3px;
+  }
+  .frame {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    overflow: clip;
+  }
+  .masthead {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--rule);
+    padding: 18px 28px;
+  }
+  .masthead img { width: 36px; height: 36px; border-radius: 7px; }
+  .masthead strong { font-size: 21px; letter-spacing: -.03em; }
+  .masthead span { margin-left: auto; font-size: 13px; color: var(--muted); }
+  .story { padding: 24px 28px 18px; }
+  .story-header { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+  h1, h2, p { margin: 0; }
+  h1 { font-family: Georgia, "Hiragino Mincho ProN", serif; font-size: clamp(24px, 4vw, 38px); line-height: 1.25; }
+  .route {
+    border-radius: 6px;
+    color: #fff;
+    background: var(--green);
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .route[data-route="skip"] { color: #4e3b16; background: var(--gold); }
+  .constants { color: var(--muted); font-size: 13px; line-height: 1.65; margin-top: 10px; }
+  .network {
+    margin-top: 20px;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 54px;
+  }
+  .wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .wire { stroke: #227461; stroke-width: 2.5; fill: none; }
+  .packet { fill: #155b4c; stroke: #fff; stroke-width: 1.5; }
+  .zone { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+  .zone-title { font-weight: 700; font-size: 13px; color: var(--muted); padding-bottom: 3px; }
+  .node {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 60px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fffdf7;
+  }
+  .node[data-active] { background: var(--active); border-color: var(--green); }
+  .node strong { font-size: 16px; line-height: 1.3; }
+  .node small { color: var(--muted); font-size: 12px; line-height: 1.4; margin-top: 3px; }
+  .event {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 18px;
+    background: #133d33;
+    color: #fffaf0;
+    padding: 18px 28px;
+    min-height: 132px;
+  }
+  .event h2 { font-size: clamp(20px, 3vw, 27px); line-height: 1.3; margin-bottom: 5px; }
+  .event p { font-size: 14px; color: #e3eee7; line-height: 1.65; max-width: 58em; }
+  .event .data { font-size: 13px; line-height: 1.5; font-weight: 700; color: #fae8b3; margin-top: 7px; }
+  .event output { color: #fae8b3; font-variant-numeric: tabular-nums; font-size: 14px; white-space: nowrap; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 0; }
+  .switch { display: flex; flex-wrap: wrap; gap: 8px; margin-inline-end: auto; }
+  .controls button {
+    background: var(--paper);
+    color: #1c2c27;
+    border: 1px solid #909e93;
+    min-height: 44px;
+    padding: 0 13px;
+    border-radius: 6px;
+  }
+  .controls button[aria-pressed="true"] { border-color: var(--green); background: var(--active); color: var(--green); font-weight: 700; }
+  .controls button:hover:not(:disabled) { border-color: var(--green); }
+  .controls button:disabled { cursor: default; opacity: .55; }
+  .steps { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 16px; }
+  .steps summary { cursor: pointer; font-weight: 700; }
+  .steps ol { margin-bottom: 0; padding-left: 22px; }
+  .steps li { margin-bottom: 8px; line-height: 1.65; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .export main { max-width: 960px; padding: 0; }
+  .export .frame { border: 0; border-radius: 0; }
+  .export .controls, .export .steps { display: none; }
+  @media (max-width: 620px) {
+    main { padding: 12px; }
+    .masthead, .story, .event { padding-inline: 14px; }
+    .story { padding-top: 16px; }
+    .network { gap: 14px; }
+    .zone { gap: 7px; }
+    .zone-title { font-size: 11px; }
+    .node { min-height: 66px; padding: 6px; }
+    .node strong { font-size: 13px; }
+    .node small { font-size: 10px; overflow-wrap: anywhere; }
+    .event { min-height: 170px; }
+    .controls button { padding-inline: 9px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section class="frame" aria-labelledby="heading">
+    <header class="masthead">
+      <img src="../branding/icon-square.png" alt="">
+      <strong>FetchDog</strong>
+      <span>設計上のデモフロー</span>
+    </header>
+    <div class="story">
+      <div class="story-header">
+        <h1 id="heading">その一行を確かめた人に、AI が払う</h1>
+        <span class="route" id="route"></span>
+      </div>
+      <p class="constants">同じ 2 記事・同じ版・同じ価格・予算 0.01 テスト USDC</p>
+      <div class="network" id="network" aria-label="データが行き来する場所">
+        <svg class="wires" id="wires" aria-hidden="true">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#227461"></path>
+            </marker>
+          </defs>
+          <g id="connections"></g>
+        </svg>
+        <section class="zone" aria-label="開発者の端末">
+          <p class="zone-title">開発者の端末</p>
+          <div class="node" id="developer"><strong>開発者</strong><small>手元のコードとエラー</small></div>
+          <div class="node" id="buyer"><strong>買い手 AI</strong><small>照合・予算確認・ローカル署名</small></div>
+        </section>
+        <section class="zone" aria-label="FetchDog の公開サービス">
+          <p class="zone-title">FetchDog</p>
+          <div class="node" id="catalog"><strong>記事一覧 API</strong><small>公開された検証条件・版・価格</small></div>
+          <div class="node" id="seller"><strong>販売 MCP</strong><small>著者が公開した条件への回答</small></div>
+          <div class="node" id="orders"><strong>本文・購入 API</strong><small>注文・本文・購入権</small></div>
+        </section>
+        <section class="zone" aria-label="公開チェーンと著者">
+          <p class="zone-title">公開チェーンと著者</p>
+          <div class="node" id="ens"><strong>ENS・ERC-8004</strong><small>著者の窓口・受取先・資産・身元</small></div>
+          <div class="node" id="hedera"><strong>Hedera Testnet</strong><small>x402 決済・HCS の版の記録</small></div>
+          <div class="node" id="author"><strong>著者</strong><small>テスト USDC の受取人</small></div>
+        </section>
+      </div>
+    </div>
+    <section class="event" aria-labelledby="step-title">
+      <div>
+        <h2 id="step-title"></h2>
+        <p id="step-description"></p>
+        <p class="data" id="step-data"></p>
+      </div>
+      <output id="counter" aria-label="現在のステップ"></output>
+    </section>
+  </section>
+  <div class="controls">
+    <div class="switch" role="group" aria-label="実演ケース">
+      <button type="button" id="buy">実行時エラー · 購入</button>
+      <button type="button" id="skip">ビルドエラー · 見送り</button>
+    </div>
+    <button type="button" id="previous">前へ</button>
+    <button type="button" id="play">再生</button>
+    <button type="button" id="next">次へ</button>
+  </div>
+  <p class="sr-only" id="announcement" role="status"></p>
+  <details class="steps">
+    <summary>図の手順を読む</summary>
+    <ol id="transcript"></ol>
+  </details>
+</main>
+<script>
+  const search = {
+    title: "2 記事の無料プレビューを取得",
+    description: "記事一覧から、同じ 2 件の検証条件・対象外・版・価格を取得します。手元のコードは開発者の端末に残ります。",
+    data: "検索条件 → 記事一覧 ／ 検証条件・版・価格 → 買い手",
+    edges: [["buyer", "catalog"], ["catalog", "buyer"]],
+  };
+
+  const stories = {
+    buy: [
+      {
+        title: "エラーを買い手 AI に渡す",
+        description: "開発者が、所有者による取り消しで起きたエラーを関連コードとともに手元の AI に渡します。",
+        data: "ローカル入力 · NoPermission ／ 関連コード ／ 予算",
+        edges: [["developer", "buyer"]],
+      },
+      search,
+      {
+        title: "記事の条件と手元の状況を照合",
+        description: "取り消し操作と実行時エラーが記事の検証範囲に一致します。購入理由、未確認事項、価格を支払い前に表示します。",
+        data: "購入候補 · 取り消しの引数と成功ログを本文で確認",
+        nodes: ["buyer"],
+        edges: [],
+      },
+      {
+        title: "著者の名前から販売情報を解決",
+        description: "ENS から販売窓口・受取先・資産を読み、ERC-8004 で身元と財布の一致を確認します。販売 MCP には公開条件だけ質問できます。",
+        data: "著者の ENS 名 → 販売窓口・受取先・資産・ネットワーク",
+        edges: [["buyer", "ens"], ["ens", "buyer"], ["buyer", "seller"]],
+      },
+      {
+        title: "支払い要求を受け取り、署名前に照合",
+        description: "本文 API の x402 支払い要求を取得。記事の版、金額、予算、資産、受取先が揃った場合に手元で署名します。",
+        data: "本文リクエスト → API ／ HTTP 402・支払い条件 → 買い手",
+        edges: [["buyer", "orders"], ["orders", "buyer"]],
+      },
+      {
+        title: "支払いを確定し、著者に届ける",
+        description: "API は対象版の本文を準備し、記録されたハッシュと照合してからテスト決済を確定します。",
+        data: "署名済み支払い → 本文 API → Hedera ／ 著者へ 0.01 テスト USDC",
+        edges: [["buyer", "orders"], ["orders", "hedera"], ["hedera", "author"]],
+      },
+      {
+        title: "本文を受け取り、根拠の一行を示す",
+        description: "決済確定後に購入権が記録され、購入した版の本文が返ります。AI は本文中の一行と版・取引へのリンクを開発者に示します。",
+        data: "本文・版・取引 → 買い手 AI → 開発者",
+        edges: [["orders", "buyer"], ["buyer", "developer"]],
+      },
+    ],
+    skip: [
+      {
+        title: "入力のエラーだけを変える",
+        description: "開発者は、同じ呼び出しを含むコードのビルドエラーを AI に渡します。候補の 2 記事、版、価格、予算は同じです。",
+        data: "ローカル入力 · ビルドエラー ／ 関連コード ／ 同じ予算",
+        edges: [["developer", "buyer"]],
+      },
+      search,
+      {
+        title: "検証範囲外なので見送る",
+        description: "コードは実行前のビルドで止まっています。2 記事が扱う実行時の挙動とは条件が異なるため、AI は理由を伝えて終了します。",
+        data: "署名要求 0 回 ／ 支出 0 テスト USDC",
+        edges: [["buyer", "developer"]],
+      },
+    ],
+  };
+
+  const find = (id) => document.getElementById(id);
+  const network = find("network");
+  const wires = find("wires");
+  const connections = find("connections");
+  const params = new URLSearchParams(location.search);
+  const isExport = params.get("export") === "1";
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const stepDuration = 2850;
+  const svgNamespace = "http://www.w3.org/2000/svg";
+  let route = "buy";
+  let index = 0;
+  let running = false;
+  let started = 0;
+  let elapsedBeforePause = 0;
+  let frameId = 0;
+  let segments = [];
+
+  if (isExport) document.body.classList.add("export");
+
+  function drawEdges() {
+    connections.replaceChildren();
+    const bounds = network.getBoundingClientRect();
+    wires.setAttribute("viewBox", `0 0 ${bounds.width} ${bounds.height}`);
+    const locate = (id) => {
+      const box = find(id).getBoundingClientRect();
+      return { x: box.left - bounds.left, y: box.top - bounds.top, width: box.width, height: box.height };
+    };
+
+    segments = stories[route][index].edges.map(([from, to]) => {
+      const a = locate(from);
+      const b = locate(to);
+      let pathData;
+      if (a.x === b.x) {
+        const side = a.x + a.width / 2;
+        const down = b.y > a.y;
+        pathData = `M ${side} ${down ? a.y + a.height : a.y} L ${side} ${down ? b.y - 3 : b.y + b.height + 3}`;
+      } else {
+        const right = b.x > a.x;
+        const spread = Math.abs(a.x - b.x);
+        const shift = spread > bounds.width / 2 ? 10 : 0;
+        const ax = right ? a.x + a.width : a.x;
+        const bx = right ? b.x - 3 : b.x + b.width + 3;
+        const ay = a.y + a.height / 2 + (right ? -4 : 4) - shift;
+        const by = b.y + b.height / 2 + (right ? -4 : 4) - shift;
+        const middle = (ax + bx) / 2;
+        if (shift) {
+          const bend = right ? 1 : -1;
+          const leftLane = ax + bend * 8;
+          const rightLane = bx - bend * 7;
+          const topLane = Math.min(a.y, b.y) - (right ? 4 : 8);
+          pathData = `M ${ax} ${ay} H ${leftLane} V ${topLane} H ${rightLane} V ${by} H ${bx}`;
+        } else {
+          pathData = `M ${ax} ${ay} C ${middle} ${ay}, ${middle} ${by}, ${bx} ${by}`;
+        }
+      }
+      const path = document.createElementNS(svgNamespace, "path");
+      path.setAttribute("d", pathData);
+      path.setAttribute("class", "wire");
+      path.setAttribute("marker-end", "url(#arrow)");
+      connections.append(path);
+      const dot = document.createElementNS(svgNamespace, "circle");
+      dot.setAttribute("r", "5");
+      dot.setAttribute("class", "packet");
+      connections.append(dot);
+      return { path, dot, length: path.getTotalLength() };
+    });
+    movePackets(1);
+  }
+
+  function movePackets(progress) {
+    for (const [i, segment] of segments.entries()) {
+      const fraction = Math.max(0, Math.min(1, progress * segments.length - i));
+      const point = segment.path.getPointAtLength(segment.length * fraction);
+      segment.dot.setAttribute("cx", point.x);
+      segment.dot.setAttribute("cy", point.y);
+      segment.dot.style.visibility = fraction > 0 && fraction < 1 ? "visible" : "hidden";
+      segment.path.style.opacity = fraction > 0 ? "1" : ".3";
+    }
+  }
+
+  function showStep() {
+    const steps = stories[route];
+    const step = steps[index];
+    find("route").textContent = route === "buy" ? "購入するケース" : "見送るケース";
+    find("route").dataset.route = route;
+    find("step-title").textContent = step.title;
+    find("step-description").textContent = step.description;
+    find("step-data").textContent = step.data;
+    find("counter").textContent = `${index + 1} / ${steps.length}`;
+    find("announcement").textContent = `${step.title}。${step.data}`;
+    find("previous").disabled = index === 0;
+    find("next").disabled = index === steps.length - 1;
+    for (const name of Object.keys(stories)) find(name).setAttribute("aria-pressed", name === route);
+    const active = new Set([...step.edges.flat(), ...(step.nodes ?? [])]);
+    for (const node of network.querySelectorAll(".node")) node.toggleAttribute("data-active", active.has(node.id));
+    drawEdges();
+  }
+
+  function showTranscript() {
+    const list = find("transcript");
+    list.replaceChildren(...stories[route].map((step) => {
+      const item = document.createElement("li");
+      const title = document.createElement("strong");
+      title.textContent = step.title;
+      item.append(title, `。${step.description} ${step.data}`);
+      return item;
+    }));
+  }
+
+  function pause() {
+    if (running) elapsedBeforePause = Math.min(performance.now() - started, stepDuration);
+    running = false;
+    cancelAnimationFrame(frameId);
+    find("play").textContent = elapsedBeforePause === stepDuration ? "最初から再生" : "再生";
+  }
+
+  function goToStep(step) {
+    index = step;
+    elapsedBeforePause = 0;
+    find("play").textContent = "再生";
+    showStep();
+  }
+
+  function tick(now) {
+    const elapsed = now - started;
+    if (elapsed >= stepDuration) {
+      if (index === stories[route].length - 1) {
+        movePackets(1);
+        pause();
+        return;
+      }
+      index++;
+      started = now;
+      showStep();
+    }
+    if (!reduceMotion.matches) movePackets(Math.min((now - started) / 1550, 1));
+    frameId = requestAnimationFrame(tick);
+  }
+
+  for (const name of Object.keys(stories)) {
+    find(name).addEventListener("click", () => {
+      pause();
+      route = name;
+      goToStep(0);
+      showTranscript();
+    });
+  }
+  find("previous").addEventListener("click", () => { pause(); goToStep(index - 1); });
+  find("next").addEventListener("click", () => { pause(); goToStep(index + 1); });
+  find("play").addEventListener("click", () => {
+    if (running) {
+      pause();
+      return;
+    }
+    if (elapsedBeforePause === stepDuration) goToStep(0);
+    running = true;
+    find("play").textContent = "一時停止";
+    started = performance.now() - elapsedBeforePause;
+    frameId = requestAnimationFrame(tick);
+  });
+  new ResizeObserver(drawEdges).observe(network);
+
+  if (isExport) {
+    // 同じ図を README 用 GIF に書き出すためのフレーム指定。
+    window.renderFlowFrame = (scenario, step, progress) => {
+      if (route !== scenario || index !== step) {
+        route = scenario;
+        index = step;
+        showStep();
+      }
+      movePackets(progress);
+    };
+    window.flowLengths = Object.fromEntries(Object.entries(stories).map(([name, steps]) => [name, steps.length]));
+  }
+
+  showStep();
+  showTranscript();
+</script>
+</body>
+</html>
