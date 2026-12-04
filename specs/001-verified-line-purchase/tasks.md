@@ -103,7 +103,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [ ] T051b [US1] ⚠️人 S1 の入力（`NoPermission` の実行時エラーと関連コード）を用意する：`docs/demo/inputs/runtime/`
 - [ ] T039 [US1] stdio MCP サーバーと `search_articles`・`buy_article`（引用の実在確認を含む）：`apps/buyer-mcp/src/stdio.ts`、`apps/buyer-mcp/src/tools/buy.ts`
 - [ ] T040 [US1] 引用・記事の版・HCS の版ハッシュ・HashScan の取引リンクを一画面に出す表示：`apps/web/src/receipt/ReceiptView.tsx`
-- [ ] T041 [US1] ⚠️公開 提出用の販売者のサブネームを新しく取り、専用リゾルバーと記録（窓口・addr・payment-preference・agent-registration）を設定し、ERC-8004 の登録情報を新しい名前と窓口に更新するスクリプト。取得名と取引は README に記録：`scripts/register-seller.ts`
+- [ ] T041 [US1] ⚠️公開 提出用の販売者のサブネームを新しく取り、専用リゾルバーと記録（窓口・addr・payment-preference・agent-registration）を設定し、ERC-8004 の登録情報を新しい名前と窓口に更新するスクリプト。取得名と取引は README に記録。取得した名前と agentId で `docs/*.drawio` の仮の値（`<提出用の名前>`・`#<agentId>`）を差し替え、書き出した画像も更新する：`scripts/register-seller.ts`、`docs/*.drawio`
 - [ ] T042 [US1] ⚠️公開 API と販売 MCP を Workers のテスト環境にデプロイし、秘密を Wrangler secret で設定する。公開 URL が決まってから ENS の窓口を設定する：`apps/api/wrangler.jsonc`、`apps/seller-mcp/wrangler.jsonc`
 - [ ] T056 [US1] HCS 記録の確認（Mirror Node で topic・sequence・内容を照合して `sellable`。US3 から移動。公開環境の版には HCS の記録が要るため、FR-004）：`apps/api/src/articles/hcsConfirm.ts`
 - [ ] T057 [US1] ⚠️公開 HCS に版を書く著者用 CLI。途中で止まったら保存した送信 ID から再開（US3 から移動）：`scripts/publish-version.ts`
@@ -202,11 +202,11 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 
 ## Phase 8: Polish・提出（D1〜D5）　成果物: D3（T077）・D4（T073〜T075）・D5（T078）・D1／D2（T076・T079）
 
-- [ ] T073 [P] README：何を作ったか、構成図、セットアップ、環境変数の一覧（値なし）、ENS の記録のキーと値、使ったコントラクト・トピック、取引のリンク、HCS を選んだ理由（正本 U9）、chain 296 の表し方と他アプリとの互換性が未確認なこと（U8）、新規実装と再利用（事前検証・devcon8-workshop の参照コミット）の境界、AI ツールの利用箇所：`README.md`
+- [ ] T073 [P] README：何を作ったか、構成図（`docs/system-architecture.drawio`・`docs/ens-discovery.drawio` を画像に書き出して載せる）、セットアップ、環境変数の一覧（値なし）、ENS の記録のキーと値、使ったコントラクト・トピック、取引のリンク、HCS を選んだ理由（正本 U9）、chain 296 の表し方と他アプリとの互換性が未確認なこと（U8）、新規実装と再利用（事前検証・devcon8-workshop の参照コミット）の境界、AI ツールの利用箇所：`README.md`
 - [ ] T074 [P] 公開網の疎通を手動で回すワークフロー：`.github/workflows/smoke-live.yml`
 - [ ] T075 [P] `AGENTS.md` の古い記述（`.specify/` と constitution が未作成、コマンドが未確認）を、確かめた事実で更新する：`AGENTS.md`
 - [ ] T076 quickstart の G と S1〜S7 を通しで実行し、SHA・デプロイ URL・記事版・取引 ID・HCS 参照を記録：`docs/demo/test-log.md`
-- [ ] T077 [P] ⚠️人 一枚図・D1 と D2 の収録台本・スライド（D3）の素材：`docs/demo/`
+- [ ] T077 [P] ⚠️人 一枚図（`docs/pitch.png`）・構成図（`docs/*.drawio`）・D1 と D2 の収録台本・スライド（D3）の素材。ピッチと台本は S1・S2 の筋書き（実行時エラーで買い、同じ呼び出しのビルドエラーで見送る）に合わせ、台本では 4 つの結果に触れる：`docs/`、`docs/demo/`
 - [ ] T078 [P] 提出フォームの文面の下書き（D5）：`docs/demo/submission.md`
 - [ ] T079 録画前の再確認（公開リンク、ログインなしの操作、残高、Blocky402 の応答）：`docs/demo/test-log.md`
 
