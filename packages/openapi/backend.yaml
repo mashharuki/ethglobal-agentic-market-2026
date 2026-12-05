@@ -3,6 +3,36 @@
 openapi: 3.1.0
 info: { title: Technical Blog Resource API, version: 0.2.0 }
 paths:
+  /api/me/registration:
+    get:
+      operationId: authorRegistrationStatus
+      security: [{ Author: [] }]
+      parameters: [{ in: query, name: label, schema: { type: string } }]
+      responses:
+        '200': { description: Current phase and name, or availability of the requested label }
+        '401': { description: A Privy author session is required }
+        '503': { description: Issuer is unavailable }
+    post:
+      operationId: registerAuthorName
+      security: [{ Author: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - { type: object, required: [label, agentId, signature], properties: { label: {type: string}, agentId: {type: string}, signature: {type: string, description: Wallet signature binding the author login and agent to the name} } }
+                - { type: object, required: [action, label], properties: { action: {const: reserve}, label: {type: string} } }
+                - { type: object, required: [action], properties: { action: {const: advance} } }
+      responses:
+        '200': { description: Name confirmed and author registered }
+        '202': { description: Issuance in progress }
+        '400': { description: Invalid request }
+        '401': { description: A Privy author session is required }
+        '404': { description: No pending registration }
+        '409': { description: Name or account already claimed }
+        '422': { description: Wallet or identity does not match }
+        '503': { description: Issuer unavailable or transaction reverted }
   /api/articles:
     get:
       operationId: searchArticles

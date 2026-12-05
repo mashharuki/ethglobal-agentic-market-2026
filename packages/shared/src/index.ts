@@ -1,3 +1,4 @@
+export * from "./author-registration.ts";
 export * from "./buying/api-client.ts";
 export * from "./buying/buy.ts";
 export * from "./buying/citation.ts";
