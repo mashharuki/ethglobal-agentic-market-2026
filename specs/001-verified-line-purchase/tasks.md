@@ -214,7 +214,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [x] T074 [P] 公開網の疎通を手動で回すワークフロー：`.github/workflows/smoke-live.yml`
 - [x] T075 [P] `AGENTS.md` の古い記述（`.specify/` と constitution が未作成、コマンドが未確認）を、確かめた事実で更新する：`AGENTS.md`
 - [ ] T076 quickstart の G と S1〜S7 を通しで実行し、SHA・デプロイ URL・記事版・取引 ID・HCS 参照を記録。**進捗（2026-12-05）**：G と S1・S5・S6・S3b は実機で通した。S6 の EAC の手順（付与と `--check` で確認）、S7 の旧い受け取り先（署名 0）と同時購入（送金 1 回、Mirror Node で確認）も実機で通した。S2・S3 の Claude Code での通し（`live-scenarios consult all`：buy・skip・answer_free・ask_one の 4 件が期待どおり、支出 0）も実機で通した。S4 の公開画面からの投稿は未実施で、`docs/demo/test-log.md` の「Quickstart status」に、確かめた方法と未確認を分けて記録した：`docs/demo/test-log.md`
-- [ ] T077 [P] ⚠️人 **進捗（2026-12-05）**：収録台本（`docs/demo/recording-script.md`）とスライド（`docs/slides/index.html`、5 ページ。HTML で投影：矢印キー・スペースで進み、F で全画面。1 ページ目はタイトルときっかけ、2 ページ目はアニメーション付きの概要、3・4 ページ目は構成図と ENS の図に番号の注釈、5 ページ目は Thank you）は作成済み。**残り：`docs/pitch.png` が「SDK v2 は買う・v3 は見送る」の絵で、S1・S2 の筋書き（実行時エラーで買い、ビルドエラーで見送る）と合っていない**（あなたの画像なので、差し替えは未実施）。一枚図（`docs/pitch.png`）・構成図（`docs/*.drawio`）・D1 と D2 の収録台本・スライド（D3）の素材。ピッチと台本は S1・S2 の筋書き（実行時エラーで買い、同じ呼び出しのビルドエラーで見送る）に合わせ、台本では 4 つの結果に触れる：`docs/`、`docs/demo/`
+- [x] T077 [P] ⚠️人 ピッチ・構成図・D1 と D2 の収録台本・スライド（D3）の素材。**完了（2026-12-05）**：収録台本は `docs/demo/recording-script.md`、スライドは `docs/slides/index.html`（5 ページ。HTML で投影：矢印キー・スペースで進み、F で全画面。タイトルときっかけ、アニメーション付きの概要、構成図と ENS の図（英語版 `docs/*-en.png`）、Thank you）。一枚図 `docs/pitch.png` は、筋書きと合わないため削除し、スライドの 2 ページ目に置き換えた：`docs/`、`docs/demo/`
 - [x] T078 [P] 提出フォームの文面の下書き（D5）：`docs/demo/submission.md`
 - [ ] T079 録画前の再確認（公開リンク、ログインなしの操作、残高、Blocky402 の応答）：`docs/demo/test-log.md`
 
