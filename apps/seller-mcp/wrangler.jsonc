@@ -12,8 +12,8 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SellerMcp"] }],
   // Non-secret settings. There are no secrets and no wallet here (FR-022).
   "vars": {
-    // Base URL of the API Worker. This is the local default; T042 sets the deployed URL.
-    "API_BASE_URL": "http://127.0.0.1:8787",
+    // Base URL of the deployed API Worker (T042, 2026-12-05).
+    "API_BASE_URL": "https://fetchdog-api.avp-104-106-107-a78.workers.dev",
     // Comma-separated browser origins allowed to call /mcp (the Vercel app). Empty: none.
     "ALLOWED_ORIGINS": ""
   }
