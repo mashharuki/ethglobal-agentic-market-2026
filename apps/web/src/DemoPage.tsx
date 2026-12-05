@@ -1,4 +1,5 @@
 import { Heading, Stack, Text, Wrapper } from "lism-css/react";
+import { ArticleList } from "./articles/ArticleList.tsx";
 import { PublicTransactions } from "./receipt/PublicTransactions.tsx";
 import { ResolvePage } from "./resolve/ResolvePage.tsx";
 
@@ -17,6 +18,7 @@ export function DemoPage() {
             が支払う前に確かめることを、ここで自分で確かめられます。
           </Text>
         </Stack>
+        <ArticleList />
         <ResolvePage />
         <PublicTransactions />
       </Stack>

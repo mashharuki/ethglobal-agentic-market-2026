@@ -8,4 +8,6 @@ export const config = {
     "https://ethereum-sepolia-rpc.publicnode.com") as string,
   mirrorUrl: (import.meta.env.VITE_HEDERA_MIRROR_NODE_URL ??
     "https://testnet.mirrornode.hedera.com") as string,
+  /** The Privy app id (public). Author login is off while it is empty. */
+  privyAppId: (import.meta.env.VITE_PRIVY_APP_ID ?? "") as string,
 } as const;

@@ -156,8 +156,8 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [x] T054 [US3] ⚠️依存 Privy のトークンを Workers で検証する（JWKS）。`apps/api` に jose（6.2.19、2026-12-04 に npm view で確認）を入れる案。Privy 公式の `@privy-io/node`（0.42.0）が Workers で動くなら、それでもよい。どちらにするかは実測して決め、結果を research R-11 に追記。**結論**：どちらも入れず、Workers 標準の WebCrypto で ES256 の JWT を検証する（ダッシュボードの検証用の公開鍵を使う。依存の追加なし）。実際の workerd（Newman）で確認：`apps/api/src/auth/privy.ts`
 - [x] T055 [US3] 投稿・改版・公開停止（本文の UTF-8 バイト列の SHA-256、R2 に保存、D1 に `stored`）：`apps/api/src/articles/write.ts`
 - [x] T058 [US3] 著者の受け取り口座の関連付けの確認と、足りないときの理由・再確認手順：`apps/api/src/authors/check.ts`
-- [ ] T059 [P] [US3] （承認済みの依存 `@privy-io/react-auth` 3.52.2 をこのタスクで入れる）著者のログイン・投稿・編集・自分の記事一覧の画面：`apps/web/src/author/`
-- [ ] T060 [P] [US3] 記事の一覧と詳細（プレビュー、検証条件、価格、版）の画面：`apps/web/src/articles/`
+- [x] T059 [P] [US3] （承認済みの依存 `@privy-io/react-auth` 3.52.2 をこのタスクで入れる）著者のログイン・投稿・編集・自分の記事一覧の画面。**実装の注記**：`?author` で開く（遅延読み込みで、Privy は著者の画面のときだけ読む）。価格は「0.01」のように入力し、6 桁の最小単位に換算する（浮動小数点を使わない）。**ブラウザでの実表示とログインは未確認**（Privy の app id と、API の `PRIVY_APP_ID`・`PRIVY_VERIFICATION_KEY` の設定が要る。著者の登録は、画面に出る Privy の ID を運営が登録する）：`apps/web/src/author/`
+- [x] T060 [P] [US3] 記事の一覧と詳細（プレビュー、検証条件、価格、版）の画面。**実装の注記**：一覧は公開デモのページに、詳細は `?article=<id>&version=<n>` で開く。ブラウザでの実表示は未確認：`apps/web/src/articles/`
   - [ブログ一覧](../../docs/design/fetchdog/pages/blog.jsx)と[記事詳細](../../docs/design/fetchdog/pages/article.jsx)を参照する。初期表示では困りごとと記事で分かることを日常語で示す。チェーン名・メソッド名・エラー名・対象外などは記事の「技術的な詳細」から開き、エラー名や SDK は検索にも使えるようにする。デスクトップとスマートフォン幅で、一覧から詳細と照合デモに進めることを確認する。
 
 **Checkpoint**: 手作業なしで記事を投稿・公開でき、S1・S2 をその記事で回せる
