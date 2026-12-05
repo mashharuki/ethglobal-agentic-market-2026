@@ -1,17 +1,18 @@
 @layer lism-base {
   :root {
     color-scheme: light;
-    --base: #faf9f6;
-    --text: #1a1a1a;
-    --text-2: #6b7280;
+    --base: #f3eee4;
+    --panel: #fff;
+    --text: #1b1e25;
+    --text-2: #5c626b;
     --accent: #e8590c;
     --ok: #15803d;
     --brand: var(--text);
     --deep: var(--text);
     --link: var(--text);
     --gold: var(--accent);
-    --divider: color-mix(in srgb, var(--text-2) 38%, var(--base));
-    --base-2: color-mix(in srgb, var(--text-2) 7%, var(--base));
+    --divider: #e7e0d1;
+    --base-2: #f8f4ec;
     --ff--base: Inter, "Noto Sans JP", sans-serif;
     --ff--accent: var(--ff--base);
     --ff--mono: var(--ff--base);
@@ -27,7 +28,8 @@
     --bdrs--50: 4px;
   }
   body {
-    background: var(--base);
+    min-height: 100vh;
+    background: radial-gradient(110% 70% at 50% -12%, #efe9dd, var(--base) 56%), var(--base);
     color: var(--text);
     font-family: var(--ff--base);
     line-height: 1.65;
@@ -83,7 +85,7 @@
     padding: 8px 16px;
     border: 1px solid var(--divider);
     border-radius: 3px;
-    background: var(--base);
+    background: var(--panel);
     color: var(--text);
     font: 600 0.875rem / 1.4 var(--ff--base);
     text-decoration: none;
@@ -134,7 +136,7 @@
   }
   .c--siteHeader {
     border-bottom: 1px solid var(--divider);
-    background: var(--base);
+    background: rgb(248 244 237 / 85%);
   }
   .c--masthead {
     display: grid;
@@ -300,7 +302,7 @@
     padding: 10px 14px;
     border: 1px solid var(--divider);
     border-radius: 3px;
-    background: var(--base);
+    background: var(--panel);
     color: var(--text);
     font: inherit;
   }
@@ -493,6 +495,7 @@
   }
   .c--buyBox,
   .c--ticket {
+    background: var(--panel);
     border: 1px solid var(--divider);
     border-top: 2px solid var(--text);
   }
@@ -657,7 +660,7 @@
     padding: var(--s25);
     border: 1px solid var(--divider);
     border-radius: var(--bdrs--40);
-    background: color-mix(in srgb, var(--base) 30%, white);
+    background: var(--panel);
   }
 
   /* ---------- rendered Markdown (a Qiita-like reading style) ---------- */
@@ -788,7 +791,7 @@
     padding: 0;
     border: 1px solid var(--divider);
     border-radius: var(--bdrs--50);
-    background: var(--base);
+    background: var(--panel);
     color: var(--text);
     box-shadow: none;
     overflow: auto;
