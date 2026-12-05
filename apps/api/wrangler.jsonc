@@ -14,8 +14,8 @@
     "PAYMENT_ASSET": "0.0.429274",
     "PAYMENT_NETWORK": "hedera:testnet",
     "HEDERA_MIRROR_NODE_URL": "https://testnet.mirrornode.hedera.com",
-    // HCS topic that holds article version records (set again if a new topic is created).
-    "HCS_TOPIC_ID": "0.0.11723208",
+    // HCS topic that holds article version records (created for this submission, T042).
+    "HCS_TOPIC_ID": "0.0.11737434",
     // Browser origins allowed by CORS. T067 adds the deployed web app's origin.
     "ALLOWED_ORIGINS": ""
   },
