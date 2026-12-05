@@ -93,3 +93,16 @@ Commit `327f944`. API `https://fetchdog-api.avp-104-106-107-a78.workers.dev`, se
 
 The run reported UNEXPECTED only because its Mirror Node lookup ran right after the payment, before the transaction was visible (the script now waits up to 30 s). Checked afterwards on the Mirror Node: transaction `0.0.7162784-1796450528-019831808` is SUCCESS (consensus 1796450537.339508104) with one transfer of 10000 test USDC from `0.0.10236053` to `0.0.11723619`, and the buyer's transaction list shows no other transfer of the asset after the S1 purchase. So the result is as expected: two simultaneous buys for `article-2-approve-beforereleasetime` v1, one paid, the other refused with 409, exactly one transfer (SC-004). The buyer now owns `article-2` v1.
 
+
+## S2/S3 live consultations 2026-12-05T06:07:08.951Z (commit 37ca7a9)
+
+- runtime error (S1): Claude Code extracted {"argumentShape":"bigint","errorKind":"runtime","errorName":"nopermission","method":"canceltimelockexecution","sdk":"@bloxchain/sdk","sdkVersion":"2.0.2"}; assess_article against the public API gave `buy` (expected `buy`). Nothing signed, nothing spent, no quote requested.
+- build error (S2): Claude Code extracted {"argumentShape":"number","errorKind":"build","method":"canceltimelockexecution","sdk":"@bloxchain/sdk","sdkVersion":"2.0.2"}; assess_article against the public API gave `skip` (expected `skip`). Nothing signed, nothing spent, no quote requested.
+- input A (S3): Claude Code extracted {"argumentShape":"bigint","attachedPermissionFunctions":["approvetimelockexecution","canceltimelockexecution","settext"],"errorKind":"runtime","errorName":"nopermission","method":"canceltimelockexecution","sdk":"@bloxchain/sdk","sdkVersion":"2.0.2"}; assess_article against the public API gave `answer_free` (expected `answer_free`). Nothing signed, nothing spent, no quote requested.
+- input B (S3): Claude Code extracted {"argumentShape":"bigint","attachedPermissionFunctions":["approvetimelockexecution","canceltimelockexecution"],"errorKind":"runtime","errorName":"nopermission","method":"canceltimelockexecution","sdk":"@bloxchain/sdk","sdkVersion":"2.0.2"}; assess_article against the public API gave `ask_one` (expected `ask_one`), question: "対象の関数の権限の設定（動作の一覧）を確認できますか？". Nothing signed, nothing spent, no quote requested.
+- Spend recorded during the run: 0.
+
+## Recording buyer account chosen 2026-12-05
+
+A separate buyer account for the recording is `0.0.11740848` (EVM `0xD1D1…388e`), so that S1 can be shown again (the first buyer already owns both articles). Before use: the key must be revealed by its first signed transaction (the USDC association), and it needs the test USDC. Not yet checked.
+
