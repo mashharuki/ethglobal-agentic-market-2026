@@ -91,7 +91,7 @@ export function SiteShell({ active = "other", children }: { active?: Page; child
         <Wrapper className="c--wrap" contentSize="l">
           <div className="c--masthead">
             <a className="c--siteHeader_brand" href="./" aria-label={t("brand.aria")}>
-              <img src="/fetchdog-logo.png" alt="" width="40" height="40" />
+              <img src="/fetchdog-schnauzer.svg" alt="" width="40" height="40" />
               <b>FetchDog</b>
             </a>
             <SiteMenu active={active} />
