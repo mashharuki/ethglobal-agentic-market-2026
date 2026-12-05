@@ -7,6 +7,7 @@
 //   node scripts/check-extraction.ts --execute   run `claude -p` 4 x 5 times and append the result
 //                                                to docs/demo/test-log.md
 //   --runs <n>  repetitions per consultation (default 5)
+//   --only <text>  run only the consultations whose name contains this text (e.g. "input B")
 //
 // This calls a model, so it is NOT part of `pnpm check`. It needs the `claude` CLI on the PATH. The
 // model gets only the extraction instructions and the attachments, in a temporary directory, with no
@@ -28,6 +29,9 @@ if (!Number.isInteger(RUNS) || RUNS < 1) throw new Error("--runs must be a posit
 
 /** One model call should take well under this; a hung call is reported, not waited for. */
 const RUN_TIMEOUT_MS = 180_000;
+
+const onlyAt = args.indexOf("--only");
+const ONLY = onlyAt === -1 ? null : (args[onlyAt + 1] ?? "").toLowerCase();
 
 const inputs = join(root, "docs/demo/inputs");
 const read = (...parts: string[]) => readFileSync(join(inputs, ...parts), "utf8").trimEnd();
@@ -139,20 +143,32 @@ function parseFacts(output: string): LocalFacts {
   }
 }
 
+/** First non-empty line of a command's output, cut short, for an error message. */
+const firstLine = (text: string): string =>
+  (text.split("\n").find((l) => l.trim() !== "") ?? "").trim().slice(0, 160);
+
 const canonical = (facts: LocalFacts): string => JSON.stringify(facts, Object.keys(facts).sort());
 
 function main(): void {
+  const selected = CONSULTATIONS.filter(
+    (c) => ONLY === null || c.name.toLowerCase().includes(ONLY),
+  );
+  if (selected.length === 0) throw new Error(`--only matches no consultation: ${ONLY}`);
   if (!execute) {
-    for (const c of CONSULTATIONS) {
+    for (const c of selected) {
       console.log(`${c.name}: ${RUNS} runs, ${c.attachments.map(([n]) => n).join(" + ")}`);
     }
     console.log("plan only: no model was called (use --execute)");
     return;
   }
+  const selected = CONSULTATIONS.filter(
+    (c) => ONLY === null || c.name.toLowerCase().includes(ONLY),
+  );
+  if (selected.length === 0) throw new Error(`--only matches no consultation: ${ONLY}`);
   const work = mkdtempSync(join(tmpdir(), "check-extraction-"));
   const rows: string[] = [];
   let allStable = true;
-  for (const c of CONSULTATIONS) {
+  for (const c of selected) {
     const results: string[] = [];
     const errors: string[] = [];
     for (let i = 0; i < RUNS; i += 1) {
@@ -171,7 +187,7 @@ function main(): void {
       if (run.status !== 0) {
         // status is null when the run timed out or the command was not found
         errors.push(
-          `run ${i + 1}: claude ${run.status === null || run.status === 143 ? "did not finish (timeout or not found)" : `exited with ${run.status}`}${run.stderr.trim() === "" ? "" : `: ${run.stderr.trim().split("\n")[0]}`}`,
+          `run ${i + 1}: claude ${run.status === null || run.status === 143 ? "did not finish (timeout or not found)" : `exited with ${run.status}`}${firstLine(run.stderr) || firstLine(run.stdout) ? `: ${firstLine(run.stderr) || firstLine(run.stdout)}` : ""}`,
         );
         continue;
       }
