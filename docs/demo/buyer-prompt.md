@@ -37,7 +37,7 @@ env_vars = ["SEPOLIA_RPC_URL", "HEDERA_MIRROR_NODE_URL", "API_BASE_URL", "BUYER_
 
 ### 販売 MCP に直接つなぐ（プレビューと質問だけ。購入はできない）
 
-公開の HTTP なので、URL だけでつながる（買い手の MCP は要らない）。`curl` の initialize は通っているが、**Claude Code・Codex からの接続は未確認**。
+公開の HTTP なので、URL だけでつながる（買い手の MCP は要らない）。**Codex からの接続は確認済み**（2026-12-05、`get_preview` で `alice.fetchdog.eth` の記事 v1 の公開プレビューを取得。支払いは発生しない）。Claude Code からは未確認。
 
 ```sh
 claude mcp add --transport http fetchdog-seller https://fetchdog-seller-mcp.avp-104-106-107-a78.workers.dev/mcp

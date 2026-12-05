@@ -106,7 +106,7 @@
 4. **指示**：同じファイルの「指示（そのまま貼る）」を貼り、相談（エラー、関連コード、予算 0.01 テスト USDC）を渡す。AI が事実を抜き出し、`assess_article` が `buy`・`skip`・`ask_one`・`answer_free` のどれかを返す。買うのは `buy` のときだけ。
 5. **試せる入力**：[`docs/demo/inputs/`](docs/demo/inputs/README.md)（実行時エラーで買う、ビルドエラーで見送る、権限の一覧の有無で聞き返す・無料で答える）。
 
-動作確認の範囲：同じ処理を、`scripts/smoke-live.ts`・`scripts/live-scenarios.ts` で公開環境に対して実行して確かめた（[`docs/demo/test-log.md`](docs/demo/test-log.md)）。**Claude Code・Codex の対話から買い手の MCP を呼ぶ通しは、まだ確かめていない。** Codex の登録は、公式のソースで書式を確認しただけで、実行していない。
+動作確認の範囲：同じ処理を、`scripts/smoke-live.ts`・`scripts/live-scenarios.ts` で公開環境に対して実行して確かめた（[`docs/demo/test-log.md`](docs/demo/test-log.md)）。**Claude Code・Codex の対話から買い手の MCP を呼ぶ通しは、まだ確かめていない。** 販売 MCP への直接接続は、Codex から `get_preview` を呼んで確かめた（支払いなし）。Claude Code からの直接接続と、Codex への買い手の MCP の登録は、まだ実行していない。
 
 ## ENS の記録のキー
 

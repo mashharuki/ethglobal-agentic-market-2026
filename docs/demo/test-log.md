@@ -123,3 +123,7 @@ With the recording buyer `0.0.11740848` (key revealed by the USDC association, 0
 
 The first buyer `0.0.10236053` owns article-1 and article-2; the recording buyer owns article-1 only, so S1 can be recorded once more with article-2 (or with a new buyer).
 
+## Seller MCP from Codex 2026-12-05
+
+Codex was connected to the public seller MCP (`fetchdog-seller`, the `/mcp` URL) and called `get_preview`: it returned the public preview of article v1 of `alice.fetchdog.eth` ("所有者なのに、`cancelTimeLockExecution` が NoPermission で止まる"). No payment was made. Not yet checked: the buyer MCP registered in Codex or Claude Code, and the seller MCP from Claude Code.
+
