@@ -95,6 +95,18 @@
 
 実 ENS から実 402、Hedera Testnet での 0.01 テスト USDC の支払い、本文の受け取り、引用の確認までを通しました。取引は [HashScan](https://hashscan.io/testnet/transaction/0.0.7162784-1796434537-772146580) で確認できます（買い手 `0.0.10236053` から `0.0.11723619` へ 10000）。所要時間と詳細は [`docs/demo/test-log.md`](docs/demo/test-log.md) にあります。
 
+## 自分の AI で試す（Claude Code・Codex）
+
+買い手の MCP は**手元で動かす**（鍵と手元のコードを外に出さない設計）。販売側は公開の HTTP なので、プレビューと質問だけなら URL でつながる。
+
+1. **準備**：リポジトリを clone して `pnpm install`。Hedera Testnet の ECDSA の口座を 1 つ用意し、テスト USDC（`0.0.429274`）に関連付けて、0.02 USDC 以上を入れる（`node scripts/associate-token.ts --key-env <鍵の変数名> --execute`、USDC は Circle の蛇口）。使うのはテスト専用の鍵だけ。
+2. **環境変数**：`SEPOLIA_RPC_URL`、`HEDERA_MIRROR_NODE_URL`、`API_BASE_URL`（公開 API の URL）、`BUYER_ACCOUNT_ID`、`BUYER_PRIVATE_KEY` を、シェルに設定する（値はリポジトリに書かない）。
+3. **登録**：Claude Code は `.mcp.json`、Codex は `~/.codex/config.toml` の `[mcp_servers.fetchdog-buyer]`。そのまま貼れる例は [`docs/demo/buyer-prompt.md`](docs/demo/buyer-prompt.md)。
+4. **指示**：同じファイルの「指示（そのまま貼る）」を貼り、相談（エラー、関連コード、予算 0.01 テスト USDC）を渡す。AI が事実を抜き出し、`assess_article` が `buy`・`skip`・`ask_one`・`answer_free` のどれかを返す。買うのは `buy` のときだけ。
+5. **試せる入力**：[`docs/demo/inputs/`](docs/demo/inputs/README.md)（実行時エラーで買う、ビルドエラーで見送る、権限の一覧の有無で聞き返す・無料で答える）。
+
+動作確認の範囲：同じ処理を、`scripts/smoke-live.ts`・`scripts/live-scenarios.ts` で公開環境に対して実行して確かめた（[`docs/demo/test-log.md`](docs/demo/test-log.md)）。**Claude Code・Codex の対話から買い手の MCP を呼ぶ通しは、まだ確かめていない。** Codex の登録は、公式のソースで書式を確認しただけで、実行していない。
+
 ## ENS の記録のキー
 
 `<著者>.<親の名前>.eth` のサブネームごとに、専用のリゾルバーへ置く（[`contracts/ens-records.md`](specs/001-verified-line-purchase/contracts/ens-records.md)）。値は上の表の取得名のものを、コードに決め打ちせず、毎回 ENS から引く。

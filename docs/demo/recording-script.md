@@ -141,6 +141,8 @@ Claude Code の中で、最初に `docs/demo/buyer-prompt.md` の「指示（そ
 `cancelTimeLockExecution(txId)` を呼ぶコードでエラーが出ています。skip/ の添付のコードと出力から、次に何を確認すればよいですか？　調査予算は0.01テストUSDCです
 ```
 
+> **Codex でも撮る場合：** 登録の書式は `docs/demo/buyer-prompt.md` の「Codex の場合」。指示は同じ文を貼る。収録は Claude Code で撮る前提（Codex は未検証）。
+
 > **未確認：** 対話の Claude Code から買い手の MCP を呼ぶ通しは、収録の形ではまだ実行していない（同じ処理は、`smoke-live.ts` と `live-scenarios.ts` で実機確認済み）。**必ず、見送りの場面で予行**（支出 0）をしてから、購入を撮る。`claude` の起動で `fetchdog-buyer` が接続されていること（`/mcp`）も、予行で確認する。
 
 ### 4-2. 場面 4〜5：ENS の解決と購入、結果の画面

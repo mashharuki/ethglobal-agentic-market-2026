@@ -1,4 +1,4 @@
-# 買い手の指示（Claude Code に渡す）
+# 買い手の指示（Claude Code・Codex に渡す）
 
 デモの S1〜S3 で、開発者の Claude Code が使う指示。**判断は買い手 MCP の決定的な規則が行う。** Claude Code の役目は、(1) 手元のエラーとコードから「事実」を決まった形で抜き出す、(2) `assess_article` の結果を説明する、の 2 つだけ。
 
@@ -22,6 +22,30 @@
     }
   }
 }
+```
+
+### Codex の場合（`~/.codex/config.toml`）
+
+買い手の MCP を登録する場所が違うだけで、**指示は同じ文を貼る**（下の「指示」）。値は書かず、シェルの環境変数の**名前だけ**を `env_vars` に並べる（`codex mcp add --env KEY=VALUE` は値が設定ファイルに残るので、鍵には使わない）。出典：[openai/codex](https://github.com/openai/codex) の `mcp_types.rs`・`mcp_cmd.rs`。**この登録は、Codex では実行していない（未確認）。**
+
+```toml
+[mcp_servers.fetchdog-buyer]
+command = "node"
+args = ["/絶対パス/ethglobal-agentic-market-2026/apps/buyer-mcp/src/stdio.ts"]
+env_vars = ["SEPOLIA_RPC_URL", "HEDERA_MIRROR_NODE_URL", "API_BASE_URL", "BUYER_ACCOUNT_ID", "BUYER_PRIVATE_KEY"]
+```
+
+### 販売 MCP に直接つなぐ（プレビューと質問だけ。購入はできない）
+
+公開の HTTP なので、URL だけでつながる（買い手の MCP は要らない）。`curl` の initialize は通っているが、**Claude Code・Codex からの接続は未確認**。
+
+```sh
+claude mcp add --transport http fetchdog-seller https://fetchdog-seller-mcp.avp-104-106-107-a78.workers.dev/mcp
+```
+
+```toml
+[mcp_servers.fetchdog-seller]
+url = "https://fetchdog-seller-mcp.avp-104-106-107-a78.workers.dev/mcp"
 ```
 
 ## 指示（そのまま貼る）
