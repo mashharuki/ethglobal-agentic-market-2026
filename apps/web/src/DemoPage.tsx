@@ -22,9 +22,10 @@ function Hero() {
         </h1>
         <p>{t("hero.lead")}</p>
         <a className="b--btn b--btn--gold" href="#articles">
-          {t("hero.cta.articles")}
+          {t("hero.cta.articles")} <span aria-hidden="true">→</span>
         </a>
       </div>
+      <img className="c--lead_art" src="/verification-slip.webp" width="1066" height="735" alt="" />
       <dl className="c--metrics">
         <div>
           <dt>{t("hero.metric.price")}</dt>

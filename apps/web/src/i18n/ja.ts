@@ -46,7 +46,7 @@ export const ja = {
   "hero.h1b": "AIが払う。",
   "hero.lead":
     "AIが記事と手元のコードを照合し、役立つときだけ、その一行を実機で確かめた著者に支払います。",
-  "hero.cta.articles": "記事を見る →",
+  "hero.cta.articles": "記事を見る",
 
   "list.title": "販売中の記事",
   "list.searchLabel": "記事を検索",

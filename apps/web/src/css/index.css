@@ -206,60 +206,101 @@
   }
   .c--lead {
     display: grid;
-    grid-template-columns: 1.7fr 1fr;
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
     align-items: center;
-    gap: 8%;
-    padding-top: 48px;
+    gap: 32px 16px;
+    padding: clamp(24px, 4vw, 48px);
+    border-radius: 6px;
+    color: #f5f2ec;
+    background: #191b1e;
   }
   .c--lead_copy {
     display: grid;
     justify-items: start;
-    gap: 24px;
+    gap: 20px;
   }
   .c--edition {
-    font-size: 0.875rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
+    color: #d1cec7;
+    font: 600 0.75rem / 1.4 var(--ff--mono);
+    letter-spacing: 0.04em;
   }
   .c--edition span {
-    color: var(--text-2);
-    padding-inline: 0.35em;
+    color: #ff914d;
+    padding-inline: 0.3em;
   }
   .c--lead h1 {
-    font-size: 2rem;
-    line-height: 1.24;
-    letter-spacing: -0.045em;
+    font-size: clamp(2rem, 4.5vw, 3.4rem);
+    line-height: 1.16;
+    letter-spacing: -0.05em;
   }
   .c--lead h1 em {
     font-style: normal;
-    color: var(--accent);
+    color: #ff914d;
   }
   .c--lead p {
+    color: #d1cec7;
     max-width: 47ch;
     text-wrap: pretty;
   }
   .c--lead .b--btn {
-    padding-inline: 24px;
+    background: #f7f4ef;
+    color: #191b1e;
+    border: none;
+    border-radius: 99px;
+    padding-inline: 22px;
+    gap: 18px;
+  }
+  .c--lead .b--btn:is(:hover, :focus-visible) {
+    background: #ffd3b7;
+    outline-color: #ff914d;
+  }
+  .c--lead_art {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .c--lead_art {
+      animation: fd-slip-arrive 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .c--lead .b--btn span {
+      transition: transform 180ms ease-out;
+    }
+    .c--lead .b--btn:is(:hover, :focus-visible) span {
+      transform: translateX(4px);
+    }
+  }
+  @keyframes fd-slip-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(12px) rotate(2deg);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
   .c--metrics {
-    border-top: 2px solid var(--text);
-    border-bottom: 1px solid var(--divider);
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid #48494a;
+    padding-top: 20px;
   }
   .c--metrics div {
     display: flex;
-    flex-direction: row-reverse;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 16px 0;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 6px;
   }
   .c--metrics div + div {
-    border-top: 1px solid var(--divider);
+    border-inline-start: 1px solid #48494a;
+    padding-inline-start: clamp(8px, 2vw, 24px);
   }
   .c--metrics dt {
     font-size: 0.875rem;
-    color: var(--text-2);
-    text-align: end;
+    line-height: 1.45;
+    color: #cbc8c2;
   }
   .c--metrics dd,
   .c--buyBox_big,
@@ -557,31 +598,30 @@
       padding-top: 4px;
     }
     .c--lead {
-      grid-template-columns: 1fr;
-      gap: 32px;
-      padding-top: 24px;
+      grid-template-columns: minmax(0, 1fr) 27%;
+      gap: 16px 8px;
+      padding: 22px 16px;
     }
-    .c--metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    .c--lead_copy {
+      display: contents;
     }
-    .c--metrics div {
-      flex-direction: column-reverse;
-      align-items: start;
-      justify-content: end;
-      gap: 8px;
-      padding: 16px 8px;
+    .c--edition,
+    .c--lead p,
+    .c--lead .b--btn {
+      grid-column: 1 / -1;
     }
-    .c--metrics div + div {
-      border-top: 0;
-      border-inline-start: 1px solid var(--divider);
+    .c--lead_art {
+      grid-column: 2;
+      grid-row: 2;
+    }
+    .c--lead .b--btn {
+      justify-self: start;
     }
     .c--metrics dt {
-      text-align: start;
+      font-size: 0.75rem;
     }
     .c--metrics small {
-      display: inline;
-      font-size: 0.875rem;
+      font-size: 0.7rem;
     }
     .c--index {
       gap: 48px;
@@ -845,12 +885,6 @@
     }
     .c--metrics dd {
       font-size: 1.25rem;
-    }
-    .c--metrics div {
-      justify-content: flex-end;
-    }
-    .c--lead_copy {
-      gap: 16px;
     }
   }
 }

@@ -46,7 +46,7 @@ export const en: Record<MessageKey, string> = {
   "hero.h1b": "for nothing.",
   "hero.lead":
     "Your AI checks an article against your code. When the findings apply, it pays the developer who tested them.",
-  "hero.cta.articles": "See the articles →",
+  "hero.cta.articles": "See the articles",
 
   "list.title": "Articles for sale",
   "list.searchLabel": "Search articles",
