@@ -59,8 +59,8 @@ describe("detectLocale", () => {
 describe("the pure screens' text follows the language", () => {
   it("describeResolution speaks the chosen language and defaults to Japanese", () => {
     const outcome = { kind: "invalid_name" } as const;
-    expect(describeResolution(outcome).summary).toContain("読めません");
-    expect(describeResolution(outcome, translatorFor("en")).summary).toContain("cannot be read");
+    expect(describeResolution(outcome).summary).toBe(ja["model.invalid"]);
+    expect(describeResolution(outcome, translatorFor("en")).summary).toBe(en["model.invalid"]);
   });
 
   it("missingLabel names a missing item in the chosen language", () => {

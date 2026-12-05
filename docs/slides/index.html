@@ -6,10 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FetchDog — pitch</title>
 <!--
-  FetchDog pitch deck: 5 pages, one HTML file, no network, no dependencies.
+  FetchDog pitch deck: 6 pages, one HTML file, no network, no dependencies.
   Open in a browser and present full screen.
     →  Space  PageDown  click right   next page         ←  PageUp  click left   previous page
-    F  full screen      Home / End  first / last page   1–5  jump to a page
+    F  full screen      Home / End  first / last page   1–6  jump to a page
   Each page replays its animation when it is shown. Images come from ../branding and ../*-en.png (English diagrams; the Japanese originals stay beside them).
 -->
 <style>
@@ -149,6 +149,16 @@
   #s5.active .conf { animation: confetti 5s ease-out infinite; }
   @keyframes confetti { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 8% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), 420px) rotate(540deg); } }
 
+  #problem { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 60px; padding: 82px; }
+  .problem-label { color: var(--buy); font-size: 26px; font-weight: 700; margin-bottom: 20px; }
+  .problem-story h2 { font: 500 68px/1.02 Fraunces, Georgia, serif; letter-spacing: -.04em; margin-bottom: 30px; }
+  .problem-story p { font-size: 28px; line-height: 1.42; }
+  .problem-log { padding: 36px; border-radius: 18px; background: var(--ink); color: var(--cream); }
+  .problem-log figcaption { font-size: 20px; margin-bottom: 34px; }
+  .problem-log code, .problem-log samp { display: block; font: 22px/1.6 Menlo, monospace; }
+  .problem-log samp { color: var(--coin); }
+  .problem-log p { margin-top: 30px; padding-top: 20px; border-top: 1px solid #706861; font-size: 24px; line-height: 1.35; }
+
   /* ---------- chrome ---------- */
   .nav { position: fixed; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 10px; z-index: 50; pointer-events: none; }
   .nav i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, .28); }
@@ -179,10 +189,10 @@
   <svg class="float" style="left:60px;top:650px;animation-delay:3s" width="36" height="36"><use href="#coinS" width="36" height="36"/></svg>
   <img class="logo" src="../branding/icon-square.png" alt="FetchDog">
   <h1>FetchDog</h1>
-  <div class="tag">Pay the developer <b>who tested it.</b></div>
+  <div class="tag">Let’s stop underselling <b>our work.</b></div>
   <div class="band">
-    <div class="cap1">AI reads it for free. The author earns <span style="color:var(--coin)">$0</span>.</div>
-    <div class="cap2">FetchDog: the AI pays the one who verified it.</div>
+    <div class="cap1">An AI uses a free post. The writer gets <span style="color:var(--coin)">$0</span>.</div>
+    <div class="cap2">With FetchDog, the AI can buy the full post.</div>
     <svg viewBox="0 0 1200 246">
       <g transform="translate(70,120)"><g class="doc" style="animation-delay:0s"><use href="#doc" width="44" height="56"/></g><g class="doc" style="animation-delay:.5s" transform="translate(0,-34)"><use href="#doc" width="44" height="56"/></g><g class="doc" style="animation-delay:1s" transform="translate(0,34)"><use href="#doc" width="44" height="56"/></g></g>
       <use href="#bot" x="530" y="100" width="130" height="130"/>
@@ -196,9 +206,23 @@
   </div>
 </section>
 
+<section class="slide" id="problem" aria-labelledby="problem-title">
+  <div class="problem-story">
+    <div class="problem-label">Problem</div>
+    <h2 id="problem-title">I spent hours on a fix that fits in one line.</h2>
+    <p>If I publish that line, someone’s AI can answer their question with it. I want the person who ran the tests to get paid for that work.</p>
+  </div>
+  <figure class="problem-log">
+    <figcaption>My SDK test on Sepolia</figcaption>
+    <code>cancelTimeLockExecution(txId)</code>
+    <samp>↳ NoPermission</samp>
+    <p>I was the account owner. Why couldn’t I cancel this request?</p>
+  </figure>
+</section>
+
 <!-- ============ 2. the product in one animation ============ -->
 <section class="slide dots" id="s2">
-  <h2>Same article. Same price.<b>Only <i>the error</i> changes.</b></h2>
+  <h2>Would you buy this article?<b>Try it with <i>two errors.</i></b></h2>
   <svg viewBox="0 0 1280 720">
     <!-- laptop -->
     <g>
@@ -264,22 +288,9 @@
   <div class="capbar"><span class="a">Runtime error → the author gets paid</span><span class="b">Build error → nothing is paid</span></div>
 </section>
 
-<!-- ============ 3. architecture ============ -->
-<section class="slide dots" id="s3">
-  <div class="head"><em>Local AI decides.</em> Public chains settle. <small>architecture</small></div>
-  <div class="framewrap">
-    <div class="frame"><img src="../system-architecture-en.png" alt="System architecture"></div>
-    <div class="callout" style="--i:0;left:34%;top:17%"><div class="n">1</div></div>
-    <div class="callout" style="--i:1;left:22.4%;top:17%"><div class="n">2</div></div>
-    <div class="callout" style="--i:2;left:63%;top:51%"><div class="n">3</div></div>
-    <div class="callout" style="--i:3;left:96%;top:17%"><div class="n">4</div></div>
-  </div>
-  <div class="legend"><span style="--i:0;"><b>1</b>Find by ENS name</span><span style="--i:1;"><b>2</b>Decide locally</span><span style="--i:2;"><b>3</b>Pay with x402</span><span style="--i:3;"><b>4</b>Version hash on HCS</span></div>
-</section>
-
 <!-- ============ 4. ENS discovery ============ -->
 <section class="slide dots" id="s4">
-  <div class="head">ENS: <em>find · verify · pay</em> <small>ENSv2 · Sepolia</small></div>
+  <div class="head">Who gets the payment? <em>Check ENS.</em> <small>ENSv2 · Sepolia</small></div>
   <div class="framewrap">
     <div class="frame"><img src="../ens-discovery-en.png" alt="ENS discovery"></div>
     <div class="callout" style="--i:0;left:25%;top:21%"><div class="n">1</div></div>
@@ -288,7 +299,7 @@
     <div class="callout" style="--i:3;left:96%;top:51%"><div class="n">4</div></div>
     <div class="callout" style="--i:4;left:96%;top:71.5%"><div class="n">5</div></div>
   </div>
-  <div class="legend" style="gap:8px"><span style="--i:0;font-size:17px"><b>1</b>Author: 2 records</span><span style="--i:1;font-size:17px"><b>2</b>Name → payee</span><span style="--i:2;font-size:17px"><b>3</b>Identity both ways</span><span style="--i:3;font-size:17px"><b>4</b>Payee must match</span><span style="--i:4;font-size:17px"><b>5</b>Else: 0 signed</span></div>
+  <div class="legend" style="gap:8px"><span style="--i:0;font-size:17px"><b>1</b>Author: 2 records</span><span style="--i:1;font-size:17px"><b>2</b>Name → payee</span><span style="--i:2;font-size:17px"><b>3</b>Identity both ways</span><span style="--i:3;font-size:17px"><b>4</b>Payee must match</span><span style="--i:4;font-size:17px"><b>5</b>Mismatch: no signature</span></div>
 </section>
 
 <!-- ============ 5. thank you ============ -->
@@ -308,6 +319,20 @@
   </div>
   <div class="pills"><span>ENSv2</span><span>Hedera</span><span>x402</span><span>MCP</span></div>
 </section>
+
+<!-- ============ 3. architecture ============ -->
+<section class="slide dots" id="s3">
+  <div class="head">System architecture <small>Appendix</small></div>
+  <div class="framewrap">
+    <div class="frame"><img src="../system-architecture-en.png" alt="System architecture"></div>
+    <div class="callout" style="--i:0;left:34%;top:17%"><div class="n">1</div></div>
+    <div class="callout" style="--i:1;left:22.4%;top:17%"><div class="n">2</div></div>
+    <div class="callout" style="--i:2;left:63%;top:51%"><div class="n">3</div></div>
+    <div class="callout" style="--i:3;left:96%;top:17%"><div class="n">4</div></div>
+  </div>
+  <div class="legend"><span style="--i:0;"><b>1</b>Find by ENS name</span><span style="--i:1;"><b>2</b>Decide locally</span><span style="--i:2;"><b>3</b>Pay with x402</span><span style="--i:3;"><b>4</b>Version hash on HCS</span></div>
+</section>
+
 
 </div>
 <div class="nav" id="nav"></div>

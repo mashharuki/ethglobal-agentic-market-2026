@@ -318,6 +318,10 @@
     line-height: 1.16;
     letter-spacing: -0.05em;
   }
+  .c--lead h1:lang(ja) {
+    font-size: clamp(1.5rem, 3.5vw, 2.75rem);
+    word-break: keep-all;
+  }
   .c--lead h1 em {
     font-weight: 400;
     color: #ff914d;
@@ -675,6 +679,15 @@
       grid-template-columns: minmax(0, 1fr) 27%;
       gap: 16px 8px;
       padding: 22px 16px;
+    }
+    .c--lead:lang(ja) h1 {
+      grid-column: 1 / -1;
+    }
+    .c--lead:lang(ja) .c--lead_art {
+      grid-row: 2;
+    }
+    .c--lead:lang(ja) .b--btn {
+      grid-column: 1;
     }
     .c--lead_copy {
       display: contents;

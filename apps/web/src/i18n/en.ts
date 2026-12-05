@@ -7,9 +7,9 @@ export const en: Record<MessageKey, string> = {
   "register.sponsorRetry":
     "FetchDog could not prepare your registration fees. Please try again shortly.",
   "register.title": "Register your author name",
-  "register.label": "Choose a name",
+  "register.label": "Author name",
   "register.note": "FetchDog covers the first registration fee. Sign with your wallet.",
-  "register.submit": "Issue author name",
+  "register.submit": "Register this name",
   "register.funding": "Preparing registration fees…",
   "register.signing": "Registering seller identity…",
   "register.retry": "Check registration",
@@ -23,9 +23,9 @@ export const en: Record<MessageKey, string> = {
   "register.off": "Name issuance is currently unavailable.",
   "register.sync": "The identity and payee are not yet confirmed. Retry with the same name.",
   "register.failed": "Check the signature in your wallet, then retry.",
-  "meta.title": "FetchDog — the AI pays the developer who tested it",
+  "meta.title": "FetchDog — Let’s stop underselling our work.",
   "meta.description":
-    "Stop selling tech knowledge for nothing. Before it buys an article, an AI checks whether it fits your code, and pays the person who tested it only when it does.",
+    "Read the excerpt for free. If your AI needs the full walkthrough, it checks the author and price before buying.",
   "list.sep": ", ",
 
   "nav.articles": "Articles",
@@ -41,8 +41,8 @@ export const en: Record<MessageKey, string> = {
   "hero.metric.price": "Demo article price",
   "hero.metric.decline": "Signatures and spend when declined",
   "hero.metric.checks": "Checks before signing",
-  "hero.h1a": "Stop selling tech knowledge",
-  "hero.h1b": "for nothing.",
+  "hero.h1a": "Let’s stop underselling",
+  "hero.h1b": "our work.",
   "hero.lead":
     "Your AI checks an article against your code. When the findings apply, it pays the developer who tested them.",
   "hero.cta.articles": "Browse articles",
@@ -73,7 +73,7 @@ export const en: Record<MessageKey, string> = {
   "resolve.mark.fail": "mismatch",
   "resolve.mark.missing": "missing",
 
-  "model.invalid": "This name cannot be read. Enter an ENS name (for example alice.fetchdog.eth).",
+  "model.invalid": "Enter an ENS name, such as alice.fetchdog.eth.",
   "model.missingDetail": "ENS has no such record. The buyer stops here and does not sign.",
   "model.missingSummary": "Missing records: {list}",
   "model.endpoint": "Sales endpoint",
@@ -86,11 +86,11 @@ export const en: Record<MessageKey, string> = {
   "model.registryToEns": "Registry → ENS",
   "model.registryToEns.ok": "The ERC-8004 registration file points to this ENS name",
   "model.registryToEns.fail": "The registration file does not point to this ENS name",
-  "model.wallet": "Wallet match",
+  "model.wallet": "Wallet check",
   "model.wallet.ok": "Registry wallet = ENS payee",
   "model.wallet.fail": "The registry wallet differs from the ENS payee",
-  "model.summary.ok": "Everything matches. A buyer can pay this name safely.",
-  "model.summary.ng": "Some items do not match. A buyer would stop without signing.",
+  "model.summary.ok": "The author’s name and payment address match the registry.",
+  "model.summary.ng": "The records don’t match. The buyer won’t sign.",
 
   "ask.examples": "Examples",
   "ask.title": "Ask about an article",
@@ -118,8 +118,8 @@ export const en: Record<MessageKey, string> = {
   "tx.chip": "No body, buyer or key is shown",
   "tx.error": "Could not load the transactions (API: {url}).",
   "tx.empty": "No transactions yet.",
-  "buy.preflight": "Pre-signing receipt",
-  "buy.quotedPrice": "Quoted amount",
+  "buy.preflight": "Payment details",
+  "buy.quotedPrice": "Amount requested",
   "buy.ensPayee": "ENS payee",
   "buy.budget": "Budget limit",
   "buy.decision": "Decision",
@@ -159,7 +159,7 @@ export const en: Record<MessageKey, string> = {
   "buy.dialog.lead": "Your AI buys only if needed, up to {price} test USDC.",
   "buy.dialog.step1":
     'Register the buyer MCP in Claude Code or Codex (first time only; see "Try it with your own AI" in the README)',
-  "buy.dialog.step2": "Tell your AI what you need, then paste this request",
+  "buy.dialog.step2": "Copy the prompt below and send it to your AI with your question.",
   "buy.dialog.step3":
     "If the AI decides to buy, it pays and returns the body and a quotable line. Keep the transaction id on the receipt: it lets you read it again without paying",
   "buy.dialog.prompt":
@@ -198,7 +198,7 @@ export const en: Record<MessageKey, string> = {
   "wallet.buying": "Checking, signing and paying…",
   "wallet.stopped": "The purchase was not completed: {reason}",
   "wallet.done": "Purchased",
-  "wallet.noQuote": "Body received. A line to cite has not been selected yet.",
+  "wallet.noQuote": "You have the article. No passage has been selected yet.",
   "wallet.quote": "Quotable line",
   "wallet.citationOk": "✓ The body's hash matches the HCS record",
   "wallet.citationNg": "! Could not match the body's hash with the HCS record",
@@ -208,14 +208,14 @@ export const en: Record<MessageKey, string> = {
 
   "ver.title": "Version history",
   "ver.lead":
-    "A version you already bought stays yours when a newer one is published: you can read it again without paying. Give your buyer tool <code>redeem_article</code> the transaction id on your receipt.",
+    "To reread a version you bought, pass its transaction ID to <code>redeem_article</code>. There’s no extra charge.",
   "ver.now": "Viewing",
 
   "rcpt.title": "Purchase receipt",
   "rcpt.invalid": "This receipt cannot be shown (a value is missing or malformed).",
   "rcpt.hash": "Hash of the version record (HCS)",
   "rcpt.note":
-    "This version is yours. You can read it again without paying even after a newer version is published. Give your buyer tool <code>redeem_article</code> this transaction id (<code>{id}</code>).",
+    "To read this version again, pass <code>{id}</code> to <code>redeem_article</code>. You’ve already paid.",
   "rcpt.tx": "View the payment to the author ↗",
   "rcpt.record": "Version record #{n} ↗",
 
@@ -241,8 +241,7 @@ export const en: Record<MessageKey, string> = {
   "author.unlist": "Unlist",
   "author.formNew": "Post an article",
   "author.formRevise": "Write a new version",
-  "author.reviseNote":
-    "This is saved as a new version. The previous version's content is filled in; change only what you want to change.",
+  "author.reviseNote": "Edit the previous version below. Saving creates a new version.",
   "author.missing": "Missing items: {list}",
   "author.save": "Save",
   "author.saveRevision": "Save as a new version",
@@ -251,8 +250,7 @@ export const en: Record<MessageKey, string> = {
   "author.state.sellable": "On sale",
   "author.msg.loadFailed": "Could not load your information.",
   "author.msg.postFailed": "Could not post ({reason}).",
-  "author.msg.saved":
-    "Saved version {v}. Sales start once the version record (HCS) is confirmed; the operator records it.",
+  "author.msg.saved": "Version {v} is saved. It goes on sale when the team records it on HCS.",
   "author.msg.unlisted": "Unlisted (buyers keep the versions they already bought).",
   "author.msg.unlistFailed": "Could not unlist it.",
   "author.msg.checkFailed": "Could not check the payee account. Please try again in a moment.",

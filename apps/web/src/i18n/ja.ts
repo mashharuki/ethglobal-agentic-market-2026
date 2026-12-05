@@ -7,9 +7,9 @@ export const ja = {
   "register.sponsorRetry":
     "FetchDogが登録手数料を準備できませんでした。少し待ってから再試行してください。",
   "register.title": "著者名を登録",
-  "register.label": "希望する名前",
+  "register.label": "著者名",
   "register.note": "初回の手数料はFetchDogが負担します。ウォレットで署名してください。",
-  "register.submit": "著者名を発行する",
+  "register.submit": "この名前で登録",
   "register.funding": "登録手数料を準備中…",
   "register.signing": "販売者IDを登録中…",
   "register.retry": "状態を確認",
@@ -23,9 +23,9 @@ export const ja = {
   "register.off": "現在、発行サービスの準備中です。",
   "register.sync": "販売者IDと受取口座をまだ確認できません。同じ名前で再試行してください。",
   "register.failed": "登録を続けられませんでした。ウォレットの署名を確認し、再試行してください。",
-  "meta.title": "FetchDog — その一行を確かめた人に、AI が払う",
+  "meta.title": "FetchDog — アウトプットの安売りはもうやめよう",
   "meta.description":
-    "技術ブログの「安売り」をやめたい。AI が記事を買う前に、自分のコードに当てはまるかを確かめて、当てはまるときだけ、試した人に払います。",
+    "技術記事の抜粋は無料。手順が必要なら、AIが著者と価格を確認して記事を購入します。",
   "list.sep": "、",
 
   "nav.articles": "記事",
@@ -41,8 +41,8 @@ export const ja = {
   "hero.metric.price": "デモ記事の価格",
   "hero.metric.decline": "見送り時の署名・支出",
   "hero.metric.checks": "署名前の照合項目",
-  "hero.h1a": "確かめた人に、",
-  "hero.h1b": "AIが払う。",
+  "hero.h1a": "アウトプットの",
+  "hero.h1b": "安売りはもうやめよう",
   "hero.lead":
     "AIが記事と手元のコードを照合し、役立つときだけ、その一行を実機で確かめた著者に支払います。",
   "hero.cta.articles": "記事を探す",
@@ -73,7 +73,7 @@ export const ja = {
   "resolve.mark.fail": "不一致",
   "resolve.mark.missing": "欠落",
 
-  "model.invalid": "この名前は読めません。ENS の名前（例：alice.fetchdog.eth）を入力してください。",
+  "model.invalid": "ENSの名前を入力してください（例：alice.fetchdog.eth）。",
   "model.missingDetail": "ENS にこの記録がありません。買い手はここで止まり、署名しません。",
   "model.missingSummary": "欠けている記録：{list}",
   "model.endpoint": "販売の窓口",
@@ -86,11 +86,11 @@ export const ja = {
   "model.registryToEns": "登録簿 → ENS",
   "model.registryToEns.ok": "ERC-8004 の登録ファイルが、この ENS 名を指している",
   "model.registryToEns.fail": "登録ファイルが、この ENS 名を指していない",
-  "model.wallet": "財布の一致",
+  "model.wallet": "ウォレットの照合",
   "model.wallet.ok": "登録簿の財布 ＝ ENS の受け取り先",
   "model.wallet.fail": "登録簿の財布が ENS の受け取り先と違う",
-  "model.summary.ok": "すべて一致しました。買い手は、この名前から安全に支払えます。",
-  "model.summary.ng": "一致しない項目があります。買い手は署名せずに止まります。",
+  "model.summary.ok": "著者名と受取先が登録情報に一致しました。",
+  "model.summary.ng": "登録情報が一致しないため、署名を中止します。",
 
   "ask.examples": "質問例",
   "ask.title": "記事について質問",
@@ -118,8 +118,8 @@ export const ja = {
   "tx.chip": "本文・買い手・鍵は載りません",
   "tx.error": "取引の一覧を読み込めませんでした（接続先：{url}）。",
   "tx.empty": "まだ取引はありません。",
-  "buy.preflight": "署名前の照合票",
-  "buy.quotedPrice": "402の請求額",
+  "buy.preflight": "署名前の確認",
+  "buy.quotedPrice": "請求額",
   "buy.ensPayee": "ENSの受取先",
   "buy.budget": "予算の上限",
   "buy.decision": "照合結果",
@@ -158,7 +158,7 @@ export const ja = {
   "buy.dialog.lead": "予算は {price} テスト USDC。必要な記事だけ購入します。",
   "buy.dialog.step1":
     "買い手の MCP を、Claude Code か Codex に登録する（初めてのときだけ。手順は README の「自分の AI で試す」）",
-  "buy.dialog.step2": "相談内容を伝え、次の指示を貼り付けます",
+  "buy.dialog.step2": "次の指示をコピーして、質問と一緒にAIに送ります。",
   "buy.dialog.step3":
     "AI が「買う」と判断すると、払って、本文と引用できる一行が返ります。購入記録の取引 ID は、あとで払わずに読み直すときに使います",
   "buy.dialog.prompt":
@@ -198,7 +198,7 @@ export const ja = {
   "wallet.buying": "確認して、署名して、支払い中…",
   "wallet.stopped": "購入を完了できませんでした：{reason}",
   "wallet.done": "購入できました",
-  "wallet.noQuote": "本文を受け取りました。回答に使う一行はまだ選ばれていません。",
+  "wallet.noQuote": "本文を受け取りました。引用箇所は未選択です。",
   "wallet.quote": "引用できる一行",
   "wallet.citationOk": "✓ 本文のハッシュが、HCS の記録と一致しています",
   "wallet.citationNg": "! 本文のハッシュを、HCS の記録と照合できませんでした",
@@ -208,14 +208,14 @@ export const ja = {
 
   "ver.title": "版の履歴",
   "ver.lead":
-    "すでに買った版は、新しい版が出ても、その版のまま読み直せます（支払いは要りません）。読み直すときは、買い手のツール <code>redeem_article</code> に、購入記録の取引 ID を渡してください。",
+    "購入した版は何度でも読めます。<code>redeem_article</code> に購入時の取引IDを渡してください。",
   "ver.now": "表示中",
 
   "rcpt.title": "購入記録",
   "rcpt.invalid": "購入記録を表示できません（値が足りないか、形が正しくありません）。",
   "rcpt.hash": "版の記録（HCS）のハッシュ",
   "rcpt.note":
-    "この版は、あなたのものです。新しい版が出ても、同じ版を払わずに読み直せます。買い手のツール <code>redeem_article</code> に、この取引 ID（<code>{id}</code>）を渡してください。",
+    "この版をもう一度読むには、<code>redeem_article</code> に取引ID <code>{id}</code> を渡してください。再購入は不要です。",
   "rcpt.tx": "著者への取引を見る ↗",
   "rcpt.record": "版の記録 #{n} ↗",
 
@@ -241,8 +241,7 @@ export const ja = {
   "author.unlist": "公開停止",
   "author.formNew": "記事を投稿する",
   "author.formRevise": "新しい版を書く",
-  "author.reviseNote":
-    "新しい版として保存します。前の版の内容を入れてあります。直したいところだけ書き換えてください。",
+  "author.reviseNote": "前の版を読み込みました。変更を保存すると新しい版になります。",
   "author.missing": "足りない項目：{list}",
   "author.save": "保存する",
   "author.saveRevision": "新しい版として保存する",
@@ -251,8 +250,7 @@ export const ja = {
   "author.state.sellable": "販売中",
   "author.msg.loadFailed": "自分の情報を読み込めませんでした。",
   "author.msg.postFailed": "投稿できませんでした（{reason}）。",
-  "author.msg.saved":
-    "版 {v} を保存しました。版の記録（HCS）が確認されると、販売が始まります。運営が記録の手続きを行います。",
+  "author.msg.saved": "版 {v} を保存しました。運営がHCSに記録すると販売が始まります。",
   "author.msg.unlisted": "公開を停止しました（購入済みの版は購入者に残ります）。",
   "author.msg.unlistFailed": "公開を停止できませんでした。",
   "author.msg.checkFailed":
