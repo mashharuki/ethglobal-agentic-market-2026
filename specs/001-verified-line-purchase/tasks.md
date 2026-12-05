@@ -215,7 +215,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [x] T075 [P] `AGENTS.md` の古い記述（`.specify/` と constitution が未作成、コマンドが未確認）を、確かめた事実で更新する：`AGENTS.md`
 - [ ] T076 quickstart の G と S1〜S7 を通しで実行し、SHA・デプロイ URL・記事版・取引 ID・HCS 参照を記録：`docs/demo/test-log.md`
 - [ ] T077 [P] ⚠️人 一枚図（`docs/pitch.png`）・構成図（`docs/*.drawio`）・D1 と D2 の収録台本・スライド（D3）の素材。ピッチと台本は S1・S2 の筋書き（実行時エラーで買い、同じ呼び出しのビルドエラーで見送る）に合わせ、台本では 4 つの結果に触れる：`docs/`、`docs/demo/`
-- [ ] T078 [P] 提出フォームの文面の下書き（D5）：`docs/demo/submission.md`
+- [x] T078 [P] 提出フォームの文面の下書き（D5）：`docs/demo/submission.md`
 - [ ] T079 録画前の再確認（公開リンク、ログインなしの操作、残高、Blocky402 の応答）：`docs/demo/test-log.md`
 
 ---
