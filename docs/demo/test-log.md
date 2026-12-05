@@ -135,3 +135,9 @@ Done by hand on the public site (`?author`, Privy login), with the input data in
 - This is the expected state: the version is saved, but it is not sellable until its hash is recorded on HCS and read back from the Mirror Node.
 - Not run: leaving one required field empty (expect a 422 that names the missing item), revising to version 2, unlisting, and the HCS recording of an authored article (`publish-version` handles the demo articles; it is not wired to articles posted from the page).
 
+## S4: revising an article from the public author page 2026-12-05
+
+After the fix in `b9553da` (the revise button now scrolls to the form and focuses the title), the author pressed "この記事を改訂する", entered the manuscript again and saved. The author reported that **the update worked** (a new version was saved). The screen text of the new list entry was not pasted, so the version number shown is not recorded here.
+
+Still not run: leaving one required field empty (the 422 that names the missing item), unlisting, and recording an authored article's version on HCS (out of scope, see the README).
+
