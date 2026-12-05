@@ -6,16 +6,26 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
   // Secrets never go in "vars": set them with `wrangler secret put` (constitution IV).
-  // Non-secret settings (Mirror Node URL, Sepolia RPC URL, parent ENS name, ...) are added to
-  // "vars" by the task that first reads them.
+  // Everything below is public configuration, not a secret.
+  "vars": {
+    // x402 facilitator (Blocky402, Hedera Testnet).
+    "FACILITATOR_URL": "https://api.testnet.blocky402.com",
+    // Test USDC on Hedera Testnet (the asset sellers declare in ENS payment-preference).
+    "PAYMENT_ASSET": "0.0.429274",
+    "PAYMENT_NETWORK": "hedera:testnet",
+    "HEDERA_MIRROR_NODE_URL": "https://testnet.mirrornode.hedera.com",
+    // HCS topic that holds article version records (set again if a new topic is created).
+    "HCS_TOPIC_ID": "0.0.11723208",
+    // Browser origins allowed by CORS. T067 adds the deployed web app's origin.
+    "ALLOWED_ORIGINS": ""
+  },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "fetchdog",
       "migrations_dir": "migrations",
-      // Placeholder id for local development and dry-runs. T042 creates the real database
-      // (a public-environment change, confirmed first) and replaces this value.
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      // Created in T042 (2026-12-05). The id is not a secret.
+      "database_id": "bda1ba09-8428-4e45-8290-7736420763b6"
     }
   ],
   "r2_buckets": [
