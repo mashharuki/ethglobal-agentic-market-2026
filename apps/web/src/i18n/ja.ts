@@ -214,7 +214,8 @@ export const ja = {
   "author.unregistered":
     "著者としてまだ登録されていません。運営に、次の ID の登録を依頼してください：<code>{id}</code>",
   "author.mine": "自分の記事",
-  "author.noneYet": "まだ記事はありません。下のフォームから投稿できます。",
+  "author.newPost": "新規投稿",
+  "author.noneYet": "まだ記事はありません。「新規投稿」から最初の記事を書けます。",
   "author.unlisted": "公開停止中",
   "author.revise": "この記事を改訂する",
   "author.unlist": "公開を停止する",
@@ -225,7 +226,6 @@ export const ja = {
   "author.missing": "足りない項目：{list}",
   "author.save": "保存する",
   "author.saveRevision": "新しい版として保存する",
-  "author.backToNew": "新規の投稿に戻る",
   "author.state.stored": "保存済み（版の記録を待っています。販売前）",
   "author.state.hcs_pending": "版の記録を確認中",
   "author.state.sellable": "販売中",
@@ -237,9 +237,8 @@ export const ja = {
   "author.msg.unlistFailed": "公開を停止できませんでした。",
   "author.msg.checkFailed":
     "受け取り口座を確認できませんでした。しばらくしてから、もう一度お試しください。",
-  "author.msg.revising": "{title} の新しい版を書きます。",
   "author.msg.draftFailed":
-    "前の版の内容を読み込めませんでした。題名・条件・価格・本文を入れ直してください。",
+    "前の版の内容を読み込めませんでした。もう一度「この記事を改訂する」を選んでください。",
 
   "form.title": "題名",
   "form.sdk": "対象 SDK（例：@bloxchain/sdk）",

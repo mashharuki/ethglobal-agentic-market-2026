@@ -214,7 +214,8 @@ export const en: Record<MessageKey, string> = {
   "author.unregistered":
     "You are not registered as an author yet. Ask the operator to register this id: <code>{id}</code>",
   "author.mine": "My articles",
-  "author.noneYet": "No articles yet. You can post one with the form below.",
+  "author.newPost": "New post",
+  "author.noneYet": "No articles yet. Choose “New post” to write your first article.",
   "author.unlisted": "Unlisted",
   "author.revise": "Revise this article",
   "author.unlist": "Unlist",
@@ -225,7 +226,6 @@ export const en: Record<MessageKey, string> = {
   "author.missing": "Missing items: {list}",
   "author.save": "Save",
   "author.saveRevision": "Save as a new version",
-  "author.backToNew": "Back to a new post",
   "author.state.stored": "Saved (waiting for the version record; not on sale yet)",
   "author.state.hcs_pending": "Confirming the version record",
   "author.state.sellable": "On sale",
@@ -236,9 +236,8 @@ export const en: Record<MessageKey, string> = {
   "author.msg.unlisted": "Unlisted (buyers keep the versions they already bought).",
   "author.msg.unlistFailed": "Could not unlist it.",
   "author.msg.checkFailed": "Could not check the payee account. Please try again in a moment.",
-  "author.msg.revising": "Writing a new version of {title}.",
   "author.msg.draftFailed":
-    "Could not load the previous version. Please enter the title, conditions, price and body again.",
+    "Could not load the previous version. Choose “Revise this article” to try again.",
 
   "form.title": "Title",
   "form.sdk": "SDK (e.g. @bloxchain/sdk)",

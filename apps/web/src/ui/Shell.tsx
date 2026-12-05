@@ -36,7 +36,7 @@ export function SiteShell({ active = "other", children }: { active?: Page; child
               <LangSwitch />
               <a
                 className="b--btn b--btn--primary b--btn--sm"
-                href="?author"
+                href="?author=new"
                 aria-current={active === "author" ? "page" : undefined}
               >
                 {t("nav.post")}

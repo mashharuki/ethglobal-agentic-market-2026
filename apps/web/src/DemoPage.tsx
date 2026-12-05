@@ -33,7 +33,7 @@ function Hero() {
             <a className="b--btn b--btn--ghost" href="#resolve">
               {t("hero.cta.resolve")}
             </a>
-            <a className="b--btn b--btn--ghost" href="?author">
+            <a className="b--btn b--btn--ghost" href="?author=new">
               {t("hero.cta.post")}
             </a>
           </Cluster>

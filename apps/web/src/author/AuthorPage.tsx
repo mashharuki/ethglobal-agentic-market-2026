@@ -86,7 +86,14 @@ function AuthorApp() {
   const [mine, setMine] = useState<OwnVersion[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [check, setCheck] = useState<Check | null>(null);
-  const [form, setForm] = useState<ManuscriptForm>(EMPTY_FORM);
+  const [view, setView] = useState<"mine" | "new" | "revision">(() =>
+    new URLSearchParams(window.location.search).get("author") === "new" ? "new" : "mine",
+  );
+  const [newForm, setNewForm] = useState<ManuscriptForm>(EMPTY_FORM);
+  const [revisionForm, setRevisionForm] = useState<ManuscriptForm>(EMPTY_FORM);
+  const [busy, setBusy] = useState(false);
+  const [form, setForm] =
+    view === "revision" ? [revisionForm, setRevisionForm] : [newForm, setNewForm];
   const [reviseId, setReviseId] = useState<string | null>(null);
   const [missing, setMissing] = useState<string[]>([]);
 
@@ -135,22 +142,31 @@ function AuthorApp() {
       return setMessage(null);
     }
     setMissing([]);
-    const response = await call(reviseId === null ? "/api/articles" : `/api/articles/${reviseId}`, {
-      method: reviseId === null ? "POST" : "PUT",
-      body: JSON.stringify(manuscript),
-    });
-    const body = (await response.json().catch(() => ({}))) as {
-      missing?: string[];
-      error?: string;
-      version?: number;
-    };
-    if (response.status === 422) return setMissing(body.missing ?? []);
-    if (!response.ok)
-      return setMessage(t("author.msg.postFailed", { reason: body.error ?? response.status }));
-    setMessage(t("author.msg.saved", { v: body.version ?? "" }));
-    setForm(EMPTY_FORM);
-    setReviseId(null);
-    await reload();
+    setBusy(true);
+    try {
+      const revising = view === "revision";
+      const response = await call(!revising ? "/api/articles" : `/api/articles/${reviseId}`, {
+        method: !revising ? "POST" : "PUT",
+        body: JSON.stringify(manuscript),
+      });
+      const body = (await response.json().catch(() => ({}))) as {
+        missing?: string[];
+        error?: string;
+        version?: number;
+      };
+      if (response.status === 422) return setMissing(body.missing ?? []);
+      if (!response.ok)
+        return setMessage(t("author.msg.postFailed", { reason: body.error ?? response.status }));
+      setMessage(t("author.msg.saved", { v: body.version ?? "" }));
+      setForm(EMPTY_FORM);
+      if (revising) setReviseId(null);
+      setView("mine");
+      await reload();
+    } catch {
+      setMessage(t("author.msg.loadFailed"));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const unlist = async (articleId: string) => {
@@ -166,19 +182,30 @@ function AuthorApp() {
     await reload();
   };
 
-  // Revising starts from the latest saved version: the form is filled, then brought into view.
-  const startRevision = async (v: OwnVersion) => {
-    setReviseId(v.articleId);
+  const switchView = (next: typeof view) => {
+    setMessage(null);
     setMissing([]);
-    setMessage(t("author.msg.revising", { title: v.title }));
-    // The form is below the list: bring it into view, or nothing seems to happen.
-    requestAnimationFrame(() => {
-      document.getElementById("post-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      document.getElementById("field-title")?.focus({ preventScroll: true });
-    });
-    const response = await call(`/api/me/articles/${encodeURIComponent(v.articleId)}`);
-    if (response.ok) setForm(formFromSaved((await response.json()) as SavedManuscript));
-    else setMessage(t("author.msg.draftFailed"));
+    setView(next);
+  };
+
+  const startRevision = async (v: OwnVersion) => {
+    if (reviseId === v.articleId) return switchView("revision");
+    setBusy(true);
+    try {
+      const response = await call(`/api/me/articles/${encodeURIComponent(v.articleId)}`);
+      if (!response.ok) throw new Error("revision unavailable");
+      setRevisionForm(formFromSaved((await response.json()) as SavedManuscript));
+      setReviseId(v.articleId);
+      switchView("revision");
+      document.getElementById("author-views")?.scrollIntoView({ block: "center" });
+      requestAnimationFrame(() =>
+        document.getElementById("field-title")?.focus({ preventScroll: true }),
+      );
+    } catch {
+      setMessage(t("author.msg.draftFailed"));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const field = (key: keyof ManuscriptForm, label: string, multiline = false) => {
@@ -296,144 +323,175 @@ function AuthorApp() {
 
               {me?.registered && (
                 <>
-                  <Stack as="section" g="20" aria-labelledby="mine-title">
-                    <div className="c--sectionHead">
-                      <h2 id="mine-title">{t("author.mine")}</h2>
-                    </div>
-                    {mine.length === 0 && <div className="c--empty">{t("author.noneYet")}</div>}
-                    <Stack g="15">
-                      {mine.map((v) => (
-                        <div key={`${v.articleId}-${v.version}`} className="b--card">
-                          <Stack g="15" p="25">
-                            <Flex g="15" ai="center" jc="between" fxw="wrap">
-                              <strong style={{ fontSize: "var(--fz--l)" }}>{v.title}</strong>
+                  <Cluster g="10" id="author-views" role="group" aria-label={t("author.crumb")}>
+                    {(["mine", "new", "revision"] as const).map((next) => {
+                      if (next === "revision" && reviseId === null) return null;
+                      return (
+                        <button
+                          key={next}
+                          type="button"
+                          aria-pressed={view === next}
+                          disabled={busy}
+                          className={`b--btn b--btn--sm ${view === next ? "b--btn--primary" : ""}`}
+                          onClick={() => switchView(next)}
+                        >
+                          {t(
+                            next === "mine"
+                              ? "author.mine"
+                              : next === "new"
+                                ? "author.newPost"
+                                : "author.formRevise",
+                          )}
+                        </button>
+                      );
+                    })}
+                  </Cluster>
+                  <div aria-live="polite">
+                    {message !== null && <div className="c--notice">{message}</div>}
+                  </div>
+                  {view === "mine" ? (
+                    <Stack as="section" g="20" aria-labelledby="mine-title">
+                      <div className="c--sectionHead">
+                        <h2 id="mine-title">{t("author.mine")}</h2>
+                      </div>
+                      {mine.length === 0 && <div className="c--empty">{t("author.noneYet")}</div>}
+                      <Stack g="15">
+                        {mine.map((v) => (
+                          <div key={`${v.articleId}-${v.version}`} className="b--card">
+                            <Stack g="15" p="25">
+                              <Flex g="15" ai="center" jc="between" fxw="wrap">
+                                <strong style={{ fontSize: "var(--fz--l)" }}>{v.title}</strong>
+                                <Cluster g="10">
+                                  <span className="b--chip b--chip--mono">
+                                    {t("common.version", { v: v.version })}
+                                  </span>
+                                  <span className="c--price">{formatUsdc(v.priceAtomic)} USDC</span>
+                                </Cluster>
+                              </Flex>
                               <Cluster g="10">
-                                <span className="b--chip b--chip--mono">
-                                  {t("common.version", { v: v.version })}
+                                {v.status === "unlisted" && (
+                                  <span className="b--chip b--chip--ng">
+                                    {t("author.unlisted")}
+                                  </span>
+                                )}
+                                <span
+                                  className={`b--chip ${v.state === "sellable" ? "b--chip--ok" : "b--chip--gold"}`}
+                                >
+                                  {t(STATE_KEY[v.state])}
                                 </span>
-                                <span className="c--price">{formatUsdc(v.priceAtomic)} USDC</span>
                               </Cluster>
-                            </Flex>
-                            <Cluster g="10">
-                              {v.status === "unlisted" && (
-                                <span className="b--chip b--chip--ng">{t("author.unlisted")}</span>
-                              )}
-                              <span
-                                className={`b--chip ${v.state === "sellable" ? "b--chip--ok" : "b--chip--gold"}`}
-                              >
-                                {t(STATE_KEY[v.state])}
-                              </span>
-                            </Cluster>
-                            <Cluster g="10">
-                              <button
-                                type="button"
-                                className="b--btn b--btn--sm"
-                                onClick={() => void startRevision(v)}
-                              >
-                                {t("author.revise")}
-                              </button>
-                              {v.status !== "unlisted" && (
+                              <Cluster g="10">
                                 <button
                                   type="button"
-                                  className="b--btn b--btn--sm b--btn--ghost"
-                                  onClick={() => unlist(v.articleId)}
+                                  className="b--btn b--btn--sm"
+                                  disabled={busy}
+                                  onClick={() => void startRevision(v)}
                                 >
-                                  {t("author.unlist")}
+                                  {t("author.revise")}
                                 </button>
-                              )}
-                            </Cluster>
-                          </Stack>
-                        </div>
-                      ))}
+                                {v.status !== "unlisted" && (
+                                  <button
+                                    type="button"
+                                    className="b--btn b--btn--sm b--btn--ghost"
+                                    onClick={() => unlist(v.articleId)}
+                                  >
+                                    {t("author.unlist")}
+                                  </button>
+                                )}
+                              </Cluster>
+                            </Stack>
+                          </div>
+                        ))}
+                      </Stack>
                     </Stack>
-                  </Stack>
-
-                  <section className="b--card" aria-labelledby="post-title">
-                    <Stack g="20" p="40">
-                      <div className="c--sectionHead">
-                        <h2 id="post-title">
-                          {reviseId === null ? t("author.formNew") : t("author.formRevise")}
-                        </h2>
-                        <span className="b--chip">Markdown</span>
-                      </div>
-                      {reviseId !== null && (
-                        <div className="c--notice">{t("author.reviseNote")}</div>
-                      )}
-                      {field("title", t("form.title"))}
-                      <Flex g="20" fxw="wrap">
-                        <div style={{ flex: "2 1 14rem" }}>{field("sdk", t("form.sdk"))}</div>
-                        <div style={{ flex: "1 1 8rem" }}>
-                          {field("sdkVersion", t("form.sdkVersion"))}
+                  ) : (
+                    <section className="b--card" aria-labelledby="post-title">
+                      <Stack g="20" p="40">
+                        <div className="c--sectionHead">
+                          <h2 id="post-title">
+                            {view === "new" ? t("author.formNew") : t("author.formRevise")}
+                          </h2>
+                          <span className="b--chip">Markdown</span>
                         </div>
-                      </Flex>
-                      {field("environment", t("form.environment"))}
-                      {field("operation", t("form.operation"))}
-                      <Flex g="20" fxw="wrap">
-                        <div style={{ flex: "1 1 14rem" }}>
-                          {field("evidenceKinds", t("form.evidenceKinds"), true)}
-                        </div>
-                        <div style={{ flex: "1 1 14rem" }}>
-                          {field("exclusions", t("form.exclusions"), true)}
-                        </div>
-                      </Flex>
-                      {field("price", t("form.price"))}
-                      <div className="c--field c--editor">
-                        <div className="c--editor_pane">
-                          <div className="c--editor_label">
-                            <label htmlFor="field-markdown">{t("form.markdown")}</label>
-                            <span>Markdown</span>
+                        {view === "revision" && (
+                          <div className="c--notice">{t("author.reviseNote")}</div>
+                        )}
+                        {field("title", t("form.title"))}
+                        <Flex g="20" fxw="wrap">
+                          <div style={{ flex: "2 1 14rem" }}>{field("sdk", t("form.sdk"))}</div>
+                          <div style={{ flex: "1 1 8rem" }}>
+                            {field("sdkVersion", t("form.sdkVersion"))}
                           </div>
-                          <textarea
-                            id="field-markdown"
-                            value={form.markdown}
-                            onChange={(e) => setForm({ ...form, markdown: e.target.value })}
-                            spellCheck={false}
-                          />
-                        </div>
-                        <div className="c--editor_pane">
-                          <div className="c--editor_label">
-                            {t("editor.preview")}
-                            <span>{t("editor.live")}</span>
+                        </Flex>
+                        {field("environment", t("form.environment"))}
+                        {field("operation", t("form.operation"))}
+                        <Flex g="20" fxw="wrap">
+                          <div style={{ flex: "1 1 14rem" }}>
+                            {field("evidenceKinds", t("form.evidenceKinds"), true)}
                           </div>
-                          <div className="c--editor_preview">
-                            {form.markdown.trim() === "" ? (
-                              <Text c="text-2" fz="s">
-                                {t("editor.empty")}
-                              </Text>
-                            ) : (
-                              <Markdown source={form.markdown} />
-                            )}
+                          <div style={{ flex: "1 1 14rem" }}>
+                            {field("exclusions", t("form.exclusions"), true)}
+                          </div>
+                        </Flex>
+                        {field("price", t("form.price"))}
+                        <div className="c--field c--editor">
+                          <div className="c--editor_pane">
+                            <div className="c--editor_label">
+                              <label htmlFor="field-markdown">{t("form.markdown")}</label>
+                              <span>Markdown</span>
+                            </div>
+                            <textarea
+                              id="field-markdown"
+                              value={form.markdown}
+                              onChange={(e) => setForm({ ...form, markdown: e.target.value })}
+                              spellCheck={false}
+                            />
+                          </div>
+                          <div className="c--editor_pane">
+                            <div className="c--editor_label">
+                              {t("editor.preview")}
+                              <span>{t("editor.live")}</span>
+                            </div>
+                            <div className="c--editor_preview">
+                              {form.markdown.trim() === "" ? (
+                                <Text c="text-2" fz="s">
+                                  {t("editor.empty")}
+                                </Text>
+                              ) : (
+                                <Markdown source={form.markdown} />
+                              )}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                      {missing.length > 0 && (
-                        <div className="c--notice">
-                          {t("author.missing", {
-                            list: missing.map((path) => missingLabel(path, t)).join(t("list.sep")),
-                          })}
-                        </div>
-                      )}
-                      <Cluster g="10">
-                        <button type="button" className="b--btn b--btn--primary" onClick={submit}>
-                          {reviseId === null ? t("author.save") : t("author.saveRevision")}
-                        </button>
-                        {reviseId !== null && (
+                        {missing.length > 0 && (
+                          <div className="c--notice">
+                            {t("author.missing", {
+                              list: missing
+                                .map((path) => missingLabel(path, t))
+                                .join(t("list.sep")),
+                            })}
+                          </div>
+                        )}
+                        <Cluster g="10">
                           <button
                             type="button"
-                            className="b--btn b--btn--ghost"
-                            onClick={() => setReviseId(null)}
+                            className="b--btn b--btn--primary"
+                            disabled={busy}
+                            onClick={submit}
                           >
-                            {t("author.backToNew")}
+                            {view === "new" ? t("author.save") : t("author.saveRevision")}
                           </button>
-                        )}
-                      </Cluster>
-                    </Stack>
-                  </section>
+                        </Cluster>
+                      </Stack>
+                    </section>
+                  )}
                 </>
               )}
-              <div aria-live="polite">
-                {message !== null && <div className="c--notice">{message}</div>}
-              </div>
+              {!me?.registered && message !== null && (
+                <div role="status" className="c--notice">
+                  {message}
+                </div>
+              )}
             </>
           )}
         </Stack>
