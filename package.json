@@ -32,6 +32,7 @@
   "packageManager": "pnpm@10.33.0",
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
+    "@hiero-ledger/sdk": "2.90.1",
     "jscpd": "5.4.3",
     "knip": "6.51.1",
     "newman": "6.2.3",

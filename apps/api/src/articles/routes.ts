@@ -2,7 +2,7 @@ import type { Preview } from "@fetchdog/shared";
 import { VerificationConditionsSchema } from "@fetchdog/shared";
 import { Hono } from "hono";
 import { z } from "zod";
-import { type AuthorVerifier, bearerToken } from "../auth/author";
+import { type AuthorVerifier, bearerToken, isOperatorToken } from "../auth/author";
 import type { AppConfig } from "../config";
 import { createQuote } from "../payments/quote";
 import type { PaymentServers } from "../payments/server";
@@ -175,7 +175,16 @@ export function articleRoutes({ servers, verifyAuthor, now = () => new Date() }:
   // the version can be sold. Needs an author; the version must belong to them.
   routes.post("/:id/versions/:version/hcs", async (c) => {
     const token = bearerToken(c.req.header("Authorization"));
-    const author = token === null ? null : await verifyAuthor(token);
+    // The operator (a Wrangler secret) may confirm records for any article until author login
+    // (Privy, T054) is in place. The record itself is still checked in full.
+    const operator =
+      token !== null &&
+      isOperatorToken(token, (c.env as { OPERATOR_API_TOKEN?: string }).OPERATOR_API_TOKEN);
+    const author = operator
+      ? { authorId: "operator" }
+      : token === null
+        ? null
+        : await verifyAuthor(token);
     if (author === null) return c.json({ error: "unauthorized" }, 401);
     const { payment, hcsTopicId } = c.var.config;
     if (payment === null || hcsTopicId === null) {
@@ -188,7 +197,7 @@ export function articleRoutes({ servers, verifyAuthor, now = () => new Date() }:
     }
     const outcome = await confirmHcsRecord(
       { db: c.env.DB, bodies: c.env.BODIES, mirrorUrl: payment.mirrorUrl, topicId: hcsTopicId },
-      { authorId: author.authorId, articleId: c.req.param("id"), version, ...body.data },
+      { authorId: author.authorId, operator, articleId: c.req.param("id"), version, ...body.data },
     );
     switch (outcome.kind) {
       case "sellable":

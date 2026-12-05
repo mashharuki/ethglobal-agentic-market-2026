@@ -32,6 +32,8 @@ export async function confirmHcsRecord(
   deps: ConfirmDeps,
   input: {
     authorId: string;
+    /** The operator may confirm any article; the record is still checked in full. */
+    operator?: boolean;
     articleId: string;
     version: number;
     topicId: string;
@@ -43,7 +45,7 @@ export async function confirmHcsRecord(
     getSeller(deps.db, input.articleId),
   ]);
   if (version === null || seller === null) return { kind: "not_found" };
-  if (seller.authorId !== input.authorId) return { kind: "forbidden" };
+  if (input.operator !== true && seller.authorId !== input.authorId) return { kind: "forbidden" };
   if (input.topicId !== deps.topicId) return { kind: "mismatch", reason: "wrong_topic" };
 
   let message: Awaited<ReturnType<typeof getHcsMessage>>;

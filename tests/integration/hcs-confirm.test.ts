@@ -196,6 +196,34 @@ describe("confirming an HCS record (T056)", () => {
   });
 });
 
+describe("operator token (until Privy lands in T054)", () => {
+  const withToken = (
+    token: string | null,
+    extra: Record<string, string> = { OPERATOR_API_TOKEN: "op-secret-value" },
+  ) => confirm(undefined, token, extra);
+
+  it("lets the operator confirm any article's record, and still checks the record itself", async () => {
+    expect((await withToken("op-secret-value")).status).toBe(200);
+    expect((await state()).state).toBe("sellable");
+  });
+
+  it("does not skip the hash check for the operator", async () => {
+    messages.set(7, {
+      message: record({ bodySha256: await sha256Hex("other") }),
+      ts: "1.000000001",
+    });
+    expect((await withToken("op-secret-value")).status).toBe(409);
+    expect((await state()).state).toBe("stored");
+  });
+
+  it("rejects a wrong token, and is disabled when no token is configured", async () => {
+    expect((await withToken("op-secret-valuX")).status).toBe(401);
+    expect((await withToken("op-secret-value", {})).status).toBe(401);
+    expect((await withToken("")).status).toBe(401);
+    expect((await state()).state).toBe("stored");
+  });
+});
+
 describe("sellable only after confirmation (FR-004)", () => {
   it("does not sell a version whose record is not confirmed", async () => {
     const quote = await app.request(

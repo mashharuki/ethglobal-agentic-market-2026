@@ -11,6 +11,9 @@ importers:
       '@biomejs/biome':
         specifier: 2.6.8
         version: 2.6.8
+      '@hiero-ledger/sdk':
+        specifier: 2.90.1
+        version: 2.90.1
       jscpd:
         specifier: 5.4.3
         version: 5.4.3

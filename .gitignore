@@ -13,3 +13,5 @@
 .dev.vars.*
 !.dev.vars.example
 .lism
+# local buyer and publisher state (spend log, publish state)
+.fetchdog/
