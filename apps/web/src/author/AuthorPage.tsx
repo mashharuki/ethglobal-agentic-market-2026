@@ -1,7 +1,7 @@
 import { validateManuscript } from "@fetchdog/shared";
 import { PrivyProvider, usePrivy } from "@privy-io/react-auth";
 import { Cluster, Flex, Stack, Text, Wrapper } from "lism-css/react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { config } from "../config.ts";
 import { useI18n } from "../i18n/I18n.tsx";
 import { Markdown } from "../markdown/Markdown.tsx";
@@ -10,6 +10,7 @@ import { Avatar } from "../ui/parts.tsx";
 import { SiteShell } from "../ui/Shell.tsx";
 import {
   buildManuscript,
+  formExcerpt,
   formFromSaved,
   type ManuscriptForm,
   missingLabel,
@@ -53,6 +54,7 @@ const EMPTY_FORM: ManuscriptForm = {
   title: "",
   markdown: "",
   price: "0.01",
+  topics: "",
   sdk: "",
   sdkVersion: "",
   environment: "",
@@ -92,6 +94,7 @@ function AuthorApp() {
   const [newForm, setNewForm] = useState<ManuscriptForm>(EMPTY_FORM);
   const [revisionForm, setRevisionForm] = useState<ManuscriptForm>(EMPTY_FORM);
   const [busy, setBusy] = useState(false);
+  const bodyEditor = useRef<HTMLTextAreaElement>(null);
   const [form, setForm] =
     view === "revision" ? [revisionForm, setRevisionForm] : [newForm, setNewForm];
   const [reviseId, setReviseId] = useState<string | null>(null);
@@ -416,31 +419,54 @@ function AuthorApp() {
                         {view === "revision" && (
                           <div className="c--notice">{t("author.reviseNote")}</div>
                         )}
+                        {form.topics === undefined && (
+                          <button
+                            type="button"
+                            className="b--btn b--btn--sm"
+                            onClick={() => setForm({ ...form, topics: "" })}
+                          >
+                            {t("form.convert")}
+                          </button>
+                        )}
                         {field("title", t("form.title"))}
-                        <Flex g="20" fxw="wrap">
-                          <div style={{ flex: "2 1 14rem" }}>{field("sdk", t("form.sdk"))}</div>
-                          <div style={{ flex: "1 1 8rem" }}>
-                            {field("sdkVersion", t("form.sdkVersion"))}
-                          </div>
-                        </Flex>
-                        {field("environment", t("form.environment"))}
-                        {field("operation", t("form.operation"))}
-                        <Flex g="20" fxw="wrap">
-                          <div style={{ flex: "1 1 14rem" }}>
-                            {field("evidenceKinds", t("form.evidenceKinds"), true)}
-                          </div>
-                          <div style={{ flex: "1 1 14rem" }}>
-                            {field("exclusions", t("form.exclusions"), true)}
-                          </div>
-                        </Flex>
-                        {field("price", t("form.price"))}
+                        {form.topics !== undefined ? (
+                          field("topics", t("form.topics"))
+                        ) : (
+                          <>
+                            <Flex g="20" fxw="wrap">
+                              <div style={{ flex: "2 1 14rem" }}>{field("sdk", t("form.sdk"))}</div>
+                              <div style={{ flex: "1 1 8rem" }}>
+                                {field("sdkVersion", t("form.sdkVersion"))}
+                              </div>
+                            </Flex>
+                            {field("environment", t("form.environment"))}
+                            {field("operation", t("form.operation"))}
+                            <Flex g="20" fxw="wrap">
+                              <div style={{ flex: "1 1 14rem" }}>
+                                {field("evidenceKinds", t("form.evidenceKinds"), true)}
+                              </div>
+                              <div style={{ flex: "1 1 14rem" }}>
+                                {field("exclusions", t("form.exclusions"), true)}
+                              </div>
+                            </Flex>
+                          </>
+                        )}
+                        <details>
+                          <summary>
+                            {t("form.saleSettings")} · {form.price} USDC
+                          </summary>
+                          {field("price", t("form.price"))}
+                        </details>
                         <div className="c--field c--editor">
                           <div className="c--editor_pane">
                             <div className="c--editor_label">
-                              <label htmlFor="field-markdown">{t("form.markdown")}</label>
+                              <label htmlFor="field-markdown">
+                                {form.topics === undefined ? t("form.markdown") : t("form.body")}
+                              </label>
                               <span>Markdown</span>
                             </div>
                             <textarea
+                              ref={bodyEditor}
                               id="field-markdown"
                               value={form.markdown}
                               onChange={(e) => setForm({ ...form, markdown: e.target.value })}
@@ -463,6 +489,58 @@ function AuthorApp() {
                             </div>
                           </div>
                         </div>
+                        {form.topics !== undefined && (
+                          <div className="c--field">
+                            <label htmlFor="public-excerpt">{t("form.excerpt")}</label>
+                            <textarea
+                              id="public-excerpt"
+                              rows={3}
+                              maxLength={480}
+                              value={formExcerpt(form)}
+                              onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
+                            />
+                            <Text fz="xs" c="text-2">
+                              {t("form.excerptNote")}
+                            </Text>
+                            <Cluster g="10">
+                              <button
+                                type="button"
+                                className="b--btn b--btn--sm"
+                                onClick={() => {
+                                  const editor = bodyEditor.current;
+                                  const selection = editor?.value
+                                    .slice(editor.selectionStart, editor.selectionEnd)
+                                    .trim();
+                                  if (
+                                    !selection ||
+                                    selection.length > 480 ||
+                                    selection.split(/\r?\n/).length > 2
+                                  ) {
+                                    setMessage(t("form.selectHelp"));
+                                    return;
+                                  }
+                                  setMessage(null);
+                                  setForm({ ...form, excerpt: selection });
+                                }}
+                              >
+                                {t("form.useSelection")}
+                              </button>
+                              {form.excerpt !== undefined && (
+                                <button
+                                  type="button"
+                                  className="b--btn b--btn--sm"
+                                  onClick={() => {
+                                    const { excerpt: _excerpt, ...rest } = form;
+                                    setForm(rest);
+                                    setMessage(null);
+                                  }}
+                                >
+                                  {t("form.suggestAgain")}
+                                </button>
+                              )}
+                            </Cluster>
+                          </div>
+                        )}
                         {missing.length > 0 && (
                           <div className="c--notice">
                             {t("author.missing", {

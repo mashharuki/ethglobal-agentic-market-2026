@@ -38,7 +38,7 @@ export const en: Record<MessageKey, string> = {
 
   "list.title": "Articles for sale",
   "list.searchLabel": "Search articles",
-  "list.searchPlaceholder": "Search by title, SDK or author",
+  "list.searchPlaceholder": "Search by title, topic, excerpt or author",
   "list.all": "All",
   "list.error": "Could not load the articles (API: {url}).",
   "list.empty": "No articles for sale yet.",
@@ -139,11 +139,11 @@ export const en: Record<MessageKey, string> = {
     "Your AI is the buyer. Show it your error and code; it compares them with the verification conditions and decides: buy, ask one question, or skip. Only when it buys does it check where to pay before signing, pay {price} test USDC to the author, and get the body.",
   "buy.dialog.step1":
     'Register the buyer MCP in Claude Code or Codex (first time only; see "Try it with your own AI" in the README)',
-  "buy.dialog.step2": "Show your AI the error and the related code, then paste this",
+  "buy.dialog.step2": "Tell your AI what you need, then paste this request",
   "buy.dialog.step3":
     "If the AI decides to buy, it pays and returns the body and a quotable line. Keep the transaction id on the receipt: it lets you read it again without paying",
   "buy.dialog.prompt":
-    "Assess the FetchDog article (article id: {id}, version: {v}) with assess_article. Only if the result is buy, buy it with buy_article (budget: {price} test USDC). After buying, tell me the quotable line and the transaction id.",
+    "Look up article {id}, version {v}, and compare its public preview with my request. Answer for free if possible. If assess_article returns buy, use its assessmentId within my budget of {price} test USDC. After purchase, verify a relevant line with cite_purchase and show the transaction ID.",
   "buy.dialog.copy": "Copy the text",
   "buy.dialog.copied": "Copied",
   "buy.dialog.close": "Close",
@@ -178,6 +178,7 @@ export const en: Record<MessageKey, string> = {
   "wallet.buying": "Checking, signing and paying…",
   "wallet.stopped": "The purchase was not completed: {reason}",
   "wallet.done": "Purchased",
+  "wallet.noQuote": "Body received. A line to cite has not been selected yet.",
   "wallet.quote": "Quotable line",
   "wallet.citationOk": "✓ The body's hash matches the HCS record",
   "wallet.citationNg": "! Could not match the body's hash with the HCS record",
@@ -200,8 +201,7 @@ export const en: Record<MessageKey, string> = {
 
   "author.notConfigured": "Author login is not set up yet (VITE_PRIVY_APP_ID).",
   "author.crumb": "Author page",
-  "author.lead":
-    "Post an article and what you verified in it (the verification conditions). A buyer's AI compares them with its own code and decides whether to buy.",
+  "author.lead": "Write a title, topics and the article. Review the free excerpt before saving.",
   "author.loginHead": "Log in with your email and post an article",
   "author.loginNote": "Login uses Privy. Your key stays only with you.",
   "author.login": "Log in",
@@ -239,6 +239,18 @@ export const en: Record<MessageKey, string> = {
   "author.msg.draftFailed":
     "Could not load the previous version. Choose “Revise this article” to try again.",
 
+  "form.convert": "Use topics and a free excerpt for this new version",
+  "form.topics": "Topics (up to 5, separated by commas)",
+  "form.useSelection": "Use selected text",
+  "form.suggestAgain": "Use suggestion",
+  "form.selectHelp": "Select one or two lines in the body (up to 480 characters).",
+  "form.saleSettings": "Sale settings",
+  "form.excerpt": "Free excerpt",
+  "form.excerptNote": "Choose one or two lines from your article for readers to see before paying.",
+  "missing.topics": "Topics (up to 5, 60 characters each)",
+  "missing.excerpt": "One or two lines from the body (up to 480 characters total)",
+  "form.body": "Article body (Markdown)",
+  "detail.preview": "Free preview",
   "form.title": "Title",
   "form.sdk": "SDK (e.g. @bloxchain/sdk)",
   "form.sdkVersion": "SDK version (e.g. 2.0.2)",

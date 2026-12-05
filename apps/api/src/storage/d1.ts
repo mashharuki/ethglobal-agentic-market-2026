@@ -333,7 +333,11 @@ export interface SellableRow {
  * Newest sellable version of every published article, optionally filtered by a search text that
  * is matched against the title and the public verification conditions only (never the body).
  */
-export async function listSellable(db: D1Database, query: string | null): Promise<SellableRow[]> {
+export async function listSellable(
+  db: D1Database,
+  query: string | null,
+  includeExcerpts: boolean,
+): Promise<SellableRow[]> {
   const needle = query === null ? null : `%${query.replace(/[\\%_]/g, "\\$&")}%`;
   const rows = await db
     .prepare(
@@ -342,11 +346,13 @@ export async function listSellable(db: D1Database, query: string | null): Promis
          JOIN authors a ON a.id = r.author_id
        WHERE v.state = 'sellable' AND r.status = 'published'
          AND v.version = (SELECT MAX(v2.version) FROM article_versions v2
-                          WHERE v2.article_id = v.article_id AND v2.state = 'sellable')
+                          WHERE v2.article_id = v.article_id AND v2.state = 'sellable'
+                            AND (?2 = 1 OR CASE WHEN json_valid(v2.preview_json)
+                                 THEN json_type(v2.preview_json, '$.sdk') END = 'text'))
          AND (?1 IS NULL OR v.title LIKE ?1 ESCAPE '\\' OR v.preview_json LIKE ?1 ESCAPE '\\')
        ORDER BY v.article_id`,
     )
-    .bind(needle)
+    .bind(needle, Number(includeExcerpts))
     .all<Row>();
   return rows.results.map((r) => ({
     version: toVersion(r),

@@ -1,3 +1,4 @@
+import type { ArticlePreview as Preview } from "@fetchdog/shared";
 import { AutoColumns, Cluster, Flex, Stack, Text } from "lism-css/react";
 import { useEffect, useMemo, useState } from "react";
 import { config } from "../config.ts";
@@ -9,15 +10,12 @@ import { Avatar, hueOf, thumbWord, vars } from "../ui/parts.tsx";
 // price. A search box and one chip per SDK narrow the list. Each card links to the detail page. No
 // body is ever sent here (FR-003).
 
-interface Preview {
-  id: string;
-  version: number;
-  title: string;
-  sellerEnsName: string;
-  conditions: { sdk: string; sdkVersion: string; operation: string };
-  priceAtomic: string;
+function topics(p: Preview) {
+  return "conditions" in p ? [p.conditions.sdk] : p.publicPreview.topics;
 }
-
+function excerpt(p: Preview) {
+  return "conditions" in p ? p.conditions.operation : p.publicPreview.excerpt;
+}
 export function ArticleList() {
   const { t } = useI18n();
   const [state, setState] = useState<
@@ -27,7 +25,7 @@ export function ArticleList() {
   const [sdk, setSdk] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch(`${config.apiBaseUrl}/api/articles`)
+    fetch(`${config.apiBaseUrl}/api/articles?format=all`)
       .then((r) =>
         r.ok ? (r.json() as Promise<Preview[]>) : Promise.reject(new Error(String(r.status))),
       )
@@ -36,11 +34,10 @@ export function ArticleList() {
   }, []);
 
   const list = state.kind === "done" ? state.list : [];
-  const sdks = useMemo(() => [...new Set(list.map((a) => a.conditions.sdk))], [list]);
+  const sdks = useMemo(() => [...new Set(list.flatMap(topics))], [list]);
   const shown = list.filter((a) => {
-    const text =
-      `${a.title} ${a.sellerEnsName} ${a.conditions.sdk} ${a.conditions.operation}`.toLowerCase();
-    return (sdk === null || a.conditions.sdk === sdk) && text.includes(query.trim().toLowerCase());
+    const text = `${a.title} ${a.sellerEnsName} ${topics(a).join(" ")} ${excerpt(a)}`.toLowerCase();
+    return (sdk === null || topics(a).includes(sdk)) && text.includes(query.trim().toLowerCase());
   });
 
   return (
@@ -105,8 +102,10 @@ export function ArticleList() {
               style={vars({ "--i": i })}
             >
               <div className="c--thumb" style={vars({ "--hue": hueOf(a.id) })}>
-                <span className="c--thumb_badge b--chip b--chip--ok">{t("card.verified")}</span>
-                <span className="c--thumb_word">{thumbWord(a.conditions.sdk)}</span>
+                <span className="c--thumb_badge b--chip b--chip--ok">
+                  {t("conditions" in a ? "card.verified" : "detail.preview")}
+                </span>
+                <span className="c--thumb_word">{thumbWord(topics(a)[0] ?? "")}</span>
                 <span className="c--thumb_ver b--chip b--chip--mono">
                   {t("common.version", { v: a.version })}
                 </span>
@@ -118,11 +117,11 @@ export function ArticleList() {
                   </a>
                 </h3>
                 <Text fz="s" c="text-2" className="c--articleCard_desc">
-                  {a.conditions.operation}
+                  {excerpt(a)}
                 </Text>
                 <Cluster g="10">
                   <span className="b--chip b--chip--mono">
-                    {a.conditions.sdk} {a.conditions.sdkVersion}
+                    {topics(a).join(" · ")} {"conditions" in a ? a.conditions.sdkVersion : ""}
                   </span>
                 </Cluster>
                 <Flex g="15" ai="center" jc="between" style={{ marginBlockStart: "auto" }}>

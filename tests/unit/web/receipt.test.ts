@@ -24,8 +24,9 @@ describe("receipt", () => {
     expect(isValidReceipt(receipt)).toBe(true);
   });
 
-  it("rejects anything that is not a receipt: missing quote, bad hash, bad ids", () => {
-    expect(isValidReceipt({ ...receipt, quote: " " })).toBe(false);
+  it("rejects anything that is not a receipt: missing title, bad hash, bad ids", () => {
+    expect(isValidReceipt({ ...receipt, quote: "" })).toBe(true);
+    expect(isValidReceipt({ ...receipt, title: " " })).toBe(false);
     expect(isValidReceipt({ ...receipt, bodySha256: "xyz" })).toBe(false);
     expect(isValidReceipt({ ...receipt, transactionId: "javascript:alert(1)" })).toBe(false);
     expect(isValidReceipt({ ...receipt, hcs: { topicId: "../x", sequence: 1 } })).toBe(false);

@@ -59,7 +59,7 @@ type Flow =
 function receiptHref(props: WalletBuyProps, result: Purchased): string {
   const query = new URLSearchParams({
     tx: toMirrorTransactionId(result.transactionId),
-    quote: result.citation.quote ?? "",
+    quote: result.citation.verified ? (result.citation.quote ?? "") : "",
     title: props.title,
     version: String(result.version),
     author: props.sellerEnsName,
@@ -208,14 +208,20 @@ function WalletBuyInner(props: WalletBuyProps) {
     return (
       <Stack g="15">
         <span className="b--chip b--chip--ok">✓ {t("wallet.done")}</span>
-        {result.citation.quote !== null && (
+        {result.citation.verified && result.citation.quote !== null && (
           <blockquote className="c--md_note">
             <strong>{t("wallet.quote")}</strong>
             <br />「{result.citation.quote}」
           </blockquote>
         )}
         <Text fz="xs" c="text-2">
-          {result.citation.verified ? t("wallet.citationOk") : t("wallet.citationNg")}
+          {t(
+            result.citation.verified
+              ? "wallet.citationOk"
+              : result.citation.reason === "no_quotable_line"
+                ? "wallet.noQuote"
+                : "wallet.citationNg",
+          )}
         </Text>
         <div className="c--dialog_actions">
           <a className="b--btn b--btn--primary b--btn--sm" href={receiptHref(props, result)}>

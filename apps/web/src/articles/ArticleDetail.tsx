@@ -1,3 +1,4 @@
+import type { ArticlePreview as Preview } from "@fetchdog/shared";
 import { Box, Cluster, Flex, Stack, Text, WithSide } from "lism-css/react";
 import { useEffect, useState } from "react";
 import { config } from "../config.ts";
@@ -11,24 +12,6 @@ import { SiteShell } from "../ui/Shell.tsx";
 // One article version, as a buyer's AI sees it before paying: the verification conditions, the price,
 // the version and the HCS record that fixes it. The paid body (arguments, before and after, logs,
 // the quotable line) is not here; it comes with the purchase (FR-003).
-
-interface Preview {
-  id: string;
-  version: number;
-  title: string;
-  sellerEnsName: string;
-  conditions: {
-    sdk: string;
-    sdkVersion: string;
-    environment: string;
-    operation: string;
-    evidenceKinds: string[];
-    exclusions: string[];
-  };
-  priceAtomic: string;
-  bodySha256: string;
-  hcs: { topicId: string; sequence: number };
-}
 
 const HASHSCAN = "https://hashscan.io/testnet";
 
@@ -116,9 +99,13 @@ function Detail({ preview: p }: { preview: Preview }) {
       <Stack g="35">
         <Stack g="20" className="c--articleHead">
           <Cluster g="10">
-            <span className="b--chip b--chip--ok">{t("card.verified")}</span>
+            <span className="b--chip b--chip--ok">
+              {t("conditions" in p ? "card.verified" : "detail.preview")}
+            </span>
             <span className="b--chip b--chip--mono">
-              {p.conditions.sdk} {p.conditions.sdkVersion}
+              {"conditions" in p
+                ? [p.conditions.sdk, p.conditions.sdkVersion].join(" ")
+                : p.publicPreview.topics.join(" · ")}
             </span>
             <span className="b--chip b--chip--mono">{t("common.version", { v: p.version })}</span>
           </Cluster>
@@ -132,45 +119,57 @@ function Detail({ preview: p }: { preview: Preview }) {
               </Text>
             </Stack>
           </Flex>
-          <div className="c--notice c--notice--soft">{rich("detail.free")}</div>
+          {"conditions" in p && (
+            <div className="c--notice c--notice--soft">{rich("detail.free")}</div>
+          )}
         </Stack>
 
-        <div className="c--facts">
-          <Fact i={0} icon="◆" label={t("detail.sdk")}>
-            <Text fw="bold">
-              {p.conditions.sdk}{" "}
-              <span className="b--chip b--chip--mono">{p.conditions.sdkVersion}</span>
-            </Text>
+        {"publicPreview" in p ? (
+          <Fact i={0} icon="¶" label={t("detail.preview")}>
+            <Text style={{ whiteSpace: "pre-line" }}>{p.publicPreview.excerpt}</Text>
           </Fact>
-          <Fact i={1} icon="☁" label={t("detail.environment")}>
-            <Text>{p.conditions.environment}</Text>
-          </Fact>
-          <Fact i={2} icon="ƒ" label={t("detail.operation")}>
-            <Text>{p.conditions.operation}</Text>
-          </Fact>
-          <Fact i={3} icon="✓" label={t("detail.evidence")}>
-            <Cluster g="10">
-              {p.conditions.evidenceKinds.map((kind) => (
-                <span key={kind} className="b--chip b--chip--ok">
-                  {kind}
-                </span>
-              ))}
-            </Cluster>
-          </Fact>
-          <Fact i={4} icon="⊘" label={t("detail.exclusions")}>
-            {p.conditions.exclusions.length === 0 ? (
-              <Text c="text-2">{t("detail.none")}</Text>
-            ) : (
-              <Stack g="10">
-                {p.conditions.exclusions.map((item) => (
-                  <span key={item} className="b--chip b--chip--ng" style={{ whiteSpace: "normal" }}>
-                    {item}
+        ) : (
+          <div className="c--facts">
+            <Fact i={0} icon="◆" label={t("detail.sdk")}>
+              <Text fw="bold">
+                {p.conditions.sdk}{" "}
+                <span className="b--chip b--chip--mono">{p.conditions.sdkVersion}</span>
+              </Text>
+            </Fact>
+            <Fact i={1} icon="☁" label={t("detail.environment")}>
+              <Text>{p.conditions.environment}</Text>
+            </Fact>
+            <Fact i={2} icon="ƒ" label={t("detail.operation")}>
+              <Text>{p.conditions.operation}</Text>
+            </Fact>
+            <Fact i={3} icon="✓" label={t("detail.evidence")}>
+              <Cluster g="10">
+                {p.conditions.evidenceKinds.map((kind) => (
+                  <span key={kind} className="b--chip b--chip--ok">
+                    {kind}
                   </span>
                 ))}
-              </Stack>
-            )}
-          </Fact>
-        </div>
+              </Cluster>
+            </Fact>
+            <Fact i={4} icon="⊘" label={t("detail.exclusions")}>
+              {p.conditions.exclusions.length === 0 ? (
+                <Text c="text-2">{t("detail.none")}</Text>
+              ) : (
+                <Stack g="10">
+                  {p.conditions.exclusions.map((item) => (
+                    <span
+                      key={item}
+                      className="b--chip b--chip--ng"
+                      style={{ whiteSpace: "normal" }}
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </Stack>
+              )}
+            </Fact>
+          </div>
+        )}
 
         <Stack g="15" className="c--fact b--card">
           <div className="c--fact_label">

@@ -81,7 +81,32 @@ async function main(): Promise<void> {
     "",
   );
   const token = need(process.env.OPERATOR_API_TOKEN, "OPERATOR_API_TOKEN");
-  const articles = await loadArticles();
+  const articleId = flag("article");
+  const versionArg = flag("version");
+  let articles: { id: string; version: number; bodySha256: string }[];
+  if (articleId !== undefined || versionArg !== undefined) {
+    const version = Number(versionArg);
+    if (!articleId || !Number.isSafeInteger(version) || version < 1)
+      throw new Error("Provide --article ID and --version N together");
+    const response = await fetch(
+      `${api}/api/articles/${encodeURIComponent(articleId)}/versions/${version}/publication`,
+      { headers: { Authorization: `Bearer ${token}` }, redirect: "error" },
+    );
+    if (!response.ok) throw new Error(`publication lookup failed (${response.status})`);
+    const row = (await response.json()) as {
+      id: string;
+      version: number;
+      bodySha256: string;
+      state: string;
+    };
+    if (row.id !== articleId || row.version !== version || !/^[0-9a-f]{64}$/.test(row.bodySha256))
+      throw new Error("Invalid publication metadata");
+    if (row.state === "sellable") {
+      client.close();
+      return console.log("Already confirmed");
+    }
+    articles = [row];
+  } else articles = await loadArticles();
   const states = loadState();
 
   for (const article of articles) {

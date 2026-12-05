@@ -21,7 +21,7 @@ export function ReceiptView({ receipt }: { receipt: Receipt }) {
               ✓
             </span>
           </Flex>
-          <blockquote className="c--ticket_quote">{receipt.quote}</blockquote>
+          {receipt.quote && <blockquote className="c--ticket_quote">{receipt.quote}</blockquote>}
         </Stack>
       </div>
       <div className="c--ticket_cut" />

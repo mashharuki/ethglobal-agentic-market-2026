@@ -41,7 +41,7 @@ const versionRow = (
   articleId,
   version,
   title: m.title,
-  previewJson: JSON.stringify(m.conditions),
+  previewJson: JSON.stringify("conditions" in m ? m.conditions : m.publicPreview),
   priceAtomic: m.priceAtomic,
   bodySha256: sha,
   bodyR2Key: key,

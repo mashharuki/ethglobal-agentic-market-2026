@@ -26,7 +26,8 @@ export function formatUsdc(atomic: string): string {
 
 export function isValidReceipt(receipt: Receipt): boolean {
   return (
-    receipt.quote.trim() !== "" &&
+    receipt.title.trim() !== "" &&
+    receipt.author.trim() !== "" &&
     Number.isInteger(receipt.version) &&
     receipt.version >= 1 &&
     /^[0-9]+$/.test(receipt.priceAtomic) &&

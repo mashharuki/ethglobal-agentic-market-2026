@@ -38,7 +38,7 @@ export const ja = {
 
   "list.title": "販売中の記事",
   "list.searchLabel": "記事を検索",
-  "list.searchPlaceholder": "題名・SDK・著者で探す",
+  "list.searchPlaceholder": "題名・トピック・抜粋・著者で探す",
   "list.all": "すべて",
   "list.error": "記事の一覧を読み込めませんでした（接続先：{url}）。",
   "list.empty": "販売中の記事はまだありません。",
@@ -138,11 +138,11 @@ export const ja = {
     "この記事を買うのは、あなたの AI です。手元のエラーとコードを AI に見せると、検証条件と見比べて、買う・聞き返す・見送るを決めます。買うときだけ、署名の前に払い先を確かめて、{price} テスト USDC を著者に払い、本文を受け取ります。",
   "buy.dialog.step1":
     "買い手の MCP を、Claude Code か Codex に登録する（初めてのときだけ。手順は README の「自分の AI で試す」）",
-  "buy.dialog.step2": "エラーと関連コードを AI に見せて、次の文を貼る",
+  "buy.dialog.step2": "相談内容を伝え、次の指示を貼り付けます",
   "buy.dialog.step3":
     "AI が「買う」と判断すると、払って、本文と引用できる一行が返ります。購入記録の取引 ID は、あとで払わずに読み直すときに使います",
   "buy.dialog.prompt":
-    "FetchDog の記事（記事 ID：{id}、版：{v}）を、assess_article で判断してください。結果が buy のときだけ buy_article で買ってください（予算：{price} テスト USDC）。買ったら、引用できる一行と取引 ID を教えてください。",
+    "記事 {id} の版 {v} を検索し、私の相談と公開情報を照合してください。無料で答えられれば支払い不要。必要な根拠がある場合だけ assess_article の購入判定と assessmentId を使い、予算 {price} テスト USDC 内で購入してください。購入後は cite_purchase で回答に使う一行を確かめ、取引 ID を示してください。",
   "buy.dialog.copy": "文をコピー",
   "buy.dialog.copied": "コピーしました",
   "buy.dialog.close": "閉じる",
@@ -178,6 +178,7 @@ export const ja = {
   "wallet.buying": "確認して、署名して、支払い中…",
   "wallet.stopped": "購入を完了できませんでした：{reason}",
   "wallet.done": "購入できました",
+  "wallet.noQuote": "本文を受け取りました。回答に使う一行はまだ選ばれていません。",
   "wallet.quote": "引用できる一行",
   "wallet.citationOk": "✓ 本文のハッシュが、HCS の記録と一致しています",
   "wallet.citationNg": "! 本文のハッシュを、HCS の記録と照合できませんでした",
@@ -200,8 +201,7 @@ export const ja = {
 
   "author.notConfigured": "著者のログインは、まだ設定されていません（VITE_PRIVY_APP_ID）。",
   "author.crumb": "著者のページ",
-  "author.lead":
-    "記事と、その記事で何を確かめたか（検証条件）を書いて投稿します。買い手の AI は、この条件を自分のコードと見比べて、買うかどうかを決めます。",
+  "author.lead": "題名・トピック・本文を書き、買い手が無料で読める抜粋を確認して保存します。",
   "author.loginHead": "メールでログインして、記事を投稿しましょう",
   "author.loginNote": "ログインは Privy を使います。鍵は、あなたの手元だけにあります。",
   "author.login": "ログイン",
@@ -240,6 +240,18 @@ export const ja = {
   "author.msg.draftFailed":
     "前の版の内容を読み込めませんでした。もう一度「この記事を改訂する」を選んでください。",
 
+  "form.convert": "この新しい版をトピックと抜粋で投稿する",
+  "form.topics": "トピック（最大5個、カンマ区切り）",
+  "form.useSelection": "本文で選択した箇所を使う",
+  "form.suggestAgain": "候補に戻す",
+  "form.selectHelp": "本文で公開したい1〜2行（480文字以内）を選んでください。",
+  "form.saleSettings": "販売設定",
+  "form.excerpt": "無料で読める抜粋",
+  "form.excerptNote": "本文から公開する1〜2行です。購入前に読める箇所を変更できます。",
+  "missing.topics": "トピック（最大5個、各60文字まで）",
+  "missing.excerpt": "本文にある1〜2行の無料抜粋（合計480文字まで）",
+  "form.body": "本文（Markdown）",
+  "detail.preview": "無料プレビュー",
   "form.title": "題名",
   "form.sdk": "対象 SDK（例：@bloxchain/sdk）",
   "form.sdkVersion": "対象 SDK の版（例：2.0.2）",

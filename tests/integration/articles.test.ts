@@ -17,6 +17,7 @@ const app = createApp({
 
 const env = () =>
   ({
+    OPERATOR_API_TOKEN: "operator-fixture",
     DB: db,
     BODIES: bucket,
     ALLOWED_ORIGINS: "",
@@ -236,5 +237,69 @@ describe("unlisting (FR-005)", () => {
       .bind(id)
       .first<{ status: string }>();
     expect(row?.status).toBe("published");
+  });
+});
+
+describe("articles with public excerpts", () => {
+  it("keeps the latest compatible version discoverable by old clients after conversion", async () => {
+    const { id } = await created();
+    const record = { topicId: "0.0.1", sequence: 1, consensusTimestamp: "1.000000001" };
+    await markSellable(db, id, 1, record);
+    const free = "I tested the new version.";
+    const revision = await call("PUT", `/api/articles/${id}`, "author-u1", {
+      title: "New version",
+      priceAtomic: "10000",
+      markdown: free,
+      publicPreview: { topics: [], excerpt: free },
+    });
+    expect(revision.status).toBe(201);
+    await markSellable(db, id, 2, { ...record, sequence: 2 });
+    expect(await (await app.request("/api/articles", {}, env())).json()).toMatchObject([
+      { id, version: 1 },
+    ]);
+    expect(await (await app.request("/api/articles?format=all", {}, env())).json()).toMatchObject([
+      { id, version: 2 },
+    ]);
+  });
+
+  it("posts, revises and discovers an ordinary article without returning the paid paragraph", async () => {
+    const free = "I tested the payment with Privy.";
+    const paid = "Select the payment connector in the configuration.";
+    const paper = {
+      title: "AgentCore payments",
+      priceAtomic: "50000",
+      markdown: free + "\n" + paid,
+      publicPreview: { topics: ["Privy"], excerpt: free },
+    };
+    const { id } = await created("author-u1", paper);
+    expect(await (await call("GET", `/api/me/articles/${id}`, "author-u1")).json()).toMatchObject(
+      paper,
+    );
+    const revision = await call("PUT", `/api/articles/${id}`, "author-u1", {
+      ...paper,
+      priceAtomic: "30000",
+    });
+    expect(revision.status).toBe(201);
+    await markSellable(db, id, 2, {
+      topicId: "0.0.1",
+      sequence: 1,
+      consensusTimestamp: "1.000000001",
+    });
+    const get = async (path: string) => (await app.request(path, {}, env())).json();
+    expect(await get("/api/articles")).toEqual([]);
+    const list = await get("/api/articles?format=all&q=Privy");
+    expect(list).toMatchObject([
+      { id, version: 2, priceAtomic: "30000", publicPreview: paper.publicPreview },
+    ]);
+    expect(JSON.stringify(list)).not.toContain(paid);
+    expect(
+      await (
+        await call("GET", `/api/articles/${id}/versions/2/publication`, "operator-fixture")
+      ).json(),
+    ).toMatchObject({ id, version: 2, state: "sellable" });
+    expect(await get(`/api/articles/${id}/versions/2`)).toEqual((list as unknown[])[0]);
+    expect(
+      (await call("GET", `/api/articles/${id}/versions/2/publication`, "author-u1")).status,
+    ).toBe(403);
   });
 });

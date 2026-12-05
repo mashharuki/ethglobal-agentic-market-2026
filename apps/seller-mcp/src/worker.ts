@@ -31,7 +31,7 @@ export class SellerMcp extends McpAgent<Env> {
       "get_preview",
       {
         description:
-          "Public preview of an article version: verification conditions, price, version and the HCS record. Never includes the paid body.",
+          "Public preview of an article version: topics and a free excerpt or legacy verification conditions, price, version and the HCS record. Never includes the paid body.",
         inputSchema: { articleId: z.string(), version: z.number().int().min(1).optional() },
       },
       async (input) => json(await getPreviewTool(deps, input)),
@@ -40,7 +40,7 @@ export class SellerMcp extends McpAgent<Env> {
       "ask_scope",
       {
         description:
-          "Answer a question about what an article version covers (target operation, SDK and version, environment, exclusions), using only its public verification conditions. Says 'unverified' for anything the conditions do not cover. Never reveals the paid body.",
+          "Answer a question about what an article version covers (target operation, SDK and version, environment, exclusions), using its public excerpt or legacy verification conditions. Says 'unverified' for anything the conditions do not cover. Never reveals the paid body.",
         inputSchema: {
           articleId: z.string(),
           version: z.number().int().min(1),

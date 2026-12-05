@@ -1,3 +1,4 @@
+import { ExcerptSchema } from "@fetchdog/shared";
 import { type Context, Hono } from "hono";
 import type { AuthorVerifier } from "../auth/author";
 import { authenticate } from "../auth/session";
@@ -79,7 +80,7 @@ export function authorRoutes({ verifyAuthor }: { verifyAuthor?: AuthorVerifier |
       version: version.version,
       title: version.title,
       priceAtomic: version.priceAtomic,
-      conditions: JSON.parse(version.previewJson) as unknown,
+      ...storedMetadata(version.previewJson),
       markdown,
     });
   });
@@ -100,4 +101,10 @@ export function authorRoutes({ verifyAuthor }: { verifyAuthor?: AuthorVerifier |
   });
 
   return routes;
+}
+
+function storedMetadata(json: string) {
+  const value: unknown = JSON.parse(json);
+  const excerpt = ExcerptSchema.safeParse(value);
+  return excerpt.success ? { publicPreview: excerpt.data } : { conditions: value };
 }

@@ -1,4 +1,4 @@
-import type { Preview } from "@fetchdog/shared";
+import type { ArticlePreview } from "@fetchdog/shared";
 
 // `ask_scope`: the seller agent answers a question about what a version covers. It uses only the
 // public verification conditions, names the fields behind the answer, and says "unverified" for
@@ -26,7 +26,13 @@ const UNVERIFIED = (reason: string): ScopeAnswer => ({
   sourceFields: [],
 });
 
-export function answerScope(preview: Preview, question: string): ScopeAnswer {
+export function answerScope(preview: ArticlePreview, question: string): ScopeAnswer {
+  if ("publicPreview" in preview)
+    return {
+      status: "unverified",
+      answer: preview.publicPreview.excerpt,
+      sourceFields: ["publicPreview.excerpt"],
+    };
   const { conditions } = preview;
   const asked = identifiers(question);
 

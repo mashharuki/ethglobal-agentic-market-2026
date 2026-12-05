@@ -24,7 +24,7 @@ export function VersionHistory({ articleId, current }: { articleId: string; curr
   const [versions, setVersions] = useState<VersionPreview[] | null>(null);
 
   useEffect(() => {
-    fetch(`${config.apiBaseUrl}/api/articles/${encodeURIComponent(articleId)}/versions`)
+    fetch(`${config.apiBaseUrl}/api/articles/${encodeURIComponent(articleId)}/versions?format=all`)
       .then((r) => (r.ok ? (r.json() as Promise<VersionPreview[]>) : []))
       .then(setVersions)
       .catch(() => setVersions([]));

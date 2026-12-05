@@ -1,5 +1,5 @@
-import type { Preview } from "@fetchdog/shared";
-import { VerificationConditionsSchema, validateManuscript } from "@fetchdog/shared";
+import type { ArticlePreview } from "@fetchdog/shared";
+import { ExcerptSchema, VerificationConditionsSchema, validateManuscript } from "@fetchdog/shared";
 import { type Context, Hono } from "hono";
 import { z } from "zod";
 import type { AuthorVerifier } from "../auth/author";
@@ -37,23 +37,27 @@ const HcsRefBody = z.object({
   sequence: z.number().int().min(1),
 });
 
-function toPreview({ version, sellerEnsName }: SellableRow): Preview | null {
+function toPreview({ version, sellerEnsName }: SellableRow): ArticlePreview | null {
   let json: unknown;
   try {
     json = JSON.parse(version.previewJson);
   } catch {
     return null;
   }
-  const conditions = VerificationConditionsSchema.safeParse(json);
-  if (!conditions.success || version.hcsTopicId === null || version.hcsSequence === null) {
-    return null;
-  }
+  const legacy = VerificationConditionsSchema.safeParse(json);
+  const excerpt = ExcerptSchema.safeParse(json);
+  const metadata = legacy.success
+    ? { conditions: legacy.data }
+    : excerpt.success
+      ? { publicPreview: excerpt.data }
+      : null;
+  if (!metadata || version.hcsTopicId === null || version.hcsSequence === null) return null;
   return {
     id: version.articleId,
     version: version.version,
     title: version.title,
     sellerEnsName,
-    conditions: conditions.data,
+    ...metadata,
     priceAtomic: version.priceAtomic,
     bodySha256: version.bodySha256,
     hcs: {
@@ -64,6 +68,13 @@ function toPreview({ version, sellerEnsName }: SellableRow): Preview | null {
       }),
     },
   };
+}
+
+function publicList(rows: SellableRow[], format: string | undefined) {
+  return rows.flatMap((row) => {
+    const preview = toPreview(row);
+    return preview && ("conditions" in preview || format === "all") ? [preview] : [];
+  });
 }
 
 export function articleRoutes({ servers, verifyAuthor, now = () => new Date() }: ArticleRouteDeps) {
@@ -80,14 +91,14 @@ export function articleRoutes({ servers, verifyAuthor, now = () => new Date() }:
     const q = c.req.query("q")?.trim();
     if (q !== undefined && q.length > MAX_QUERY_LENGTH)
       return c.json({ error: "query_too_long" }, 400);
-    const rows = await listSellable(c.env.DB, q === undefined || q === "" ? null : q);
-    const previews = rows.flatMap((row) => toPreview(row) ?? []);
+    const rows = await listSellable(c.env.DB, q || null, c.req.query("format") === "all");
+    const previews = publicList(rows, c.req.query("format"));
     return c.json(previews);
   });
 
   routes.get("/:id/versions", async (c) => {
     const rows = await listArticleVersions(c.env.DB, c.req.param("id"));
-    const previews = rows.flatMap((row) => toPreview(row) ?? []);
+    const previews = publicList(rows, c.req.query("format"));
     return previews.length === 0 ? c.json({ error: "not_found" }, 404) : c.json(previews);
   });
 
@@ -268,6 +279,17 @@ export function articleRoutes({ servers, verifyAuthor, now = () => new Date() }:
 
   // The author's CLI wrote the version record to HCS; the API checks it on the Mirror Node before
   // the version can be sold. Needs an author; the version must belong to them.
+  routes.get("/:id/versions/:version/publication", async (c) => {
+    const who = await session(c);
+    if (!who?.operator) return c.json({ error: "operator_required" }, 403);
+    const version = Number(c.req.param("version"));
+    if (!Number.isSafeInteger(version) || version < 1)
+      return c.json({ error: "invalid_version" }, 400);
+    const row = await getVersion(c.env.DB, c.req.param("id"), version);
+    if (!row) return c.json({ error: "not_found" }, 404);
+    return c.json({ id: row.articleId, version, bodySha256: row.bodySha256, state: row.state });
+  });
+
   routes.post("/:id/versions/:version/hcs", async (c) => {
     // The operator (a Wrangler secret) may confirm records for any article. The record itself is
     // still checked in full.

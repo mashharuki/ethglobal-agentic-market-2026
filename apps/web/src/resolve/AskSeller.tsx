@@ -35,7 +35,7 @@ export function AskSeller({ endpoint }: { endpoint: string }) {
   >({ kind: "idle" });
 
   useEffect(() => {
-    fetch(`${config.apiBaseUrl}/api/articles`)
+    fetch(`${config.apiBaseUrl}/api/articles?format=all`)
       .then((r) => (r.ok ? (r.json() as Promise<ArticleOption[]>) : []))
       .then((list) => setArticles(list.map(({ id, version, title }) => ({ id, version, title }))))
       .catch(() => setArticles([]));
