@@ -33,6 +33,9 @@ function Hero() {
             <a className="b--btn b--btn--ghost" href="#resolve">
               自分で確かめる
             </a>
+            <a className="b--btn b--btn--ghost" href="?author">
+              ✎ 記事を投稿する
+            </a>
           </Cluster>
           <Flex g="15" fxw="wrap">
             <div className="c--stat">

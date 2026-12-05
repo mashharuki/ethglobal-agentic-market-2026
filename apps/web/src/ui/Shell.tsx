@@ -57,6 +57,11 @@ export function SiteShell({ active = "other", children }: { active?: Page; child
                 <span className="b--chip b--chip--gold">x402 · Hedera Testnet</span>
                 <span className="b--chip">MCP</span>
               </Cluster>
+              <Cluster g="15" fz="s">
+                <a href="./#articles">記事</a>
+                <a href="./#resolve">名前を確かめる</a>
+                <a href="?author">著者のページ（投稿・改訂）</a>
+              </Cluster>
               <Text fz="xs">
                 すべてテストネットで動いています。お金は動きません（テスト USDC）。 取引は{" "}
                 <a href="https://hashscan.io/testnet" target="_blank" rel="noreferrer noopener">
