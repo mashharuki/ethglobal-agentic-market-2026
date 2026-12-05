@@ -16,6 +16,10 @@
     "HEDERA_MIRROR_NODE_URL": "https://testnet.mirrornode.hedera.com",
     // HCS topic that holds article version records (created for this submission, T042).
     "HCS_TOPIC_ID": "0.0.11737434",
+    // Privy (author login). The app id is the token's audience; the verification key is the app's
+    // PUBLIC key from the Privy dashboard (neither is a secret).
+    "PRIVY_APP_ID": "clsy0a89f00ih13j1tbkj5dtr",
+    "PRIVY_VERIFICATION_KEY": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE7Ye597XzTHu9rkaANWl6HMNDyoYcjXSDe5wWCp1q18Z1xewatDSeWALKXed3ORf7I930ZgowUDHpTLfpT3In+A==\n-----END PUBLIC KEY-----",
     // Browser origins allowed by CORS: the deployed web app (Vercel).
     "ALLOWED_ORIGINS": "https://web-one-orpin-42.vercel.app"
   },
