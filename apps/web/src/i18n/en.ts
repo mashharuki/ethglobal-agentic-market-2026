@@ -133,6 +133,22 @@ export const en: Record<MessageKey, string> = {
   "buy.s2": "It decides: buy, ask one question, or skip",
   "buy.s3": "Only when it buys, it checks where to pay in 3 items before signing",
   "buy.s4": "The quotable line comes back with the version and the transaction",
+  "buy.button": "Buy this article",
+  "buy.dialog.title": "Let your AI buy it",
+  "buy.dialog.lead":
+    "Your AI is the buyer. Show it your error and code; it compares them with the verification conditions and decides: buy, ask one question, or skip. Only when it buys does it check where to pay before signing, pay {price} test USDC to the author, and get the body.",
+  "buy.dialog.step1":
+    'Register the buyer MCP in Claude Code or Codex (first time only; see "Try it with your own AI" in the README)',
+  "buy.dialog.step2": "Show your AI the error and the related code, then paste this",
+  "buy.dialog.step3":
+    "If the AI decides to buy, it pays and returns the body and a quotable line. Keep the transaction id on the receipt: it lets you read it again without paying",
+  "buy.dialog.prompt":
+    "Assess the FetchDog article (article id: {id}, version: {v}) with assess_article. Only if the result is buy, buy it with buy_article (budget: {price} test USDC). After buying, tell me the quotable line and the transaction id.",
+  "buy.dialog.copy": "Copy the text",
+  "buy.dialog.copied": "Copied",
+  "buy.dialog.close": "Close",
+  "buy.dialog.wallet": "Buy from this screen with a wallet (HashPack)",
+  "buy.dialog.walletSoon": "coming soon",
 
   "ver.title": "Version history",
   "ver.lead":

@@ -132,6 +132,22 @@ export const ja = {
   "buy.s2": "買う・聞き返す・見送るを決めます",
   "buy.s3": "買うときだけ、署名の前に払い先を 3 項目で確かめます",
   "buy.s4": "引用できる一行が、版・取引とともに返ります",
+  "buy.button": "この記事を買う",
+  "buy.dialog.title": "AI に買ってもらう",
+  "buy.dialog.lead":
+    "この記事を買うのは、あなたの AI です。手元のエラーとコードを AI に見せると、検証条件と見比べて、買う・聞き返す・見送るを決めます。買うときだけ、署名の前に払い先を確かめて、{price} テスト USDC を著者に払い、本文を受け取ります。",
+  "buy.dialog.step1":
+    "買い手の MCP を、Claude Code か Codex に登録する（初めてのときだけ。手順は README の「自分の AI で試す」）",
+  "buy.dialog.step2": "エラーと関連コードを AI に見せて、次の文を貼る",
+  "buy.dialog.step3":
+    "AI が「買う」と判断すると、払って、本文と引用できる一行が返ります。購入記録の取引 ID は、あとで払わずに読み直すときに使います",
+  "buy.dialog.prompt":
+    "FetchDog の記事（記事 ID：{id}、版：{v}）を、assess_article で判断してください。結果が buy のときだけ buy_article で買ってください（予算：{price} テスト USDC）。買ったら、引用できる一行と取引 ID を教えてください。",
+  "buy.dialog.copy": "文をコピー",
+  "buy.dialog.copied": "コピーしました",
+  "buy.dialog.close": "閉じる",
+  "buy.dialog.wallet": "ウォレット（HashPack）でこの画面から買う",
+  "buy.dialog.walletSoon": "準備中",
 
   "ver.title": "版の履歴",
   "ver.lead":

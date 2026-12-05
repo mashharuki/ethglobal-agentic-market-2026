@@ -1338,3 +1338,43 @@
     font-size: inherit;
   }
 }
+
+@layer lism-custom {
+  /* ---------- the buy popup ---------- */
+  .c--dialog {
+    inline-size: min(92vw, var(--sz--s));
+    max-block-size: 90vh;
+    padding: 0;
+    border: 1px solid var(--divider);
+    border-radius: var(--bdrs--50);
+    background: var(--base);
+    color: var(--text);
+    box-shadow: var(--bxsh--50);
+    overflow: auto;
+  }
+  .c--dialog[open] {
+    animation: c-rise 0.35s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+  .c--dialog::backdrop {
+    background: color-mix(in srgb, var(--deep) 62%, transparent);
+    backdrop-filter: blur(4px);
+  }
+  .c--dialog_prompt {
+    margin: 0;
+    padding: var(--s20);
+    border-radius: var(--bdrs--40);
+    background: var(--deep);
+    color: color-mix(in srgb, var(--base) 92%, transparent);
+    font-family: var(--ff--mono);
+    font-size: var(--fz--xs);
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+  .c--dialog_actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s10);
+  }
+}

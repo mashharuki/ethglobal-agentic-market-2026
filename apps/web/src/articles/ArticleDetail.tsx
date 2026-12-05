@@ -4,6 +4,7 @@ import { config } from "../config.ts";
 import { useI18n } from "../i18n/I18n.tsx";
 import { formatUsdc } from "../receipt/receipt.ts";
 import { VersionHistory } from "../receipt/VersionHistory.tsx";
+import { BuyDialog } from "../ui/BuyDialog.tsx";
 import { Avatar, vars } from "../ui/parts.tsx";
 import { SiteShell } from "../ui/Shell.tsx";
 
@@ -109,6 +110,7 @@ function Fact({
 
 function Detail({ preview: p }: { preview: Preview }) {
   const { t, rich } = useI18n();
+  const [buying, setBuying] = useState(false);
   return (
     <WithSide sideW="21rem" mainW="55%" g="40" ai="start">
       <Stack g="35">
@@ -224,6 +226,16 @@ function Detail({ preview: p }: { preview: Preview }) {
               <li>{t("buy.s3")}</li>
               <li>{t("buy.s4")}</li>
             </ol>
+            <button type="button" className="b--btn b--btn--gold" onClick={() => setBuying(true)}>
+              {t("buy.button")}
+            </button>
+            <BuyDialog
+              open={buying}
+              onClose={() => setBuying(false)}
+              articleId={p.id}
+              version={p.version}
+              price={formatUsdc(p.priceAtomic)}
+            />
           </Stack>
         </aside>
       </Box>
