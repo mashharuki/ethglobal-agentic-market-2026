@@ -65,7 +65,6 @@ const base: LocalFacts = {
   errorName: "NoPermission",
   sdk: "@bloxchain/sdk",
   sdkVersion: "2.0.2",
-  attachedPermissionInfo: "not_applicable",
 };
 const SITUATIONS = {
   buildError: {
@@ -74,8 +73,14 @@ const SITUATIONS = {
     argumentShape: "number",
     errorName: undefined,
   } satisfies LocalFacts,
-  inputB: { ...base, attachedPermissionInfo: "absent" } satisfies LocalFacts,
-  inputA: { ...base, attachedPermissionInfo: "present" } satisfies LocalFacts,
+  inputB: {
+    ...base,
+    attachedPermissionFunctions: ["approveTimeLockExecution", "cancelTimeLockExecution"],
+  } satisfies LocalFacts,
+  inputA: {
+    ...base,
+    attachedPermissionFunctions: ["setText", "approveTimeLockExecution", "cancelTimeLockExecution"],
+  } satisfies LocalFacts,
 };
 
 /** What Claude Code does with the buyer prompt: assess, and buy only when told to. */
@@ -132,7 +137,8 @@ beforeEach(async () => {
       sdk: "@bloxchain/sdk",
       sdkVersion: "2.0.2",
       environment: "Sepolia",
-      operation: "`GuardController.cancelTimeLockExecution(txId)`",
+      operation:
+        "持ち主（OWNER_ROLE）による `GuardController.cancelTimeLockExecution(txId)`。保留中の依頼の実行先は ENSv2 の PermissionedResolver の `setText(bytes,string,string)`（セレクタ `0xc7279f88`）",
       evidenceKinds: ["試算の失敗理由"],
       exclusions: ["ビルド・コンパイル・型検査の段階で失敗するケース"],
     }),

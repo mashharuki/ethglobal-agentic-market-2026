@@ -71,7 +71,7 @@ components:
         errorName: { type: string }
         sdk: { type: string }
         sdkVersion: { type: string }
-        attachedPermissionInfo: { enum: [present, absent, not_applicable] }
+        attachedPermissionFunctions: { type: array, items: { type: string }, description: "Names of the functions whose permission entries the developer attached. Omit when no permission list is attached" }
     Decision:
       type: object
       required: [outcome, reasons]

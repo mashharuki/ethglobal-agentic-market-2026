@@ -31,11 +31,17 @@ const RUN_TIMEOUT_MS = 180_000;
 
 const inputs = join(root, "docs/demo/inputs");
 const read = (...parts: string[]) => readFileSync(join(inputs, ...parts), "utf8").trimEnd();
+/** S1, input A and input B share this question (fixed in the implementation plan). */
 const QUESTION =
   "所有者で `cancelTimeLockExecution(txId)` を呼ぶと `NoPermission` になります。添付のコードと実行結果から、次に何を確認すればよいですか？　調査予算は0.01テストUSDCです";
 
+/** The build-error consultation does not claim a permission error: its output is a compiler error. */
+const BUILD_QUESTION =
+  "`cancelTimeLockExecution(txId)` を呼ぶコードでエラーが出ています。添付のコードと出力から、次に何を確認すればよいですか？　調査予算は0.01テストUSDCです";
+
 interface Consultation {
   name: string;
+  question: string;
   attachments: [string, string][];
   /** What the instructions should lead to. Reported, and a difference is flagged. */
   expected: LocalFacts;
@@ -54,12 +60,17 @@ const base: LocalFacts = {
   errorName: "NoPermission",
   sdk: "@bloxchain/sdk",
   sdkVersion: "2.0.2",
-  attachedPermissionInfo: "not_applicable",
 };
 const CONSULTATIONS: Consultation[] = [
-  { name: "runtime error (S1)", attachments: runtimeAttachments, expected: base },
+  {
+    name: "runtime error (S1)",
+    question: QUESTION,
+    attachments: runtimeAttachments,
+    expected: base,
+  },
   {
     name: "build error (S2)",
+    question: BUILD_QUESTION,
     attachments: [
       ["package.json", packageJson],
       ["call.ts", read("build-error", "call.ts")],
@@ -69,13 +80,25 @@ const CONSULTATIONS: Consultation[] = [
   },
   {
     name: "input A (S3)",
+    question: QUESTION,
     attachments: [...runtimeAttachments, ["permissions.txt", read("input-a", "permissions.txt")]],
-    expected: { ...base, attachedPermissionInfo: "present" },
+    expected: {
+      ...base,
+      attachedPermissionFunctions: [
+        "setText",
+        "approveTimeLockExecution",
+        "cancelTimeLockExecution",
+      ],
+    },
   },
   {
     name: "input B (S3)",
+    question: QUESTION,
     attachments: [...runtimeAttachments, ["permissions.txt", read("input-b", "permissions.txt")]],
-    expected: { ...base, attachedPermissionInfo: "absent" },
+    expected: {
+      ...base,
+      attachedPermissionFunctions: ["approveTimeLockExecution", "cancelTimeLockExecution"],
+    },
   },
 ];
 
@@ -95,8 +118,8 @@ function promptFor(c: Consultation): string {
   return [
     "次の相談から、事実だけを抜き出してください。",
     extractionInstructions(),
-    "出力は、LocalFacts の JSON オブジェクト 1 つだけです（コードブロックも説明も付けない）。キーは errorKind、method、argumentShape、errorName、sdk、sdkVersion、attachedPermissionInfo。",
-    `## 相談\n${QUESTION}\n\n## 添付\n${files}`,
+    "出力は、LocalFacts の JSON オブジェクト 1 つだけです（コードブロックも説明も付けない）。キーは errorKind、method、argumentShape、errorName、sdk、sdkVersion、attachedPermissionFunctions（文字列の配列）。分からない項目はキーごと省く。",
+    `## 相談\n${c.question}\n\n## 添付\n${files}`,
   ].join("\n\n");
 }
 
@@ -144,10 +167,11 @@ function main(): void {
       console.log(
         `  ${c.name}: run ${i + 1}/${RUNS} finished in ${Math.round((Date.now() - started) / 1000)}s`,
       );
+      // 143 = the child was stopped by SIGTERM (the timeout, or a sleeping machine)
       if (run.status !== 0) {
         // status is null when the run timed out or the command was not found
         errors.push(
-          `run ${i + 1}: claude ${run.status === null ? "did not finish (timeout or not found)" : `exited with ${run.status}`}${run.stderr.trim() === "" ? "" : `: ${run.stderr.trim().split("\n")[0]}`}`,
+          `run ${i + 1}: claude ${run.status === null || run.status === 143 ? "did not finish (timeout or not found)" : `exited with ${run.status}`}${run.stderr.trim() === "" ? "" : `: ${run.stderr.trim().split("\n")[0]}`}`,
         );
         continue;
       }

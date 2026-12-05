@@ -31,12 +31,12 @@
 
 1. 事実の抜き出し（あなたの仕事）
    手元のエラーとコードを読み、次の項目だけを埋めます。コードやエラーの本文は、ツールにも外にも渡しません。
-   - errorKind: runtime（実行時・試算の失敗）／build（コンパイル・型検査の失敗）／unknown
+   - errorKind: runtime（実行時・試算の失敗）／build（コンパイル・型検査の失敗）／unknown。**添付の実行結果やコンパイラ出力から判断する。質問文の言葉は根拠にしない**（質問文とずれていても、添付が正）
    - method: 失敗した呼び出しのメソッド名（例: cancelTimeLockExecution）。分からなければ省く
-   - argumentShape: 引数の型名の並び（例: bigint）。分からなければ省く
-   - errorName: エラーの名前（例: NoPermission）。分からなければ省く
+   - argumentShape: 引数の型名の並び（例: bigint）。コンパイラ出力があれば、その型（例: number）。分からなければ省く
+   - errorName: エラーの名前（例: NoPermission）。**添付の出力にある名前だけ**。添付に無ければ省く
    - sdk / sdkVersion: 使っている SDK とその版。`package.json` の依存と、コードの import から読む。どちらにも無ければ、推測せず、開発者に聞く
-   - attachedPermissionInfo: 権限の一覧が添付されていれば present、他の権限だけが添付され対象が欠けていれば absent、何も添付されていなければ not_applicable
+   - attachedPermissionFunctions: 権限の一覧が添付されていれば、その各行の**関数名だけ**を並べる（セレクタや動作の名前は含めない）。添付が無ければ省く。対象かどうかは判断しない（照合は assess_article の規則が行う）
    推測で埋めないでください。分からない項目は省きます。同じ入力には毎回同じ値を出してください。
 
 2. 記事の候補

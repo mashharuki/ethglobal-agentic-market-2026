@@ -62,7 +62,7 @@ export const LocalFactsSchema = z.object({
   errorName: z.string().optional(),
   sdk: z.string(),
   sdkVersion: z.string(),
-  attachedPermissionInfo: z.enum(["present", "absent", "not_applicable"]).optional(),
+  attachedPermissionFunctions: z.array(z.string()).optional(),
 });
 
 export const DecisionSchema = z.object({

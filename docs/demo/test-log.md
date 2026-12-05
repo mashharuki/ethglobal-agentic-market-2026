@@ -9,3 +9,10 @@
 - Citation verified against the body and the HCS record: true
 - Second attempt refused, no second spend: true
 - Timings (ms): resolve the ENS name 675; seller MCP initialize 426; assess 230; buy (402, preflight, pay, body) 4489; second purchase attempt 528; total 6352
+
+## SC-009 extraction check 2026-12-05T03:01:39.979Z
+
+- runtime error (S1): stable (1/1 parsed, 1 distinct); matches the expected facts: true
+- build error (S2): stable (1/1 parsed, 1 distinct); matches the expected facts: false
+- input A (S3): stable (1/1 parsed, 1 distinct); matches the expected facts: false
+- input B (S3): NOT stable (0/1 parsed, 0 distinct); matches the expected facts: false

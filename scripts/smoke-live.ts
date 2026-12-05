@@ -39,7 +39,6 @@ const FACTS = {
   errorName: "NoPermission",
   sdk: "@bloxchain/sdk",
   sdkVersion: "2.0.2",
-  attachedPermissionInfo: "not_applicable",
 } as const;
 
 class PlanStop extends Error {}

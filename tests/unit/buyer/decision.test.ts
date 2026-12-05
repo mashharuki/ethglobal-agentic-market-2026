@@ -14,7 +14,8 @@ const article1: Preview = {
     sdk: "@bloxchain/sdk",
     sdkVersion: "2.0.2",
     environment: "Ethereum Sepolia。Bloxchain の BasicAccount",
-    operation: "持ち主（OWNER_ROLE）による `GuardController.cancelTimeLockExecution(txId)`",
+    operation:
+      "持ち主（OWNER_ROLE）による `GuardController.cancelTimeLockExecution(txId)`。保留中の依頼の実行先は ENSv2 の PermissionedResolver の `setText(bytes,string,string)`（セレクタ `0xc7279f88`）",
     evidenceKinds: ["実行前の試算の失敗理由", "権限を直した後に成功した Sepolia の取引"],
     exclusions: [
       "ビルド・コンパイル・型検査の段階で失敗するケース（この記事は実行時の失敗だけを確かめている）",
@@ -44,10 +45,14 @@ const runtimeFacts: LocalFacts = {
   errorName: "NoPermission",
   sdk: "@bloxchain/sdk",
   sdkVersion: "2.0.2",
-  attachedPermissionInfo: "not_applicable",
 };
 
 const BUDGET = "10000";
+
+// The permission entries attached in the demo inputs (docs/demo/inputs/input-a, input-b): function
+// names only. Input B is input A without the entry for the call's execution target, setText.
+const INPUT_A = ["setText", "approveTimeLockExecution", "cancelTimeLockExecution"];
+const INPUT_B = ["approveTimeLockExecution", "cancelTimeLockExecution"];
 
 describe("decide (deterministic rules, FR-012 / SC-002)", () => {
   it("buys for the runtime error and gives a purchase reason and the price", () => {
@@ -102,9 +107,9 @@ describe("decide (deterministic rules, FR-012 / SC-002)", () => {
     expect(otherVersion.reasons).toContainEqual({ field: "sdkVersion", result: "mismatch" });
   });
 
-  it("input A (the target permission entry is attached) answers for free", () => {
+  it("input A (the entry for the article's execution target is attached) answers for free", () => {
     const decision = decide({
-      facts: { ...runtimeFacts, attachedPermissionInfo: "present" },
+      facts: { ...runtimeFacts, attachedPermissionFunctions: INPUT_A },
       preview: article1,
       budgetAtomic: BUDGET,
     });
@@ -114,7 +119,7 @@ describe("decide (deterministic rules, FR-012 / SC-002)", () => {
 
   it("input B (permission info attached but the target entry is missing) asks exactly one question", () => {
     const decision = decide({
-      facts: { ...runtimeFacts, attachedPermissionInfo: "absent" },
+      facts: { ...runtimeFacts, attachedPermissionFunctions: INPUT_B },
       preview: article1,
       budgetAtomic: BUDGET,
     });
@@ -127,6 +132,32 @@ describe("decide (deterministic rules, FR-012 / SC-002)", () => {
       field: "attachedPermissionInfo",
       result: "unknown",
     });
+  });
+
+  it("does not mistake the called method's own entry for the execution target", () => {
+    const decision = decide({
+      facts: { ...runtimeFacts, attachedPermissionFunctions: ["cancelTimeLockExecution"] },
+      preview: article1,
+      budgetAtomic: BUDGET,
+    });
+    expect(decision.outcome).toBe("ask_one");
+  });
+
+  it("gives the same result whatever the order, case or repetition of the attached names", () => {
+    const messy = decide({
+      facts: {
+        ...runtimeFacts,
+        attachedPermissionFunctions: [
+          " CANCELTIMELOCKEXECUTION",
+          "settext",
+          "settext",
+          "approveTimeLockExecution",
+        ],
+      },
+      preview: article1,
+      budgetAtomic: BUDGET,
+    });
+    expect(messy.outcome).toBe("answer_free");
   });
 
   it("asks when the kind of error is unknown, and never buys", () => {
@@ -185,6 +216,16 @@ describe("normalizeFacts (FR-012)", () => {
     expect(facts.errorName).toBe("nopermission");
     expect(facts.sdk).toBe("@bloxchain/sdk");
     expect(facts.argumentShape).toBe("bigint,options");
+  });
+
+  it("sorts and de-duplicates the attached permission function names", () => {
+    const facts = normalizeFacts({
+      errorKind: "runtime",
+      sdk: "s",
+      sdkVersion: "1",
+      attachedPermissionFunctions: ["SetText ", "approve", "settext"],
+    });
+    expect(facts.attachedPermissionFunctions).toEqual(["approve", "settext"]);
   });
 
   it("keeps the same shape whether the types are given with or without names", () => {

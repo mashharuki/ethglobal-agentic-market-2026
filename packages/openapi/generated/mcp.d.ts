@@ -15,8 +15,8 @@ export interface components {
             errorName?: string;
             sdk: string;
             sdkVersion: string;
-            /** @enum {unknown} */
-            attachedPermissionInfo?: "present" | "absent" | "not_applicable";
+            /** @description Names of the functions whose permission entries the developer attached. Omit when no permission list is attached */
+            attachedPermissionFunctions?: string[];
         };
         Decision: {
             /** @enum {unknown} */

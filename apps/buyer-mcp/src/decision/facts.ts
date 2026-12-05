@@ -55,8 +55,10 @@ export function normalizeFacts(input: unknown): LocalFacts {
       argumentShape: normalizeArgumentShape(facts.argumentShape),
     }),
     ...(facts.errorName !== undefined && { errorName: lower(facts.errorName) }),
-    ...(facts.attachedPermissionInfo !== undefined && {
-      attachedPermissionInfo: facts.attachedPermissionInfo,
+    ...(facts.attachedPermissionFunctions !== undefined && {
+      attachedPermissionFunctions: [...new Set(facts.attachedPermissionFunctions.map(lower))]
+        .filter((name) => name !== "")
+        .sort(),
     }),
   };
 }

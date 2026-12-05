@@ -24,7 +24,6 @@ const facts: LocalFacts = {
   method: "cancelTimeLockExecution",
   sdk: "@bloxchain/sdk",
   sdkVersion: "2.0.2",
-  attachedPermissionInfo: "not_applicable",
 };
 const deps = (remaining: bigint, available: Preview | null = preview) => ({
   getPreview: async () => available,

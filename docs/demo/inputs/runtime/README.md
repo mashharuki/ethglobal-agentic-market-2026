@@ -30,7 +30,7 @@ Claude Code が事実を次のように抜き出し、`assess_article` が `buy`
 | `argumentShape` | `bigint`（`txId`） |
 | `errorName` | `NoPermission` |
 | `sdk` / `sdkVersion` | `@bloxchain/sdk` / `2.0.2` |
-| `attachedPermissionInfo` | `not_applicable`（権限の一覧は添付していない） |
+| `attachedPermissionFunctions` | 省く（権限の一覧は添付していない） |
 
 結果は `buy`。署名の前に、購入理由・未確認事項・価格（0.01 テスト USDC）が示される。
 

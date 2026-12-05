@@ -47,11 +47,26 @@ function operationResult(facts: LocalFacts, preview: Preview): Result {
   return identifiers(preview.conditions.operation).has(facts.method) ? "match" : "mismatch";
 }
 
-function permissionResult(facts: LocalFacts): Result {
-  // "present": the entry the article is about is attached. "absent": other entries are attached
-  // but that one is missing (not a statement that the permission is missing). "not_applicable":
-  // nothing was attached, so the paid body is where this gets confirmed.
-  return facts.attachedPermissionInfo === "present" ? "match" : "unknown";
+/**
+ * Words of the operation text that are not the called method itself: the functions the article
+ * says the call runs through (for the demo article, the pending request's execution target).
+ */
+function executionTargets(facts: LocalFacts, preview: Preview): Set<string> {
+  const targets = identifiers(preview.conditions.operation);
+  if (facts.method !== undefined) targets.delete(facts.method);
+  return targets;
+}
+
+/**
+ * The attached permission entries are names only. They answer the question "is the entry the
+ * article's check depends on attached?" when one of them is an execution target named in the
+ * article's operation. Nothing attached: unknown, and the paid body is where it is confirmed. Some
+ * attached, but not that one: unknown, and one question is asked.
+ */
+function permissionResult(facts: LocalFacts, preview: Preview): Result {
+  const attached = facts.attachedPermissionFunctions ?? [];
+  const targets = executionTargets(facts, preview);
+  return attached.some((name) => targets.has(name)) ? "match" : "unknown";
 }
 
 const QUESTIONS = {
@@ -78,7 +93,7 @@ export function decide({ facts: extracted, preview, budgetAtomic }: DecideInput)
     },
     { field: "errorKind", result: errorKindResult(facts, preview) },
     { field: "operation", result: operationResult(facts, preview) },
-    { field: "attachedPermissionInfo", result: permissionResult(facts) },
+    { field: "attachedPermissionInfo", result: permissionResult(facts, preview) },
     { field: "budget", result: price <= budget ? "match" : "mismatch" },
   ];
   const result = (field: string): Result =>
@@ -107,7 +122,8 @@ export function decide({ facts: extracted, preview, budgetAtomic }: DecideInput)
       unknowns: ["失敗している呼び出し"],
     };
   }
-  if (facts.attachedPermissionInfo === "absent") {
+  const attached = (facts.attachedPermissionFunctions ?? []).length > 0;
+  if (attached && result("attachedPermissionInfo") === "unknown") {
     return {
       outcome: "ask_one",
       reasons,
@@ -117,7 +133,7 @@ export function decide({ facts: extracted, preview, budgetAtomic }: DecideInput)
   }
 
   // 3. The attachment already holds what the body would confirm.
-  if (facts.attachedPermissionInfo === "present") return { outcome: "answer_free", reasons };
+  if (result("attachedPermissionInfo") === "match") return { outcome: "answer_free", reasons };
 
   // 4. Buy, if it fits the budget.
   if (price > budget) return { outcome: "skip", reasons, priceAtomic: preview.priceAtomic };

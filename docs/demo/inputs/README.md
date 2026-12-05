@@ -1,6 +1,6 @@
 # デモの入力（S1・S2・S3）
 
-デモで Claude Code に渡す相談の素材。実機（Sepolia）で得た出力をそのまま使い、値は書き換えていない。質問文は 3 つとも同じ。指示は [`../buyer-prompt.md`](../buyer-prompt.md)。
+デモで Claude Code に渡す相談の素材。実機（Sepolia）で得た出力をそのまま使い、値は書き換えていない。質問文は S1・S3 で同じ。S2 だけは、添付がコンパイラ出力なので `NoPermission` とは言わない（[`build-error/`](build-error/README.md)）。指示は [`../buyer-prompt.md`](../buyer-prompt.md)。
 
 `package.json`（[`package.json`](package.json)）は、**4 つの場面すべてに添付する**。SDK の名前と版（`@bloxchain/sdk` 2.0.2）はエラーやコードの本文に出てこないため、AI は `package.json` から読む。
 
@@ -15,8 +15,8 @@
 
 どちらも S1 と同じ実行時エラーとコード（`runtime/`）に、持ち主（OWNER_ROLE）の権限の一覧を添える。
 
-- **入力 A（`input-a/permissions.txt`）**：関係する 3 つの権限。対象の `setText` の動作に取り消し（TD_CANCEL）が無いことが読み取れる。抜き出す事実の `attachedPermissionInfo` は `present`。
-- **入力 B（`input-b/permissions.txt`）**：A から対象（`setText`）だけを外したもの。他の権限は付いているが、対象が欠けている。`attachedPermissionInfo` は `absent`。欠落を「権限なし」と断定せず、購入前に「対象の `setText` の動作の一覧を確認できますか？」と一問だけ聞く。
+- **入力 A（`input-a/permissions.txt`）**：関係する 3 つの権限。対象の `setText` の動作に取り消し（TD_CANCEL）が無いことが読み取れる。抜き出す事実の `attachedPermissionFunctions` は `["setText", "approveTimeLockExecution", "cancelTimeLockExecution"]`。対象の実行先（`setText`）が一覧にあるので、無料で答えられる。
+- **入力 B（`input-b/permissions.txt`）**：A から対象（`setText`）だけを外したもの。他の権限は付いているが、対象が欠けている。`attachedPermissionFunctions` は `["approveTimeLockExecution", "cancelTimeLockExecution"]`。実行先（`setText`）が一覧にない。欠落を「権限なし」と断定せず、購入前に「対象の `setText` の動作の一覧を確認できますか？」と一問だけ聞く。
 
 S3 の期待する判断は、実装計画と [`../articles/inputs/README.md`](../articles/inputs/README.md) に書かれたものと同じ。`pnpm check` の結合テスト（`tests/integration/no-spend.test.ts`）が、この 3 経路で署名 0・支出 0・注文なしを確かめている。
 
