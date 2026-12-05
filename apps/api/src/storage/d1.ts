@@ -544,3 +544,75 @@ export async function setUsdcAssociation(
     .bind(authorId, associated ? 1 : 0, checkedAt)
     .run();
 }
+
+export interface ChallengeRow {
+  nonce: string;
+  articleId: string;
+  version: number;
+  origin: string;
+  expiresAt: string;
+  consumedAt: string | null;
+}
+
+export async function getChallenge(db: D1Database, nonce: string): Promise<ChallengeRow | null> {
+  const r = await db
+    .prepare("SELECT * FROM redeem_challenges WHERE nonce = ?1")
+    .bind(nonce)
+    .first<Row>();
+  return r
+    ? {
+        nonce: r.nonce as string,
+        articleId: r.article_id as string,
+        version: r.version as number,
+        origin: r.origin as string,
+        expiresAt: r.expires_at as string,
+        consumedAt: (r.consumed_at as string | null) ?? null,
+      }
+    : null;
+}
+
+export interface EntitlementRow {
+  buyerAccountId: string;
+  articleId: string;
+  version: number;
+  transactionId: string;
+  buyerPublicKey: string;
+}
+
+export async function getEntitlementByTransaction(
+  db: D1Database,
+  transactionId: string,
+): Promise<EntitlementRow | null> {
+  const r = await db
+    .prepare("SELECT * FROM entitlements WHERE transaction_id = ?1")
+    .bind(transactionId)
+    .first<Row>();
+  return r
+    ? {
+        buyerAccountId: r.buyer_account_id as string,
+        articleId: r.article_id as string,
+        version: r.version as number,
+        transactionId: r.transaction_id as string,
+        buyerPublicKey: r.buyer_public_key as string,
+      }
+    : null;
+}
+
+/**
+ * The order saved before settling (state `settling`) for this buyer's version, if the settlement
+ * was never recorded. Its recovery facts say who the payer is.
+ */
+export async function getSettlingOrder(
+  db: D1Database,
+  articleId: string,
+  version: number,
+): Promise<OrderRow[]> {
+  const rows = await db
+    .prepare(
+      `SELECT * FROM orders WHERE article_id = ?1 AND version = ?2 AND state = 'settling'
+         AND recovery_json IS NOT NULL ORDER BY created_at DESC`,
+    )
+    .bind(articleId, version)
+    .all<Row>();
+  return rows.results.map(toOrder);
+}

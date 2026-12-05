@@ -305,7 +305,8 @@
                 "exec": [
                   "pm.test('200 with the purchased version', () => { pm.response.to.have.status(200); const p = pm.response.json(); pm.expect(p.version).to.eql(1); pm.expect(p.markdown).to.include('引用できる一行'); pm.expect(p.transactionId).to.match(/^0\\.0\\.\\d+-\\d+-\\d{9}$/); pm.expect(p.hcs.topicId).to.be.a('string'); });",
                   "pm.test('the body matches the recorded hash', () => { const p = pm.response.json(); pm.expect(CryptoJS.SHA256(p.markdown).toString()).to.eql(p.bodySha256); });",
-                  "pm.test('PAYMENT-RESPONSE header reports success', () => { const r = JSON.parse(CryptoJS.enc.Utf8.stringify(CryptoJS.enc.Base64.parse(pm.response.headers.get('PAYMENT-RESPONSE')))); pm.expect(r.success).to.eql(true); });"
+                  "pm.test('PAYMENT-RESPONSE header reports success', () => { const r = JSON.parse(CryptoJS.enc.Utf8.stringify(CryptoJS.enc.Base64.parse(pm.response.headers.get('PAYMENT-RESPONSE')))); pm.expect(r.success).to.eql(true); });",
+                  "pm.collectionVariables.set('purchaseTx', pm.response.json().transactionId);"
                 ]
               }
             }
@@ -433,6 +434,502 @@
             "body": {
               "mode": "raw",
               "raw": "{\"mode\": \"down\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "redeem: ask for a challenge for the purchase",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 with a one-time challenge', () => { pm.response.to.have.status(201); if (201 === 201) { const c = pm.response.json(); pm.expect(c.nonce).to.match(/^[0-9a-f]{64}$/); pm.expect(c.message).to.include('version: 1'); pm.collectionVariables.set('redeemNonce', c.nonce); pm.collectionVariables.set('redeemMessage', c.message); } });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/redeem/challenge",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "redeem", "challenge"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"articleId\": \"article-1-cancel-nopermission\", \"version\": 1, \"transactionId\": \"{{purchaseTx}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "redeem: the buyer's own signature gets the same version again, even with the facilitator down",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const msg = pm.collectionVariables.get('redeemMessage');",
+                  "pm.sendRequest({ url: pm.variables.get('stubUrl') + '/control/sign', method: 'POST', header: { 'Content-Type': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ key: 'buyer', message: msg }) } }, (err, res) => { pm.collectionVariables.set('redeemSignature', res.json().signature); pm.collectionVariables.set('buyerPublicKey', res.json().publicKey); });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200: the same version, no payment', () => { pm.response.to.have.status(200); const p = pm.response.json(); pm.expect(p.markdown).to.include('引用できる一行'); pm.expect(p.transactionId).to.eql(pm.collectionVariables.get('purchaseTx')); pm.expect(CryptoJS.SHA256(p.markdown).toString()).to.eql(p.bodySha256); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/redeem",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "redeem"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nonce\":\"{{redeemNonce}}\",\"transactionId\":\"{{purchaseTx}}\",\"publicKey\":\"{{buyerPublicKey}}\",\"signature\":\"{{redeemSignature}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "redeem: the facilitator was not asked to settle again",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('still one settlement', () => pm.expect(pm.response.json().settlements).to.eql(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{stubUrl}}/control/state",
+              "host": ["{{stubUrl}}"],
+              "path": ["control", "state"]
+            }
+          }
+        },
+        {
+          "name": "redeem: the same challenge a second time is refused (409)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const msg = pm.collectionVariables.get('redeemMessage');",
+                  "pm.sendRequest({ url: pm.variables.get('stubUrl') + '/control/sign', method: 'POST', header: { 'Content-Type': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ key: 'buyer', message: msg }) } }, (err, res) => { pm.collectionVariables.set('redeemSignature', res.json().signature); pm.collectionVariables.set('buyerPublicKey', res.json().publicKey); });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 and no body', () => { pm.response.to.have.status(409); pm.expect(pm.response.text()).to.not.include('引用できる一行'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/redeem",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "redeem"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nonce\":\"{{redeemNonce}}\",\"transactionId\":\"{{purchaseTx}}\",\"publicKey\":\"{{buyerPublicKey}}\",\"signature\":\"{{redeemSignature}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "redeem: a new challenge for the wrong-key attempt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 with a one-time challenge', () => { pm.response.to.have.status(201); if (201 === 201) { const c = pm.response.json(); pm.expect(c.nonce).to.match(/^[0-9a-f]{64}$/); pm.expect(c.message).to.include('version: 1'); pm.collectionVariables.set('redeemNonce', c.nonce); pm.collectionVariables.set('redeemMessage', c.message); } });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/redeem/challenge",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "redeem", "challenge"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"articleId\": \"article-1-cancel-nopermission\", \"version\": 1, \"transactionId\": \"{{purchaseTx}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "redeem: a signature from another key is refused (403)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const msg = pm.collectionVariables.get('redeemMessage');",
+                  "pm.sendRequest({ url: pm.variables.get('stubUrl') + '/control/sign', method: 'POST', header: { 'Content-Type': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ key: 'other', message: msg }) } }, (err, res) => { pm.collectionVariables.set('redeemSignature', res.json().signature); pm.collectionVariables.set('buyerPublicKey', res.json().publicKey); });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('403', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/redeem",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "redeem"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nonce\":\"{{redeemNonce}}\",\"transactionId\":\"{{purchaseTx}}\",\"publicKey\":\"{{buyerPublicKey}}\",\"signature\":\"{{redeemSignature}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "redeem: and the right key still works afterwards (the failed try did not burn the challenge)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const msg = pm.collectionVariables.get('redeemMessage');",
+                  "pm.sendRequest({ url: pm.variables.get('stubUrl') + '/control/sign', method: 'POST', header: { 'Content-Type': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ key: 'buyer', message: msg }) } }, (err, res) => { pm.collectionVariables.set('redeemSignature', res.json().signature); pm.collectionVariables.set('buyerPublicKey', res.json().publicKey); });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200: the same version, no payment', () => { pm.response.to.have.status(200); const p = pm.response.json(); pm.expect(p.markdown).to.include('引用できる一行'); pm.expect(p.transactionId).to.eql(pm.collectionVariables.get('purchaseTx')); pm.expect(CryptoJS.SHA256(p.markdown).toString()).to.eql(p.bodySha256); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/redeem",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "redeem"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nonce\":\"{{redeemNonce}}\",\"transactionId\":\"{{purchaseTx}}\",\"publicKey\":\"{{buyerPublicKey}}\",\"signature\":\"{{redeemSignature}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "redeem: a challenge for a transaction nobody recorded",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 with a one-time challenge', () => { pm.response.to.have.status(201); if (201 === 201) { const c = pm.response.json(); pm.expect(c.nonce).to.match(/^[0-9a-f]{64}$/); pm.expect(c.message).to.include('version: 1'); pm.collectionVariables.set('redeemNonce', c.nonce); pm.collectionVariables.set('redeemMessage', c.message); } });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/redeem/challenge",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "redeem", "challenge"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"articleId\": \"article-1-cancel-nopermission\", \"version\": 1, \"transactionId\": \"0.0.7162784-1796500000-000000001\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "redeem: no purchase record is 404",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const msg = pm.collectionVariables.get('redeemMessage');",
+                  "pm.sendRequest({ url: pm.variables.get('stubUrl') + '/control/sign', method: 'POST', header: { 'Content-Type': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ key: 'buyer', message: msg }) } }, (err, res) => { pm.collectionVariables.set('redeemSignature', res.json().signature); pm.collectionVariables.set('buyerPublicKey', res.json().publicKey); });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => { pm.response.to.have.status(404); pm.expect(pm.response.json().error).to.eql('no_purchase_record'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/redeem",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "redeem"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nonce\":\"{{redeemNonce}}\",\"transactionId\":\"0.0.7162784-1796500000-000000001\",\"publicKey\":\"{{buyerPublicKey}}\",\"signature\":\"{{redeemSignature}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "redeem: a challenge for another article with the same transaction",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 with a one-time challenge', () => { pm.response.to.have.status(201); if (201 === 201) { const c = pm.response.json(); pm.expect(c.nonce).to.match(/^[0-9a-f]{64}$/); pm.expect(c.message).to.include('version: 1'); pm.collectionVariables.set('redeemNonce', c.nonce); pm.collectionVariables.set('redeemMessage', c.message); } });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/redeem/challenge",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "redeem", "challenge"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"articleId\": \"article-2-approve-beforereleasetime\", \"version\": 1, \"transactionId\": \"{{purchaseTx}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "redeem: a transaction that bought another version is 402",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const msg = pm.collectionVariables.get('redeemMessage');",
+                  "pm.sendRequest({ url: pm.variables.get('stubUrl') + '/control/sign', method: 'POST', header: { 'Content-Type': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ key: 'buyer', message: msg }) } }, (err, res) => { pm.collectionVariables.set('redeemSignature', res.json().signature); pm.collectionVariables.set('buyerPublicKey', res.json().publicKey); });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('402 not_purchased and no body', () => { pm.response.to.have.status(402); pm.expect(pm.response.text()).to.not.include('BeforeReleaseTime'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/redeem",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "redeem"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nonce\":\"{{redeemNonce}}\",\"transactionId\":\"{{purchaseTx}}\",\"publicKey\":\"{{buyerPublicKey}}\",\"signature\":\"{{redeemSignature}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "redeem: a nonce the server never issued is 401",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const msg = pm.collectionVariables.get('redeemMessage');",
+                  "pm.sendRequest({ url: pm.variables.get('stubUrl') + '/control/sign', method: 'POST', header: { 'Content-Type': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ key: 'buyer', message: msg }) } }, (err, res) => { pm.collectionVariables.set('redeemSignature', res.json().signature); pm.collectionVariables.set('buyerPublicKey', res.json().publicKey); });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('401', () => pm.response.to.have.status(401));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/redeem",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "redeem"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nonce\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"transactionId\":\"{{purchaseTx}}\",\"publicKey\":\"{{buyerPublicKey}}\",\"signature\":\"{{redeemSignature}}\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1234,6 +1731,26 @@
     },
     {
       "key": "hcsRecord",
+      "value": ""
+    },
+    {
+      "key": "purchaseTx",
+      "value": ""
+    },
+    {
+      "key": "redeemNonce",
+      "value": ""
+    },
+    {
+      "key": "redeemMessage",
+      "value": ""
+    },
+    {
+      "key": "redeemSignature",
+      "value": ""
+    },
+    {
+      "key": "buyerPublicKey",
       "value": ""
     }
   ]

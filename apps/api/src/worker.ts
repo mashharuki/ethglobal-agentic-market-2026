@@ -6,6 +6,7 @@ import { authorRoutes } from "./authors/routes";
 import { type AppConfig, ConfigError, loadConfig } from "./config";
 import { describeError } from "./errors";
 import { createPaymentServers } from "./payments/server";
+import { receiptRoutes } from "./receipts/routes";
 import { transactionRoutes } from "./transactions/list";
 
 type Env = { Bindings: CloudflareBindings; Variables: { config: AppConfig; requestId: string } };
@@ -51,6 +52,7 @@ export function createApp({ verifyAuthor }: AppOptions = {}): Hono<Env> {
   );
 
   app.get("/health", (c) => c.json({ ok: true }));
+  app.route("/api/redeem", receiptRoutes());
   app.route("/api/me", authorRoutes({ verifyAuthor }));
   app.route("/api/transactions", transactionRoutes());
   app.route("/api/articles", articleRoutes({ servers: createPaymentServers(), verifyAuthor }));

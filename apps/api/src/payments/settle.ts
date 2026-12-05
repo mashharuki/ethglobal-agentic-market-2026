@@ -10,6 +10,7 @@ import type { PaymentPayload, SettleResponse } from "@x402/core/types";
 import { FacilitatorTimeoutError, SettleError } from "@x402/core/types";
 import { advanceOrder, getOrder, getVersion, type OrderRow, settleOrder } from "../storage/d1";
 import { getBody } from "../storage/r2";
+import { toPurchase } from "./purchase";
 import { type PaymentContext, paymentRequiredFor, requirementsFor } from "./quote";
 
 // Paying for a quoted order (research R-13):
@@ -183,20 +184,7 @@ export async function payForOrder(ctx: PaymentContext, input: PayInput): Promise
   }
   return {
     kind: "paid",
-    purchase: {
-      articleId: order.articleId,
-      version: order.version,
-      markdown,
-      bodySha256: order.bodySha256,
-      transactionId,
-      hcs: {
-        topicId: version.hcsTopicId ?? "",
-        sequence: version.hcsSequence ?? 0,
-        ...(version.hcsConsensusTimestamp !== null && {
-          consensusTimestamp: version.hcsConsensusTimestamp,
-        }),
-      },
-    },
+    purchase: toPurchase(version, markdown, transactionId),
     responseHeader: encodePaymentResponseHeader(settlement),
   };
 }
