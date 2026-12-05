@@ -160,6 +160,7 @@ pnpm check   # 型の再生成で差分ゼロ → 型検査 → Biome → Knip �
 - **chain 296 の表し方。** ENSIP-31 の `payment-preference` と ENSIP-11 の `addr` で、Hedera Testnet を EVM チェーン 296（coinType `0x80000128`）として表した。他の ENSIP-31 対応アプリが、これを「Hedera」と読めるかは分からない。
 - ENSv2 の Sepolia は、ens-contracts-v2 の main より古い版で動いている。実機の ABI に合わせて書いた（[`research.md`](specs/001-verified-line-purchase/research.md) の R-17）。
 - Workers の Free プランでの CPU 時間の上限は、数値としては計測していない（超過による失敗は起きていない。R-09）。
+- **画面からウォレットで購入する機能は、まだない。** 記事ページの「この記事を買う」は、買い手の AI（Claude Code・Codex）に渡す手順と一文を出すポップアップで、支払いは買い手の MCP が行う（こちらは公開環境で確かめた）。HashPack などで、この画面から x402 の支払いに署名する経路は、作っていない。理由：`@x402/hedera` が `@hiero-ledger/sdk` 2.90.1 に固定、接続ライブラリ `@hashgraph/hedera-wallet-connect` 2.1.3 が 2.79.0 に固定で、版が合わないこと。実際のウォレットがないと確かめられないこと。Privy の埋め込みウォレットは Ethereum と Solana だけで、Hedera の取引には署名できない（公式ドキュメントで確認）。
 - **画面から投稿した記事は、そのままは売れない。** Privy でのログインと、公開環境の画面からの投稿・保存は確かめた（保存した版は「版の記録待ち・販売前」と表示される）。版のハッシュを HCS に記録して購入可能にする手順は、運営用のスクリプト（`scripts/publish-version.ts`）が担い、デモの 2 記事だけを対象にしている。画面からの投稿に、その記録をつなぐ経路は作っていない（この提出の範囲外）。デモで売るのは、運営が記録した 2 記事。
 
 ## 新規実装と再利用の境界
