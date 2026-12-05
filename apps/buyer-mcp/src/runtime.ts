@@ -75,10 +75,10 @@ export function createBuyerRuntime(config: BuyerConfig, ledger: SpendLedger) {
       );
     },
     /**
-     * Buys one version. `signPayment` can be replaced (the smoke test's plan mode stops there);
-     * by default it signs with the buyer's key.
+     * Buys one version. `signPayment` and the seller lookup can be replaced (the live scenarios stop
+     * before signing, or test a payee that no longer matches); by default it signs with the buyer's key.
      */
-    async buy(input: BuyInput, override?: Partial<Pick<BuyDeps, "signPayment">>) {
+    async buy(input: BuyInput, override?: Partial<Pick<BuyDeps, "signPayment" | "resolveSeller">>) {
       if (config.account === null) {
         return {
           stopped: true as const,
@@ -92,7 +92,7 @@ export function createBuyerRuntime(config: BuyerConfig, ledger: SpendLedger) {
           api,
           mirror,
           buyerAccountId: config.account.accountId,
-          resolveSeller: resolve,
+          resolveSeller: override?.resolveSeller ?? resolve,
           checkSigner: async () => {
             const result = await signerResult();
             if (!result.ok) return result;

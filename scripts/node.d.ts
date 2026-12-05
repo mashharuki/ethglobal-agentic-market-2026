@@ -24,9 +24,6 @@ declare module "node:path" {
   export function basename(path: string, suffix?: string): string;
   export function join(...parts: string[]): string;
 }
-declare module "node:url" {
-  export function fileURLToPath(url: URL): string;
-}
 declare const process: {
   argv: string[];
   exitCode: number | undefined;
@@ -34,4 +31,6 @@ declare const process: {
 };
 interface ImportMeta {
   url: string;
+  /** Directory of the current module (Node 20.11+). */
+  dirname: string;
 }

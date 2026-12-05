@@ -44,6 +44,7 @@ ETHGlobal Agentic Markets 2026 への提出物「その一行を確かめた人�
 | ローカルの記事の投入 | `pnpm seed:fixture` | 確認済み |
 | 公開環境の操作（すべて**公開環境に触れる。実行前にユーザーへ確認**。既定は読み取りとシミュレーション、書き込みは `--execute`） | `scripts/register-seller.ts`（ENS の名前と記録）、`update-erc8004.ts`、`grant-eac.ts`、`ingest-article.ts`、`publish-version.ts`、`associate-token.ts` | 確認済み |
 | 公開網の疎通 | `node scripts/smoke-live.ts`（署名の直前まで）、`--execute`（0.01 テスト USDC を払う）、`--redeem <取引 ID>`（払わずに読み直す） | 確認済み |
+| 公開網のシナリオ（S2・S3・S7） | `node scripts/live-scenarios.ts consult <build error\|input A\|input B\|runtime error\|all>`（`claude` が要る。署名 0・支出 0）、`stale-payee`（旧い受け取り先で署名 0）、`concurrent --execute`（同時購入で送金 1 回。0.01 を払う） | 確認済み（`consult`・`stale-payee`・`concurrent` の実機の結果は `docs/demo/test-log.md`） |
 | 抜き出しの再現性（SC-009） | `node scripts/check-extraction.ts --execute`（`claude -p` を呼ぶので `pnpm check` には入れない） | 確認済み |
 | デプロイ | `cd apps/api && pnpm exec wrangler deploy --minify`、`apps/seller-mcp` も同様。Web は GitHub 連携の Vercel（`main` への push で反映、`VITE_*` はビルド時に埋まる） | 確認済み（**公開環境の変更。ユーザーが明示したときだけ**） |
 

@@ -1,7 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { sha256Hex } from "../../packages/shared/src/hash.ts";
 import {
   type VerificationConditions,
@@ -12,7 +11,7 @@ import { bodyKey } from "../../packages/shared/src/storage-key.ts";
 // Shared by the scripts that put the demo articles (docs/demo/articles, T051a) into a D1 database
 // and an R2 bucket: reading an article file, and running wrangler for the API Worker.
 
-export const root = fileURLToPath(new URL("../..", import.meta.url));
+export const root = join(import.meta.dirname, "../..");
 export const BUCKET = "fetchdog-bodies";
 export const DATABASE = "fetchdog";
 const articlesDir = join(root, "docs/demo/articles");
