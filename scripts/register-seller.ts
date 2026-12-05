@@ -5,14 +5,14 @@
 //              simulates the next transaction. Needs no key.
 //   --verify   read-only: resolves the name the way the buyer does and prints the result.
 //   --execute  sends the missing transactions on Sepolia, one at a time, waiting for each.
-//              Needs OPERATOR_PRIVATE_KEY in the environment (never printed).
+//              Needs OPERATOR_SEPOLIA_PRIVATE_KEY in the environment (never printed).
 //
 // Each step checks the chain first, so running again after a stop continues where it ended and
 // never creates a name or a registry twice.
 //
 // Arguments: --name <label>.<parent>.eth  --agent-id <n>  --pay-to <0x EVM address of the payee>
 //            [--endpoint <https URL of /mcp>]  [--usdc 0.0.429274]  [--rpc <url>]
-// Environment: SEPOLIA_RPC_URL (or --rpc), OPERATOR_PRIVATE_KEY (only for --execute).
+// Environment: SEPOLIA_RPC_URL (or --rpc), OPERATOR_SEPOLIA_PRIVATE_KEY (only for --execute).
 // The ERC-8004 registration on Hedera is updated separately and is not touched here.
 
 import {
@@ -121,8 +121,8 @@ async function main(): Promise<void> {
 
   const account = execute
     ? privateKeyToAccount(
-        (process.env.OPERATOR_PRIVATE_KEY ??
-          fail("OPERATOR_PRIVATE_KEY is required for --execute")) as Hex,
+        (process.env.OPERATOR_SEPOLIA_PRIVATE_KEY ??
+          fail("OPERATOR_SEPOLIA_PRIVATE_KEY is required for --execute")) as Hex,
       )
     : null;
   if (account !== null && account.address.toLowerCase() !== parentOwner.toLowerCase()) {
