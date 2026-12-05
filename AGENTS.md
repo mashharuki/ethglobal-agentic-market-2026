@@ -15,10 +15,10 @@ ETHGlobal Agentic Markets 2026 への提出物「その一行を確かめた人�
 | Spec Kit の constitution | `.specify/memory/constitution.md`（v1.1.0、2026-12-04 承認。Spec Kit の plan/spec/tasks は実行時にこれを読む） |
 
 - **仕様で迷ったら正本 66 が優先。** 中身はここに書き写さない。
-- 2026-12-05 時点のリポジトリには、`apps/`（api・buyer-mcp・seller-mcp・web）、`packages/`（openapi・shared）、`tests/`、`specs/001-verified-line-purchase`、`.specify/`、`package.json` がある。`AGENTS.md`（このファイル）と、これを指す `CLAUDE.md` もある。中身の完成度は未確認。
+- 2026-12-05 時点で、`apps/`（api・buyer-mcp・seller-mcp・web）、`packages/`（openapi・shared）、`scripts/`、`tests/`、`specs/001-verified-line-purchase`、`.specify/`（constitution v1.1.0）、`.github/workflows/ci.yml` がある。API と販売 MCP は Cloudflare Workers に、Web は Vercel に公開済みで、実際の購入（S1）と払わずに読み直す操作（S5）を公開環境で通した記録が `docs/demo/test-log.md` にある。進み具合は `specs/001-verified-line-purchase/tasks.md` の完了マークが正。
 - 提出期限は 66 と ehtglobal.md で表記が違う（日本時間 12/7 02:00 ／ 12/6 12:00 EST）。公式ページで最終確認する。
 
-## 2. 構成（実装計画の「アプリの境界」。2026-12-05 時点で `apps/*`・`packages/openapi`・`packages/shared`・`tests/` は存在する。`scripts/`・`evaluation/` は未確認）
+## 2. 構成（実装計画の「アプリの境界」。`evaluation/` だけは存在しない（比較実験は別の feature で、この提出の範囲外））
 
 | パス | 役割 |
 |---|---|
@@ -27,22 +27,25 @@ ETHGlobal Agentic Markets 2026 への提出物「その一行を確かめた人�
 | `apps/seller-mcp` | 販売 MCP（`/mcp`）。プレビューと条件の質問に答える（Cloudflare Workers） |
 | `apps/buyer-mcp` | 買い手の stdio MCP。手元のコードと照合し、ローカル鍵で署名（開発者の PC） |
 | `packages/openapi` | `backend.yaml`・`mcp.yaml` と、そこから生成する型。各 app はここから型を import する |
-| `scripts/` | `publish-version`、`register-seller`、`check-receipt`、`smoke-live` |
-| `tests/` ・ `evaluation/` ・ `docs/demo/` | 単体・結合・Postman ／ 比較実験の入力と結果 ／ 動画台本・提出原稿 |
+| `scripts/` | 公開環境の操作と確認：`register-seller`、`update-erc8004`、`grant-eac`、`ingest-article`、`publish-version`、`associate-token`、`smoke-live`、`check-extraction`、`seed-fixture`（共通部品は `scripts/lib/`） |
+| `tests/` ・ `docs/demo/` | 単体・結合・Postman ／ デモの入力（`docs/demo/inputs/`）・記事の原稿・実行記録（`test-log.md`）・台本・提出原稿 |
 
 ## 3. よく使うコマンド
 
-**動作を確かめたものは、まだ1つも無い**（コードは存在するが、このファイルを直した時点でコマンドを実行して確かめていない）。実装計画に書かれた予定だけを挙げる。確かめたら、この表を更新して「未確認」を外す。
+2026-12-05 に実行して確かめたもの。ローカルの Node は 24 でも動くが、CI と `.nvmrc` は 26.13.1。
 
-| 目的 | コマンド（予定） | 状態 |
+| 目的 | コマンド | 状態 |
 |---|---|---|
-| インストール | `pnpm install`（pnpm 10、Node 26.x） | 未確認 |
-| 型の生成 | `pnpm --filter @fetchdog/openapi generate` | 未確認 |
-| 開発サーバー | 未定（web は Vite、Worker は `wrangler dev`） | 未確認 |
-| 型検査 | 未定 | 未確認 |
-| lint | `biome ci .`（ほかに Knip・jscpd） | 未確認 |
-| テスト | Vitest、Newman（Postman）、公開疎通は `smoke-live` | 未確認 |
-| デプロイ | 各 Worker を別の Wrangler 設定で deploy、web は Vercel | 未確認 |
+| インストール | `pnpm install`（pnpm 10） | 確認済み |
+| 型の生成 | `pnpm generate`（`packages/openapi` の yaml → `generated/*.d.ts`。生成物はコミットする） | 確認済み |
+| **全ゲート（「完了」の条件）** | `pnpm check`：型の再生成で差分ゼロ → 型検査 → `biome ci` → Knip → jscpd → Vitest → `vite build` → Wrangler dry-run ×2 → Newman（9 項目） | 確認済み。1 つでも落ちたら「完了」と言わない |
+| 個別 | `pnpm typecheck`、`pnpm lint`（`lint:fix` で整形）、`pnpm knip`、`pnpm jscpd`、`pnpm test`、`pnpm build`、`pnpm dryrun`、`pnpm newman` | 確認済み |
+| ローカルの開発 | API・販売 MCP は `pnpm api dev`・`pnpm seller-mcp dev`（`wrangler dev`）、Web は `pnpm web dev`（Vite）、買い手の MCP は `node apps/buyer-mcp/src/stdio.ts` | 確認済み |
+| ローカルの記事の投入 | `pnpm seed:fixture` | 確認済み |
+| 公開環境の操作（すべて**公開環境に触れる。実行前にユーザーへ確認**。既定は読み取りとシミュレーション、書き込みは `--execute`） | `scripts/register-seller.ts`（ENS の名前と記録）、`update-erc8004.ts`、`grant-eac.ts`、`ingest-article.ts`、`publish-version.ts`、`associate-token.ts` | 確認済み |
+| 公開網の疎通 | `node scripts/smoke-live.ts`（署名の直前まで）、`--execute`（0.01 テスト USDC を払う）、`--redeem <取引 ID>`（払わずに読み直す） | 確認済み |
+| 抜き出しの再現性（SC-009） | `node scripts/check-extraction.ts --execute`（`claude -p` を呼ぶので `pnpm check` には入れない） | 確認済み |
+| デプロイ | `cd apps/api && pnpm exec wrangler deploy --minify`、`apps/seller-mcp` も同様。Web は GitHub 連携の Vercel（`main` への push で反映、`VITE_*` はビルド時に埋まる） | 確認済み（**公開環境の変更。ユーザーが明示したときだけ**） |
 
 64 のスパイク（`s6`、`test:live`、`publish:version` など）のコードは**参照のみ**。提出リポジトリでは新規に書く（From Scratch）。
 
@@ -80,10 +83,17 @@ ETHGlobal Agentic Markets 2026 への提出物「その一行を確かめた人�
 - `.env.example` の受け取り先 `0.0.1234` のままだと他人に払ってしまう。
 - Hedera のノードが混むと `BUSY`。読み取りは Mirror Node で行う。トークン残高は `/accounts/{id}/tokens?token.id=`。
 - 取引 ID の時刻は確定時刻ではない。前後は `consensus_timestamp` で比べる。
-- `@x402/hono` は処理の**後**に確定する。処理が例外か 400 以上を返したときだけ止まる。
+- `@x402/hono` は処理の**後**に確定する。処理が例外か 400 以上を返したときだけ止まる。このリポジトリでは使わず、`@x402/core` の部品で順序（検証 → 本文の準備とハッシュ照合 → 復旧情報の保存 → 精算 → 購入権の記録）を自前で組んだ。
 - Workers にはファイルが無い。台帳と版は D1・R2 に置く。HCS への書き込みは手元の CLI で行い、Worker は Mirror Node を読むだけにする。
 - 署名の確認は ECDSA の口座だけ対応。
 - 口座・agentId・名前などの値は更新されている（受け取り先の変更、提出用 ENS サブネームの買い直し）。値はコードやこのファイルに書かず、66 の参照索引と実装計画を見る。
+
+- （実装で確かめた）Workers の `fetch` は、オブジェクトのメソッドとして呼ぶと `Illegal invocation` になる。ラッパーで呼ぶ。
+- （実装で確かめた）Sepolia の ENSv2 の実機の ABI は ens-contracts-v2 の main より古い（`setText(bytes,string,string)`、`setAddress`、`initialize((address,uint256)[],bytes[])`）。ABI は実機のバイトコードと検証済みソースで裏取りする（`specs/001-verified-line-purchase/research.md` の R-17）。
+- （実装で確かめた）viem の `writeContract` に「アドレス」のアカウントを渡すと `eth_sendTransaction`（ノードに署名させる）になり、公開 RPC に拒否される。ローカルのアカウントを渡す。
+- （実装で確かめた）Hedera の ECDSA 署名は、メッセージの keccak256 に対する 64 バイトの r||s（復元用の値なし）。secp256k1 は Workers の WebCrypto にない（R-19）。
+- （実装で確かめた）`LocalFacts` の「権限が添付されているか」は記事に依存する判断で、抜き出しからは分からない。添付された権限の関数名の一覧を写し、照合は規則が行う（R-18）。
+- （実装で確かめた）エラーの出力や URL に RPC のキーが入りうる。スクリプトのエラー出力は `scripts/lib/safe-error.ts` を通す。
 
 ## 参考資料の読み方
 
