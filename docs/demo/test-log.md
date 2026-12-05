@@ -1,0 +1,11 @@
+# Live test log
+
+## S1 live run 2026-12-05T01:35:45.405Z (commit dd08f4c)
+
+- ENS name: alice.fetchdog.eth (endpoint https://fetchdog-seller-mcp.avp-104-106-107-a78.workers.dev/mcp)
+- Article: article-1-cancel-nopermission v1, price 10000 atomic (0.01 test USDC)
+- Transaction: https://hashscan.io/testnet/transaction/0.0.7162784-1796434537-772146580
+- HCS record: 0.0.11737434#1, body sha256 5e1922e63b81cdb18b5b38f3ad64d3eea0e4fe1cbc9e35fb256fd245ad373ff5
+- Citation verified against the body and the HCS record: true
+- Second attempt refused, no second spend: true
+- Timings (ms): resolve the ENS name 675; seller MCP initialize 426; assess 230; buy (402, preflight, pay, body) 4489; second purchase attempt 528; total 6352
