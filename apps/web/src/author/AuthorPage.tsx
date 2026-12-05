@@ -265,6 +265,15 @@ function AuthorApp() {
                           onClick={() => {
                             setReviseId(v.articleId);
                             setMessage(`${v.title} の新しい版を書きます。`);
+                            // The form is below the list: bring it into view, or nothing seems to happen.
+                            requestAnimationFrame(() => {
+                              document
+                                .getElementById("post-title")
+                                ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                              document
+                                .getElementById("field-title")
+                                ?.focus({ preventScroll: true });
+                            });
                           }}
                         >
                           この記事を改訂する
@@ -283,6 +292,11 @@ function AuthorApp() {
                   <Heading id="post-title" level="2" fz="m">
                     {reviseId === null ? "記事を投稿する" : "新しい版を書く"}
                   </Heading>
+                  {reviseId !== null && (
+                    <Text>
+                      新しい版として保存します。前の版の内容は表示されないので、題名・条件・価格・本文をすべて入れ直してください。
+                    </Text>
+                  )}
                   {field("title", "題名")}
                   {field("sdk", "対象 SDK（例：@bloxchain/sdk）")}
                   {field("sdkVersion", "対象 SDK の版（例：2.0.2）")}
