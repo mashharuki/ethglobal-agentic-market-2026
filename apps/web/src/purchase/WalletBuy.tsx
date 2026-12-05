@@ -126,12 +126,11 @@ function WalletBuyInner(props: WalletBuyProps) {
 
   const signHash = async (hash: Hex): Promise<Hex> => {
     if (wallet === undefined) throw new Error("no wallet");
-    const provider = await wallet.getEthereumProvider();
-    const request = provider.request as (args: {
-      method: string;
-      params: unknown[];
-    }) => Promise<unknown>;
-    return (await request({ method: "secp256k1_sign", params: [hash] })) as Hex;
+    const provider = (await wallet.getEthereumProvider()) as {
+      request: (args: { method: string; params: unknown[] }) => Promise<unknown>;
+    };
+    // Called as a method of the provider: taking `request` out of it loses its `this`.
+    return (await provider.request({ method: "secp256k1_sign", params: [hash] })) as Hex;
   };
 
   const buy = async () => {
