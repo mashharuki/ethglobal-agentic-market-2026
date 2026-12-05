@@ -21,6 +21,7 @@
 | ライブデモ（ログイン不要。名前を入れると、買い手が署名の前に確かめる項目を、いまの ENS と登録簿から表示。販売エージェントへの質問、これまでの取引） | https://web-one-orpin-42.vercel.app/ |
 | 販売者の名前 | `alice.fetchdog.eth`（Sepolia、ENSv2） |
 | 実際の購入の記録 | [`docs/demo/test-log.md`](docs/demo/test-log.md)（払う → 本文 → 引用の確認 → 二重購入の拒否 → 払わずに読み直す） |
+| **自分の AI（Claude Code・Codex）で動かす** | [自分の AI で試す](#自分の-ai-で試す-claude-codecodex)（買い手の MCP は手元で動かす。clone、口座の準備、登録、指示） |
 | 仕様・計画・タスク・判断の記録 | [`specs/001-verified-line-purchase/`](specs/001-verified-line-purchase/) |
 
 ## 仕組み
@@ -97,7 +98,7 @@
 
 ## 自分の AI で試す（Claude Code・Codex）
 
-買い手の MCP は**手元で動かす**（鍵と手元のコードを外に出さない設計）。販売側は公開の HTTP なので、プレビューと質問だけなら URL でつながる。
+審査員やほかの人が、自分の AI からこのリポジトリを動かす手順。買い手の MCP は**手元で動かす必要がある**（鍵と手元のコードを外に出さない設計のため）。ブラウザだけで見るなら、上のライブデモ（ログイン不要）で足りる。販売側は公開の HTTP なので、プレビューと質問だけなら URL でつながる。
 
 1. **準備**：リポジトリを clone して `pnpm install`。Hedera Testnet の ECDSA の口座を 1 つ用意し、テスト USDC（`0.0.429274`）に関連付けて、0.02 USDC 以上を入れる（`node scripts/associate-token.ts --key-env <鍵の変数名> --execute`、USDC は Circle の蛇口）。使うのはテスト専用の鍵だけ。
 2. **環境変数**：`SEPOLIA_RPC_URL`、`HEDERA_MIRROR_NODE_URL`、`API_BASE_URL`（公開 API の URL）、`BUYER_ACCOUNT_ID`、`BUYER_PRIVATE_KEY` を、シェルに設定する（値はリポジトリに書かない）。
@@ -121,6 +122,8 @@
 | 身元の登録簿と agentId | text `agent-context`（ENSIP-26、JSON） | 運営のみ |
 
 ## セットアップ
+
+このリポジトリを AI から動かす手順は [自分の AI で試す](#自分の-ai-で試す-claude-codecodex)。買い手の MCP は、鍵と手元のコードを外に出さないため、**審査員やほかの人も、自分の PC で動かす**（clone、`pnpm install`、自分の買い手の口座、登録、指示の貼り付け）。
 
 Node 26（`.nvmrc`）と pnpm 10。値は `.env`（コミットしない）や Wrangler・Vercel の設定に入れ、リポジトリには書かない。
 
