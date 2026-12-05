@@ -70,7 +70,7 @@ export function AskSeller({ endpoint }: { endpoint: string }) {
         ）へ、ブラウザから直接つなぎます。答えは、公開された検証条件だけが根拠です。
       </Text>
       {articles.length === 0 ? (
-        <Text>質問できる記事がまだありません。</Text>
+        <Text>質問できる記事を読み込めませんでした（接続先：{config.apiBaseUrl}）。</Text>
       ) : (
         <>
           <label>

@@ -40,7 +40,9 @@ export function PublicTransactions() {
         これまでの取引
       </Heading>
       {state.kind === "loading" && <Text>読み込み中…</Text>}
-      {state.kind === "error" && <Text>取引の一覧を読み込めませんでした。</Text>}
+      {state.kind === "error" && (
+        <Text>取引の一覧を読み込めませんでした（接続先：{config.apiBaseUrl}）。</Text>
+      )}
       {state.kind === "done" && state.list.length === 0 && <Text>まだ取引はありません。</Text>}
       {state.kind === "done" && state.list.length > 0 && (
         <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
