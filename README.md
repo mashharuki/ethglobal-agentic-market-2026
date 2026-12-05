@@ -14,6 +14,26 @@
 
 [仕様](specs/001-verified-line-purchase/spec.md) · [デモ記事の原稿](docs/demo/articles/README.md)
 
+## 動かして確かめる（すべてテストネット）
+
+| 見るもの | 場所 |
+|---|---|
+| ライブデモ（ログイン不要。名前を入れると、買い手が署名の前に確かめる項目を、いまの ENS と登録簿から表示。販売エージェントへの質問、これまでの取引） | https://web-one-orpin-42.vercel.app/ |
+| 販売者の名前 | `alice.fetchdog.eth`（Sepolia、ENSv2） |
+| 実際の購入の記録 | [`docs/demo/test-log.md`](docs/demo/test-log.md)（払う → 本文 → 引用の確認 → 二重購入の拒否 → 払わずに読み直す） |
+| 仕様・計画・タスク・判断の記録 | [`specs/001-verified-line-purchase/`](specs/001-verified-line-purchase/) |
+
+## 仕組み
+
+1. **著者が名前を持つ。** `alice.fetchdog.eth` に、販売の窓口・受け取り先・受け取る資産・エージェントの身元（ERC-8004）を ENS の記録として置く。窓口と価格の記録だけは、EAC で著者に委ねられる。
+2. **記事の版を固定する。** 公開した版ごとに本文の SHA-256 を、Hedera の Consensus Service（HCS）に記録する。記録を Mirror Node で読み戻して一致するまで、その版は売れない。
+3. **買い手の AI が判断する。** 作業中のコードとエラーは手元に残し、そこから「エラーの種類・メソッド・引数・SDK と版・添付された権限」だけを取り出す。記事の検証条件との照合は決まった規則で行い、買う・聞き返す・見送る・無料で答えるのどれか 1 つを返す（同じ入力には、同じ結果）。
+4. **払う前に確かめる。** 名前から引いた受け取り先、登録簿の財布、402 の宛先が同じ口座か、資産とネットワークが宣言どおりか、払う側と受け取る側が USDC に関連付け済みか、予算内か。1 つでも違えば、署名せずに止まる。
+5. **1 回だけ払う（x402、Hedera Testnet、0.01 テスト USDC）。** 本文を準備してハッシュを照合してから精算し、確認してから本文を返す。同じ買い手・同じ版の同時購入でも、送金は 1 回。
+6. **一行を引用する。** 引用は、受け取った版の本文に実在する行で、HCS の記録とも一致するときだけ示す。
+7. **払わずに読み直す。** 切断された買い手や、版が増えた後の買い手は、取引と自分の鍵の署名（一度きりの nonce つき）で、買った版を取り戻せる。
+
+
 ## 構成図
 
 ![システム構成。買い手の PC、ENSv2、Cloudflare Workers、Hedera、決済の関係](docs/system-architecture.png)
@@ -75,6 +95,71 @@
 
 実 ENS から実 402、Hedera Testnet での 0.01 テスト USDC の支払い、本文の受け取り、引用の確認までを通しました。取引は [HashScan](https://hashscan.io/testnet/transaction/0.0.7162784-1796434537-772146580) で確認できます（買い手 `0.0.10236053` から `0.0.11723619` へ 10000）。所要時間と詳細は [`docs/demo/test-log.md`](docs/demo/test-log.md) にあります。
 
+## ENS の記録のキー
+
+`<著者>.<親の名前>.eth` のサブネームごとに、専用のリゾルバーへ置く（[`contracts/ens-records.md`](specs/001-verified-line-purchase/contracts/ens-records.md)）。値は上の表の取得名のものを、コードに決め打ちせず、毎回 ENS から引く。
+
+| 記録 | キー・種類 | 誰が書けるか |
+|---|---|---|
+| 販売の窓口 | text `agent-endpoint[mcp]`（ENSIP-26） | 著者（EAC） |
+| 価格の既定値 | text `com.fetchdog.price` | 著者（EAC） |
+| 受け取り先 | `addr`、coinType `0x80000128`（ENSIP-11） | 運営のみ |
+| 受け取る資産 | data `payment-preference`（ENSIP-31、ERC-7930） | 運営のみ |
+| 身元の結び付け | text `agent-registration[<ERC-7930 の登録簿>][<agentId>]`（ENSIP-25） | 運営のみ |
+| 身元の登録簿と agentId | text `agent-context`（ENSIP-26、JSON） | 運営のみ |
+
+## セットアップ
+
+Node 26（`.nvmrc`）と pnpm 10。値は `.env`（コミットしない）や Wrangler・Vercel の設定に入れ、リポジトリには書かない。
+
+```sh
+pnpm install
+pnpm check   # 型の再生成で差分ゼロ → 型検査 → Biome → Knip → jscpd → Vitest → Vite ビルド → Wrangler の dry-run ×2 → Newman
+```
+
+| 使う場所 | 環境変数（名前だけ） |
+|---|---|
+| 買い手の MCP（`apps/buyer-mcp`、開発者の PC） | `SEPOLIA_RPC_URL`、`HEDERA_MIRROR_NODE_URL`、`API_BASE_URL`、`BUYER_ACCOUNT_ID`、`BUYER_PRIVATE_KEY`、`BUYER_SPEND_LOG`（任意） |
+| 運営用のスクリプト（`scripts/`） | `OPERATOR_SEPOLIA_PRIVATE_KEY`（ENS）、`OPERATOR_HEDERA_PRIVATE_KEY`（ERC-8004・HCS）、`OPERATOR_API_TOKEN`、`HCS_TOPIC_ID`、`API_BASE_URL` |
+| API（`apps/api`、Wrangler の `vars`） | `FACILITATOR_URL`、`PAYMENT_ASSET`、`PAYMENT_NETWORK`、`HEDERA_MIRROR_NODE_URL`、`HCS_TOPIC_ID`、`ALLOWED_ORIGINS`、`PRIVY_APP_ID`、`PRIVY_VERIFICATION_KEY`（公開鍵） |
+| API（Wrangler の secret） | `OPERATOR_API_TOKEN` |
+| 販売 MCP（`apps/seller-mcp`） | `API_BASE_URL`、`ALLOWED_ORIGINS` |
+| Web（`apps/web`、Vercel、ビルド時に埋まる） | `VITE_API_BASE_URL`、`VITE_SEPOLIA_RPC_URL`、`VITE_HEDERA_MIRROR_NODE_URL`、`VITE_PRIVY_APP_ID`（[`apps/web/.env.example`](apps/web/.env.example)） |
+
+秘密の鍵は、買い手の PC と運営の端末の `.env` だけに置く。Worker にも CI にも置かない（HCS への書き込み鍵を含む）。
+
+ローカルで動かす：API と販売 MCP は `pnpm api dev`・`pnpm seller-mcp dev`、Web は `pnpm web dev`、記事の投入は `pnpm seed:fixture`。買い手の AI（Claude Code）への指示と `.mcp.json` の例は [`docs/demo/buyer-prompt.md`](docs/demo/buyer-prompt.md)、デモの入力は [`docs/demo/inputs/`](docs/demo/inputs/README.md)。
+
+## なぜ Hedera の HCS に版を記録するのか
+
+「版の記録は普通のデータベースでもよいのでは」という問いへの答え。
+
+- **安い。** 1 メッセージあたりの費用がごく小さく、版ごとの記録に向く。
+- **順番と合意の時刻がある。** 記録の順序と時刻は、ネットワークの合意で決まる（`consensus_timestamp`）。
+- **誰でも読める。** Mirror Node で、誰でも本文のハッシュを照合できる。サーバーの言い分を信じる必要がない。
+- **書ける鍵を絞れる。** トピックに送信鍵を設定し、書けるのを著者側の鍵だけにできる。Worker には書き込み鍵を置かない。
+
+## まだ確かめていないこと
+
+- **chain 296 の表し方。** ENSIP-31 の `payment-preference` と ENSIP-11 の `addr` で、Hedera Testnet を EVM チェーン 296（coinType `0x80000128`）として表した。他の ENSIP-31 対応アプリが、これを「Hedera」と読めるかは分からない。
+- ENSv2 の Sepolia は、ens-contracts-v2 の main より古い版で動いている。実機の ABI に合わせて書いた（[`research.md`](specs/001-verified-line-purchase/research.md) の R-17）。
+- Workers の Free プランでの CPU 時間の上限は、数値としては計測していない（超過による失敗は起きていない。R-09）。
+- Privy によるブラウザからのログインと投稿の操作は、公開環境の画面で表示までは確認した。投稿から販売までの通しは未確認。
+
+## 新規実装と再利用の境界
+
+ハッカソンの開始後（2026-12-04）に、このリポジトリで新規に書いた（From Scratch）。コミット履歴が経過を示す。
+
+| | 内容 |
+|---|---|
+| **新規に実装** | `apps/`（API・販売 MCP・買い手の MCP・Web）、`packages/shared`・`packages/openapi`、`scripts/`、`tests/`、各種の決まり（`specs/`、`.specify/`、`AGENTS.md`）、デモの入力と実行の記録 |
+| **公開ライブラリの利用** | Hono、Cloudflare Agents SDK、MCP TypeScript SDK、x402（`@x402/core`・`@x402/hedera`・`@x402/fetch`）、`@hiero-ledger/sdk`、viem、Privy、Zod、React・Vite、Lism CSS、Biome・Knip・jscpd・Vitest・Newman |
+| **参照のみ（コードはコピーしていない）** | 事前検証のスパイク（手順・数字・落とし穴だけを参考にした）、devcon8-workshop（参照コミット `8279b7f`。`McpAgent.serve`、Durable Object の設定、Hono の初期化、Biome の推奨設定を参考にした） |
+| **事前に存在していたもの** | ERC-8004 の登録（agentId `234`、事前検証で作成）。提出用の名前と窓口に更新して使っている。デモ記事の題材は、事前検証で実際に Sepolia で再現した実験の記録（取引のハッシュは記事に載せている） |
+
 ## AI の利用
 
-概要図の HTML・アニメーション・README の作成に Codex を使用しました。概要図のコードは FetchDog 向けに作成し、既存の FetchDog ロゴとプロジェクト仕様を参照しています。
+- **Claude Code（Anthropic）**：仕様駆動（Spec Kit）で、spec・plan・tasks・research・data-model・contracts（`specs/001-verified-line-purchase/`）、API・販売 MCP・買い手の MCP・Web・共有パッケージ・運営用スクリプトの実装、単体・結合・Postman のテスト、`AGENTS.md` を作成した。判断の根拠と、見つかった不備の経緯は `research.md` と `tasks.md` のメモに残している。実行中の実機の確認（公開環境の疎通）は、結果を `docs/demo/test-log.md` に記録した。
+- **実行時にも Claude Code を使う**：買い手の AI は Claude Code を想定する。エラーとコードから「事実」を取り出す役と、規則の結果を説明する役だけを担い、判断は決まった規則が行う（[`docs/demo/buyer-prompt.md`](docs/demo/buyer-prompt.md)、実演の相談の抜き出しが 5 回とも一致することは `scripts/check-extraction.ts` で確かめた）。
+- **人が決めたこと**：企画と狙う賞、使う仕様と範囲、依存の追加の承認、公開環境の操作（名前の取得、鍵の保管、デプロイ、送金）、デモの入力の用意。鍵と秘密の値は AI に見せていない。
+- **Codex**：概要図の HTML・アニメーション・この README の初版を作成した。概要図のコードは FetchDog 向けに作成し、既存の FetchDog ロゴとプロジェクト仕様を参照している。
