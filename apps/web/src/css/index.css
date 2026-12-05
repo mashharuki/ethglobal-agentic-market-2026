@@ -390,7 +390,6 @@
     color: var(--base);
     background: var(--text);
   }
-  .c--feed,
   .c--ledger,
   .c--timeline {
     list-style: none;
@@ -398,7 +397,6 @@
     margin: 0;
     border-top: 2px solid var(--text);
   }
-  .c--story,
   .c--ledger li {
     display: flex;
     justify-content: space-between;
@@ -408,7 +406,6 @@
     padding: 24px 0;
     text-decoration: none;
   }
-  .c--story > div,
   .c--ledger li > div {
     min-width: 0;
     overflow-wrap: anywhere;
@@ -416,18 +413,11 @@
   .c--story h3 {
     font-size: 1.25rem;
   }
-  .c--story p,
   .c--ledger time,
   .c--ledger li span,
   .c--verification small {
     font-size: 0.875rem;
     color: var(--text-2);
-  }
-  .c--story p {
-    display: flex;
-    gap: 0 16px;
-    flex-wrap: wrap;
-    margin-top: 8px;
   }
   .c--story_price,
   .c--price {
@@ -642,7 +632,6 @@
     .c--index {
       gap: 48px;
     }
-    .c--story,
     .c--ledger li {
       align-items: start;
       gap: 16px;
@@ -651,14 +640,6 @@
   @media (max-width: 480px) {
     .c--search {
       width: 100%;
-    }
-    .c--story {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 8px;
-    }
-    .c--story_price i {
-      float: right;
     }
     .c--console_input input {
       flex-basis: 100%;
@@ -961,5 +942,129 @@
   }
   #transactions {
     scroll-margin-top: 80px;
+  }
+}
+
+@layer lism-custom {
+  .c--feed,
+  .c--resultGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 16px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .c--story,
+  .c--resultCard {
+    min-width: 0;
+    padding: clamp(18px, 2.5vw, 28px);
+    border: 1px solid var(--divider);
+    border-radius: 14px;
+    background: var(--panel);
+    box-shadow: 0 4px 16px rgb(55 42 20 / 5%);
+    overflow-wrap: anywhere;
+  }
+  .c--story {
+    display: flex;
+    height: 100%;
+    box-sizing: border-box;
+    flex-direction: column;
+    gap: 18px;
+    text-decoration: none;
+  }
+  .c--story:is(:hover, :focus-visible) {
+    border-color: #b7754f;
+    box-shadow: 0 6px 20px rgb(91 55 27 / 11%);
+  }
+  .c--story_topic {
+    color: var(--text-2);
+    font: 500 0.78rem / 1.55 var(--ff--mono);
+  }
+  .c--story_topic .c--verified {
+    margin-inline-end: 5px;
+  }
+  .c--story_footer,
+  .c--resultSummary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+  .c--story_footer {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--divider);
+  }
+  .c--story_author {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 0.875rem;
+    color: var(--text-2);
+  }
+  .c--story_author .c--avatar {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    text-transform: uppercase;
+  }
+  .c--story_price i {
+    display: inline-grid;
+    place-items: center;
+    width: 1.65rem;
+    height: 1.65rem;
+    margin-inline-start: 2px;
+    border-radius: 50%;
+    background: var(--base-2);
+  }
+  .c--resultSummary small,
+  .c--resultContent small {
+    color: var(--text-2);
+  }
+  .c--resultCard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    align-items: baseline;
+    gap: 16px 8px;
+  }
+  .c--resultCard dt {
+    font-weight: 700;
+  }
+  .c--resultContent {
+    grid-column: 1 / -1;
+    font-family: var(--ff--mono);
+    font-size: 0.875rem;
+  }
+  .c--resultContent small {
+    display: block;
+    margin-top: 6px;
+    font: 400 0.875rem / 1.55 var(--ff--base);
+  }
+  .c--resultStatus {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: 99px;
+    background: #f9edcf;
+    color: #704a10;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .c--resultStatus[data-status="ok"] {
+    background: #ecf5ef;
+    color: var(--ok);
+  }
+  .c--resultStatus[data-status="fail"] {
+    background: #fcece7;
+    color: #983a25;
+  }
+  .c--resultSummary [data-status="ok"] {
+    color: var(--ok);
   }
 }

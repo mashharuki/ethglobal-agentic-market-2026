@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { config } from "../config.ts";
 import { useI18n } from "../i18n/I18n.tsx";
 import { formatUsdc } from "../receipt/receipt.ts";
-import { ArticleTitle } from "../ui/parts.tsx";
+import { ArticleTitle, Avatar } from "../ui/parts.tsx";
 
 // The public list of articles for sale, as cards: what it was verified against, who wrote it and the
 // price. A search box and one chip per SDK narrow the list. Each card links to the detail page. No
@@ -108,30 +108,31 @@ export function ArticleList() {
                 className="c--story"
                 href={`?article=${encodeURIComponent(a.id)}&version=${a.version}`}
               >
-                <div>
-                  <h3>
-                    <ArticleTitle title={a.title} />
-                  </h3>
-                  <p>
-                    <span>{a.sellerEnsName}</span>
-                    <span>
-                      {"conditions" in a && (
-                        <span
-                          className="c--verified"
-                          role="img"
-                          aria-label={t("card.verified")}
-                          title={t("card.verified")}
-                        >
-                          ✓{" "}
-                        </span>
-                      )}
-                      {topics(a).join(" · ")} {"conditions" in a && a.conditions.sdkVersion}
+                <span className="c--story_topic">
+                  {"conditions" in a && (
+                    <span
+                      className="c--verified"
+                      role="img"
+                      aria-label={t("card.verified")}
+                      title={t("card.verified")}
+                    >
+                      ✓
                     </span>
-                  </p>
-                </div>
-                <span className="c--story_price">
-                  {formatUsdc(a.priceAtomic)} <small>USDC</small> <i aria-hidden="true">→</i>
+                  )}
+                  {topics(a).join(" · ")} {"conditions" in a && a.conditions.sdkVersion}
                 </span>
+                <h3>
+                  <ArticleTitle title={a.title} />
+                </h3>
+                <div className="c--story_footer">
+                  <span className="c--story_author">
+                    <Avatar name={a.sellerEnsName} />
+                    {a.sellerEnsName}
+                  </span>
+                  <span className="c--story_price">
+                    {formatUsdc(a.priceAtomic)} <small>USDC</small> <i aria-hidden="true">→</i>
+                  </span>
+                </div>
               </a>
             </li>
           ))}

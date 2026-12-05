@@ -114,43 +114,39 @@ export function ResolvePage() {
             )}
             {view !== null && state.kind === "done" && (
               <Stack g="15">
-                <div
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    gap: "var(--s15)",
-                    alignItems: "center",
-                  }}
-                >
-                  <span className={`b--chip ${allOk ? "b--chip--ok" : "b--chip--warn"}`}>
-                    {allOk ? t("resolve.allOk") : t("resolve.attention")}
-                  </span>
-                  <strong>{view.summary}</strong>
-                  <span style={{ opacity: 0.7, fontSize: "var(--fz--xs)" }}>
-                    {t("resolve.took", { s: (state.ms / 1000).toFixed(1) })}
-                  </span>
+                <div className="c--resultSummary">
+                  <strong>
+                    <span aria-hidden="true" data-status={allOk ? "ok" : "fail"}>
+                      {allOk ? "✓" : "!"}
+                    </span>{" "}
+                    {view.summary}
+                  </strong>
+                  <small>{t("resolve.took", { s: (state.ms / 1000).toFixed(1) })}</small>
                 </div>
                 {view.rows.length > 0 && (
-                  <table className="c--verification">
-                    <tbody>
-                      {view.rows.map((row) => (
-                        <tr key={row.id}>
-                          <th scope="row">{row.label}</th>
-                          <td>
-                            {row.href && row.value ? (
-                              <a href={row.href} target="_blank" rel="noreferrer noopener">
-                                {row.value}
-                              </a>
-                            ) : (
-                              row.value
-                            )}
-                            {row.detail && <small>{row.detail}</small>}
-                          </td>
-                          <td data-status={row.status}>{t(MARK_KEY[row.status])}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                  <dl className="c--resultGrid">
+                    {view.rows.map((row) => (
+                      <div key={row.id} className="c--resultCard">
+                        <dt>{row.label}</dt>
+                        <dd className="c--resultStatus" data-status={row.status}>
+                          <span aria-hidden="true">
+                            {{ ok: "✓", fail: "×", missing: "–" }[row.status]}
+                          </span>
+                          {t(MARK_KEY[row.status])}
+                        </dd>
+                        <dd className="c--resultContent">
+                          {row.href && row.value ? (
+                            <a href={row.href} target="_blank" rel="noreferrer noopener">
+                              {row.value}
+                            </a>
+                          ) : (
+                            row.value
+                          )}
+                          {row.detail && <small>{row.detail}</small>}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
                 )}
               </Stack>
             )}
