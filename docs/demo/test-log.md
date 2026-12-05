@@ -76,3 +76,20 @@ Commit `327f944`. API `https://fetchdog-api.avp-104-106-107-a78.workers.dev`, se
 - `--check` (writes simulated as the author, nothing sent): allowed for `agent-endpoint[mcp]` and `com.fetchdog.price`; refused for `agent-context`, `agent-registration[...]`, `setAddress` for the payee, and for the endpoint record on another name's resolver. All six as expected (FR-024, US5 AS3-AS4).
 - Not run: the author actually writing a record with their own key (optional `cast send`).
 
+
+## S7 live: stale payee (SC-005) 2026-12-05T05:56:45.737Z (commit cf77168)
+
+- A real 402 for article-2-approve-beforereleasetime v1 was taken from the public API, with the ENS payee of alice.fetchdog.eth replaced by 0.0.99999999.
+- The buyer stopped before signing: a check before signing failed; nothing was signed. Failed checks: wallet.
+- Signatures: 0. Spend: 0.
+
+## S7 live: simultaneous purchase (SC-004) 2026-12-05T06:02:18.594Z (commit cf77168)
+
+- Two buy requests for article-2-approve-beforereleasetime v1 from the same buyer at the same time against the public environment.
+- Result: 1 paid, 1 refused (the payment was not completed (409); check the order before retrying). Transactions paid: 0.0.7162784-1796450528-019831808.
+- Spend lines recorded: 1. The Mirror Node shows NO confirmed transfer for the winning transaction.
+
+## Correction to the simultaneous purchase run above (2026-12-05)
+
+The run reported UNEXPECTED only because its Mirror Node lookup ran right after the payment, before the transaction was visible (the script now waits up to 30 s). Checked afterwards on the Mirror Node: transaction `0.0.7162784-1796450528-019831808` is SUCCESS (consensus 1796450537.339508104) with one transfer of 10000 test USDC from `0.0.10236053` to `0.0.11723619`, and the buyer's transaction list shows no other transfer of the asset after the S1 purchase. So the result is as expected: two simultaneous buys for `article-2-approve-beforereleasetime` v1, one paid, the other refused with 409, exactly one transfer (SC-004). The buyer now owns `article-2` v1.
+

@@ -183,7 +183,12 @@ async function concurrent(): Promise<void> {
   let transferOk = false;
   const winner = paid[0];
   if (winner !== undefined && !("stopped" in winner)) {
-    const found = await getTokenTransfers(one.mirror, winner.transactionId, "0.0.429274");
+    // The Mirror Node shows a transaction a few seconds after consensus: wait for it.
+    let found = null as Awaited<ReturnType<typeof getTokenTransfers>>;
+    for (let attempt = 0; attempt < 15 && found === null; attempt += 1) {
+      found = await getTokenTransfers(one.mirror, winner.transactionId, "0.0.429274");
+      if (found === null) await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
     transferOk =
       found?.success === true && found.transfers.some((t) => t.amount === -BigInt(PRICE));
     say(
