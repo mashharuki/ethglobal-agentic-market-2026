@@ -45,3 +45,9 @@ URL: https://web-one-orpin-42.vercel.app/ (no login). Reported by the operator a
 - First attempt: the transaction list and the article list failed with the API address `127.0.0.1:8787` because `VITE_API_BASE_URL` was not set on Vercel (Vite embeds it at build time). Set and redeployed; fixed.
 - Not covered yet: S6 step 4 (an author changes their own endpoint through EAC, and other changes are refused). The script `scripts/grant-eac.ts` is ready; the grant itself is not done.
 
+
+## S5 live redeem 2026-12-05T05:29:44.748Z (commit 13584bc)
+
+- article-1-cancel-nopermission v1 returned again for transaction 0.0.7162784-1796434537-772146580 with a signature from the buyer's key and a one-time challenge; no payment, no spend.
+- Body sha256 5e1922e63b81cdb18b5b38f3ad64d3eea0e4fe1cbc9e35fb256fd245ad373ff5; citation verified against the body and the HCS record: true
+- Time: 896 ms

@@ -204,7 +204,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [x] T071 [US4] 買い手の `redeem_article`：`apps/buyer-mcp/src/tools/redeem.ts`
 - [x] T072 [P] [US4] 購入者の版別の閲覧画面。**実装の注記**：ブラウザには買い手の署名鍵を置かないので、画面は記事の版の履歴（各版の価格・ハッシュ・HCS の記録、`GET /api/articles/{id}/versions`）と、買った版は新しい版が出ても買った版のまま、`redeem_article` で払わずに読み直せるという案内を出す（購入記録の画面にも同じ案内）。ブラウザでの実表示は未確認：`apps/web/src/receipt/VersionHistory.tsx`
 
-**Checkpoint**: quickstart S5 が通る
+**Checkpoint**: quickstart S5 が通る（2026-12-05、公開環境で `smoke-live --redeem` が通った。`docs/demo/test-log.md`）
 
 ---
 
