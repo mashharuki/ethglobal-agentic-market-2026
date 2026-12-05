@@ -3,6 +3,7 @@ import {
   createEnsReader,
   createMirrorClient,
   hederaIdFromLongZeroAddress,
+  type PreflightReceipt,
   resolveSeller,
   toMirrorTransactionId,
 } from "@fetchdog/shared";
@@ -54,7 +55,7 @@ type Flow =
   | { kind: "idle" }
   | { kind: "buying" }
   | { kind: "done"; result: Purchased }
-  | { kind: "stopped"; reason: string };
+  | { kind: "stopped"; unsigned: boolean; reason: string };
 
 function receiptHref(props: WalletBuyProps, result: Purchased): string {
   const query = new URLSearchParams({
@@ -78,6 +79,7 @@ function WalletBuyInner(props: WalletBuyProps) {
   const wallet = wallets.find((w) => w.walletClientType === "privy");
   const [tokenId, setTokenId] = useState<string | null | undefined>(undefined);
   const [account, setAccount] = useState<BuyerAccount | null>(null);
+  const [preflight, setPreflight] = useState<PreflightReceipt | null>(null);
   const [flow, setFlow] = useState<Flow>({ kind: "idle" });
   const [copied, setCopied] = useState(false);
   const [activation, setActivation] = useState<
@@ -135,24 +137,35 @@ function WalletBuyInner(props: WalletBuyProps) {
 
   const buy = async () => {
     if (account?.kind !== "ready") return;
+    setPreflight(null);
     setFlow({ kind: "buying" });
+    let signatureRequested = false;
     try {
       const result = await buyWithWallet({
         articleId: props.articleId,
         version: props.version,
         priceAtomic: props.priceAtomic,
         account: { accountId: account.accountId, publicKey: account.publicKey },
-        signHash,
+        onPreflight: setPreflight,
+        signHash: (hash) => {
+          signatureRequested = true;
+          return signHash(hash);
+        },
       });
       if ("stopped" in result) {
         const detail = result.checks?.map((c) => c.detail).join(" / ");
         setFlow({
           kind: "stopped",
+          unsigned: !signatureRequested,
           reason: detail ? `${result.reason} (${detail})` : result.reason,
         });
       } else setFlow({ kind: "done", result });
     } catch (error) {
-      setFlow({ kind: "stopped", reason: error instanceof Error ? error.message : String(error) });
+      setFlow({
+        kind: "stopped",
+        unsigned: !signatureRequested,
+        reason: error instanceof Error ? error.message : String(error),
+      });
     }
   };
 
@@ -203,11 +216,43 @@ function WalletBuyInner(props: WalletBuyProps) {
     );
   }
 
+  const receipt = preflight && (
+    <table className="c--verification c--preflight">
+      <caption>{t("buy.preflight")}</caption>
+      <tbody>
+        {[
+          [t("buy.ensPayee"), preflight.ensPayee],
+          [
+            "ERC-8004",
+            t(preflight.registryWalletMatches ? "resolve.mark.ok" : "resolve.mark.fail"),
+          ],
+          ["402 payTo", preflight.quotePayee],
+          [t("model.asset"), preflight.asset],
+          [t("common.version", { v: props.version }), props.title],
+          [
+            t("buy.quotedPrice"),
+            /^\d+$/.test(preflight.amount) ? formatUsdc(preflight.amount) : preflight.amount,
+          ],
+          [t("buy.budget"), formatUsdc(props.priceAtomic) + " USDC"],
+        ].map(([key, value]) => (
+          <tr key={key}>
+            <th scope="row">{key}</th>
+            <td>{value}</td>
+          </tr>
+        ))}
+        <tr>
+          <th scope="row">{t("buy.decision")}</th>
+          <td>{t(preflight.ok ? "buy.sign" : "buy.decline")}</td>
+        </tr>
+      </tbody>
+    </table>
+  );
   if (flow.kind === "done") {
     const result = flow.result;
     return (
       <Stack g="15">
         <span className="b--chip b--chip--ok">✓ {t("wallet.done")}</span>
+        {receipt}
         {result.citation.verified && result.citation.quote !== null && (
           <blockquote className="c--md_note">
             <strong>{t("wallet.quote")}</strong>
@@ -313,8 +358,17 @@ function WalletBuyInner(props: WalletBuyProps) {
       {activation.kind === "failed" && (
         <div className="c--notice">{t("wallet.activateFailed", { reason: activation.reason })}</div>
       )}
+      {receipt}
       {flow.kind === "stopped" && (
-        <div className="c--notice">{t("wallet.stopped", { reason: flow.reason })}</div>
+        <div className="c--notice" role="status">
+          {flow.unsigned && (
+            <div className="c--decline">
+              <b aria-hidden="true">0</b>
+              <span>{t("wallet.zero")}</span>
+            </div>
+          )}
+          {t("wallet.stopped", { reason: flow.reason })}
+        </div>
       )}
       <div className="c--dialog_actions">
         <button type="button" className="b--btn b--btn--gold" disabled={!canBuy} onClick={buy}>

@@ -1,10 +1,10 @@
 import type { ArticlePreview as Preview } from "@fetchdog/shared";
-import { AutoColumns, Cluster, Flex, Stack, Text } from "lism-css/react";
+import { Cluster, Stack } from "lism-css/react";
 import { useEffect, useMemo, useState } from "react";
 import { config } from "../config.ts";
 import { useI18n } from "../i18n/I18n.tsx";
 import { formatUsdc } from "../receipt/receipt.ts";
-import { Avatar, hueOf, thumbWord, vars } from "../ui/parts.tsx";
+import { ArticleTitle } from "../ui/parts.tsx";
 
 // The public list of articles for sale, as cards: what it was verified against, who wrote it and the
 // price. A search box and one chip per SDK narrow the list. Each card links to the detail page. No
@@ -81,12 +81,7 @@ export function ArticleList() {
         </Cluster>
       )}
 
-      {state.kind === "loading" && (
-        <AutoColumns cols="20rem" g="30">
-          <div className="c--skeleton" />
-          <div className="c--skeleton" />
-        </AutoColumns>
-      )}
+      {state.kind === "loading" && <div className="c--skeleton" aria-busy="true" />}
       {state.kind === "error" && (
         <div className="c--empty">{t("list.error", { url: config.apiBaseUrl })}</div>
       )}
@@ -94,49 +89,41 @@ export function ArticleList() {
         <div className="c--empty">{list.length === 0 ? t("list.empty") : t("list.noMatch")}</div>
       )}
       {state.kind === "done" && shown.length > 0 && (
-        <AutoColumns cols="20rem" g="30">
-          {shown.map((a, i) => (
-            <article
-              key={`${a.id}-${a.version}`}
-              className="c--articleCard b--card"
-              style={vars({ "--i": i })}
-            >
-              <div className="c--thumb" style={vars({ "--hue": hueOf(a.id) })}>
-                <span className="c--thumb_badge b--chip b--chip--ok">
-                  {t("conditions" in a ? "card.verified" : "detail.preview")}
+        <ul className="c--feed">
+          {shown.map((a) => (
+            <li key={a.id + "-" + a.version}>
+              <a
+                className="c--story"
+                href={`?article=${encodeURIComponent(a.id)}&version=${a.version}`}
+              >
+                <div>
+                  <h3>
+                    <ArticleTitle title={a.title} />
+                  </h3>
+                  <p>
+                    <span>{a.sellerEnsName}</span>
+                    <span>
+                      {"conditions" in a && (
+                        <span
+                          className="c--verified"
+                          role="img"
+                          aria-label={t("card.verified")}
+                          title={t("card.verified")}
+                        >
+                          ✓{" "}
+                        </span>
+                      )}
+                      {topics(a).join(" · ")} {"conditions" in a && a.conditions.sdkVersion}
+                    </span>
+                  </p>
+                </div>
+                <span className="c--story_price">
+                  {formatUsdc(a.priceAtomic)} <small>USDC</small> <i aria-hidden="true">→</i>
                 </span>
-                <span className="c--thumb_word">{thumbWord(topics(a)[0] ?? "")}</span>
-                <span className="c--thumb_ver b--chip b--chip--mono">
-                  {t("common.version", { v: a.version })}
-                </span>
-              </div>
-              <Stack g="15" p="25" style={{ flex: 1 }}>
-                <h3 className="c--articleCard_title">
-                  <a href={`?article=${encodeURIComponent(a.id)}&version=${a.version}`}>
-                    {a.title}
-                  </a>
-                </h3>
-                <Text fz="s" c="text-2" className="c--articleCard_desc">
-                  {excerpt(a)}
-                </Text>
-                <Cluster g="10">
-                  <span className="b--chip b--chip--mono">
-                    {topics(a).join(" · ")} {"conditions" in a ? a.conditions.sdkVersion : ""}
-                  </span>
-                </Cluster>
-                <Flex g="15" ai="center" jc="between" style={{ marginBlockStart: "auto" }}>
-                  <Flex g="10" ai="center" style={{ minInlineSize: 0 }}>
-                    <Avatar name={a.sellerEnsName} />
-                    <Text fz="xs" fw="bold" c="text-2" style={{ overflowWrap: "anywhere" }}>
-                      {a.sellerEnsName}
-                    </Text>
-                  </Flex>
-                  <span className="c--price">{formatUsdc(a.priceAtomic)} USDC</span>
-                </Flex>
-              </Stack>
-            </article>
+              </a>
+            </li>
           ))}
-        </AutoColumns>
+        </ul>
       )}
     </Stack>
   );

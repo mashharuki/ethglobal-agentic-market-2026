@@ -6,7 +6,7 @@ import { useI18n } from "../i18n/I18n.tsx";
 import { formatUsdc } from "../receipt/receipt.ts";
 import { VersionHistory } from "../receipt/VersionHistory.tsx";
 import { BuyDialog } from "../ui/BuyDialog.tsx";
-import { Avatar, vars } from "../ui/parts.tsx";
+import { ArticleTitle, Avatar } from "../ui/parts.tsx";
 import { SiteShell } from "../ui/Shell.tsx";
 
 // One article version, as a buyer's AI sees it before paying: the verification conditions, the price,
@@ -69,23 +69,10 @@ export function ArticleDetail({ articleId, version }: { articleId: string; versi
   );
 }
 
-function Fact({
-  i,
-  icon,
-  label,
-  children,
-}: {
-  i: number;
-  icon: string;
-  label: string;
-  children: React.ReactNode;
-}) {
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="c--fact b--card" style={vars({ "--i": i })}>
-      <div className="c--fact_label">
-        <i aria-hidden="true">{icon}</i>
-        {label}
-      </div>
+    <div className="c--fact b--card">
+      <div className="c--fact_label">{label}</div>
       {children}
     </div>
   );
@@ -109,9 +96,11 @@ function Detail({ preview: p }: { preview: Preview }) {
             </span>
             <span className="b--chip b--chip--mono">{t("common.version", { v: p.version })}</span>
           </Cluster>
-          <h1>{p.title}</h1>
+          <h1>
+            <ArticleTitle title={p.title} />
+          </h1>
           <Flex g="15" ai="center" fxw="wrap">
-            <Avatar name={p.sellerEnsName} large />
+            <Avatar name={p.sellerEnsName} />
             <Stack g="5">
               <Text fw="bold">{p.sellerEnsName}</Text>
               <Text fz="xs" c="text-2">
@@ -125,24 +114,24 @@ function Detail({ preview: p }: { preview: Preview }) {
         </Stack>
 
         {"publicPreview" in p ? (
-          <Fact i={0} icon="¶" label={t("detail.preview")}>
+          <Fact label={t("detail.preview")}>
             <Text style={{ whiteSpace: "pre-line" }}>{p.publicPreview.excerpt}</Text>
           </Fact>
         ) : (
           <div className="c--facts">
-            <Fact i={0} icon="◆" label={t("detail.sdk")}>
+            <Fact label={t("detail.sdk")}>
               <Text fw="bold">
                 {p.conditions.sdk}{" "}
                 <span className="b--chip b--chip--mono">{p.conditions.sdkVersion}</span>
               </Text>
             </Fact>
-            <Fact i={1} icon="☁" label={t("detail.environment")}>
+            <Fact label={t("detail.environment")}>
               <Text>{p.conditions.environment}</Text>
             </Fact>
-            <Fact i={2} icon="ƒ" label={t("detail.operation")}>
+            <Fact label={t("detail.operation")}>
               <Text>{p.conditions.operation}</Text>
             </Fact>
-            <Fact i={3} icon="✓" label={t("detail.evidence")}>
+            <Fact label={t("detail.evidence")}>
               <Cluster g="10">
                 {p.conditions.evidenceKinds.map((kind) => (
                   <span key={kind} className="b--chip b--chip--ok">
@@ -151,7 +140,7 @@ function Detail({ preview: p }: { preview: Preview }) {
                 ))}
               </Cluster>
             </Fact>
-            <Fact i={4} icon="⊘" label={t("detail.exclusions")}>
+            <Fact label={t("detail.exclusions")}>
               {p.conditions.exclusions.length === 0 ? (
                 <Text c="text-2">{t("detail.none")}</Text>
               ) : (

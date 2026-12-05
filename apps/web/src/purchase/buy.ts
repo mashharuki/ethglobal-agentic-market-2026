@@ -1,4 +1,5 @@
 import {
+  type BuyDeps,
   type BuyResult,
   buyArticle,
   createApiClient,
@@ -27,6 +28,7 @@ export interface WalletPurchase {
   version: number;
   priceAtomic: string;
   account: { accountId: string; publicKey: string };
+  onPreflight: NonNullable<BuyDeps["onPreflight"]>;
   signHash: (hash: Hex) => Promise<Hex>;
 }
 
@@ -53,6 +55,7 @@ export function buyWithWallet(input: WalletPurchase): Promise<BuyResult> {
         client.register(HEDERA_TESTNET, new ExactHederaScheme(signer));
         return { ok: true };
       },
+      onPreflight: input.onPreflight,
       signPayment: (required) => payments.createPaymentPayload(required),
       encodeSignature: (payload) => payments.encodePaymentSignatureHeader(payload),
       decodePaymentRequired: (response, body) =>

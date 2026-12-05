@@ -19,8 +19,8 @@ export function SiteShell({ active = "other", children }: { active?: Page; child
   return (
     <>
       <header className="c--siteHeader">
-        <Wrapper contentSize="l" px="20">
-          <Flex ai="center" jc="between" g="20" py="15">
+        <Wrapper className="c--wrap" contentSize="l">
+          <div className="c--masthead">
             <a className="c--siteHeader_brand" href="./" aria-label={t("brand.aria")}>
               <img src="/fetchdog-logo.png" alt="" width="40" height="40" />
               <b>FetchDog</b>
@@ -35,23 +35,23 @@ export function SiteShell({ active = "other", children }: { active?: Page; child
             <Flex ai="center" g="15">
               <LangSwitch />
               <a
-                className="b--btn b--btn--primary b--btn--sm"
+                className="b--btn b--btn--sm"
                 href="?author=new"
                 aria-current={active === "author" ? "page" : undefined}
               >
                 {t("nav.post")}
               </a>
             </Flex>
-          </Flex>
+          </div>
         </Wrapper>
       </header>
 
-      <Wrapper contentSize="l" px="20" py="30">
+      <Wrapper className="c--wrap" contentSize="l" py="30">
         <main>{children}</main>
       </Wrapper>
 
       <footer className="c--siteFooter">
-        <Wrapper contentSize="l" px="20" py="25">
+        <Wrapper className="c--wrap" contentSize="l" py="25">
           <Flex g="20" fxw="wrap" jc="between" ai="center">
             <b>FetchDog</b>
             <Text fz="xs">

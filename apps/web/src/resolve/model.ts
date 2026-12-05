@@ -5,7 +5,7 @@ import { type Translate, translatorFor } from "../i18n/translate.ts";
 // signs, each ok, failed or missing. When records are missing, the rows name them instead of
 // showing a half-filled result (US5 AS1, Edge Cases: a name with missing records).
 
-export type RowStatus = "ok" | "fail" | "missing";
+type RowStatus = "ok" | "fail" | "missing";
 
 interface ResolutionRow {
   id: string;

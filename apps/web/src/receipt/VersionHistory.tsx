@@ -2,7 +2,6 @@ import { Flex, Stack, Text } from "lism-css/react";
 import { useEffect, useState } from "react";
 import { config } from "../config.ts";
 import { useI18n } from "../i18n/I18n.tsx";
-import { vars } from "../ui/parts.tsx";
 import { formatUsdc } from "./receipt.ts";
 
 // The versions of one article, newest first, each with its price, the hash of its body and the HCS
@@ -40,11 +39,10 @@ export function VersionHistory({ articleId, current }: { articleId: string; curr
         {rich("ver.lead")}
       </Text>
       <ol className="c--timeline">
-        {versions.map((v, i) => (
+        {versions.map((v) => (
           <li
             key={v.version}
             className={`c--timeline_item${v.version === current ? " c--timeline_item--now" : ""}`}
-            style={vars({ "--i": i })}
           >
             <div className="b--card" style={{ padding: "var(--s20) var(--s25)" }}>
               <Stack g="10">

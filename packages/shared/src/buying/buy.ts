@@ -19,6 +19,14 @@ export interface SpendEntry {
 // Nothing is signed unless every check passes (FR-016); the quote is the order the API fixed
 // before payment, and the price must be exactly the one shown before buying.
 
+export interface PreflightReceipt {
+  ensPayee: string;
+  registryWalletMatches: boolean;
+  quotePayee: string;
+  asset: string;
+  amount: string;
+  ok: boolean;
+}
 export interface BuyDeps {
   api: ApiClient;
   mirror: MirrorClient;
@@ -30,6 +38,7 @@ export interface BuyDeps {
     | { kind: "incomplete"; missing: string[] }
     | { kind: "invalid_name" }
   >;
+  onPreflight?(receipt: PreflightReceipt): void;
   /** Fails with a reason when the buyer's key cannot be used (R-15). Called before signing. */
   checkSigner(): Promise<{ ok: true } | { ok: false; reason: string }>;
   /** Signs a payment for the 402. Called only after every check has passed. */
@@ -106,6 +115,14 @@ export async function buyArticle(deps: BuyDeps, input: BuyInput): Promise<BuyRes
       ).toString(),
     },
   );
+  deps.onPreflight?.({
+    ensPayee: resolved.resolution.payTo.hederaAccountId,
+    registryWalletMatches: resolved.resolution.identity.walletMatchesPayTo,
+    quotePayee: accepted.payTo,
+    asset: accepted.asset,
+    amount: accepted.amount,
+    ok: checks.ok,
+  });
   if (!checks.ok) return stop("a check before signing failed; nothing was signed", checks.failed);
 
   const signed = await deps.signPayment(required);

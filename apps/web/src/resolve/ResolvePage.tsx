@@ -10,16 +10,15 @@ import { createPublicClient, http } from "viem";
 import { sepolia } from "viem/chains";
 import { config } from "../config.ts";
 import { useI18n } from "../i18n/I18n.tsx";
-import { vars } from "../ui/parts.tsx";
+
 import { AskSeller } from "./AskSeller.tsx";
-import { describeResolution, type RowStatus } from "./model.ts";
+import { describeResolution } from "./model.ts";
 
 // Name resolution in the browser, with no login: type a seller's ENS name and see what the buyer
 // sees before it signs. Everything is read from ENS (Sepolia) and the Mirror Node at this moment;
 // nothing is cached or built in (FR-015, FR-023).
 
 const PAYMENT_CHAIN_ID = 296; // Hedera Testnet as an EVM chain id (ENSIP-11 coin type)
-const MARK: Record<RowStatus, string> = { ok: "✓", fail: "✕", missing: "―" };
 const MARK_KEY = {
   ok: "resolve.mark.ok",
   fail: "resolve.mark.fail",
@@ -59,7 +58,7 @@ export function ResolvePage() {
   };
 
   const view = state.kind === "done" ? describeResolution(state.outcome, t) : null;
-  const allOk = view?.rows.every((row) => row.status === "ok") ?? false;
+  const allOk = view?.allOk ?? false;
   return (
     <Stack g="30">
       <div className="c--console">
@@ -134,34 +133,28 @@ export function ResolvePage() {
                     {t("resolve.took", { s: (state.ms / 1000).toFixed(1) })}
                   </span>
                 </div>
-                <Stack g="10">
-                  {view.rows.map((row, i) => (
-                    <div
-                      key={row.id}
-                      className={`c--check c--check--${row.status}`}
-                      style={vars({ "--i": i })}
-                    >
-                      <span className="c--check_mark" title={t(MARK_KEY[row.status])}>
-                        {MARK[row.status]}
-                      </span>
-                      <span className="c--check_label">{row.label}</span>
-                      {row.value !== null && (
-                        <span className="c--check_value">
-                          {row.href === undefined ? (
-                            row.value
-                          ) : (
-                            <a href={row.href} target="_blank" rel="noreferrer noopener">
-                              {row.value}
-                            </a>
-                          )}
-                        </span>
-                      )}
-                      {row.detail !== undefined && (
-                        <span className="c--check_detail">{row.detail}</span>
-                      )}
-                    </div>
-                  ))}
-                </Stack>
+                {view.rows.length > 0 && (
+                  <table className="c--verification">
+                    <tbody>
+                      {view.rows.map((row) => (
+                        <tr key={row.id}>
+                          <th scope="row">{row.label}</th>
+                          <td>
+                            {row.href && row.value ? (
+                              <a href={row.href} target="_blank" rel="noreferrer noopener">
+                                {row.value}
+                              </a>
+                            ) : (
+                              row.value
+                            )}
+                            {row.detail && <small>{row.detail}</small>}
+                          </td>
+                          <td data-status={row.status}>{t(MARK_KEY[row.status])}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
               </Stack>
             )}
           </div>

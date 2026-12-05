@@ -1,14 +1,18 @@
-import { Flex, Stack } from "lism-css/react";
+import { Stack } from "lism-css/react";
 import { useEffect, useState } from "react";
 import { config } from "../config.ts";
 import { useI18n } from "../i18n/I18n.tsx";
-import { vars } from "../ui/parts.tsx";
+import { ArticleTitle } from "../ui/parts.tsx";
+import { formatUsdc } from "./receipt.ts";
 
 // Past product purchases, for the live demo (FR-023): when, which article version, and the
 // transaction to open on HashScan. The API never sends the body, the buyer, a key or a signature.
 
 interface PublicTransaction {
   articleId: string;
+  title?: string;
+  sellerEnsName?: string;
+  priceAtomic?: string;
   version: number;
   transactionId: string;
   consensusTimestamp: string;
@@ -51,31 +55,35 @@ export function PublicTransactions() {
         <div className="c--empty">{t("tx.empty")}</div>
       )}
       {state.kind === "done" && state.list.length > 0 && (
-        <ol className="c--timeline">
-          {state.list.map((tx, i) => (
-            <li key={tx.transactionId} className="c--timeline_item" style={vars({ "--i": i })}>
-              <div className="b--card" style={{ padding: "var(--s20) var(--s25)" }}>
-                <Flex g="15" ai="center" jc="between" fxw="wrap">
-                  <Stack g="5">
-                    <strong>
-                      {tx.articleId}{" "}
-                      <span className="b--chip b--chip--mono">
-                        {t("common.version", { v: tx.version })}
-                      </span>
-                    </strong>
-                    <span style={{ fontSize: "var(--fz--xs)", color: "var(--text-2)" }}>
-                      {formatConsensusTime(tx.consensusTimestamp, dateLocale)}
-                    </span>
-                  </Stack>
-                  <a
-                    className="b--btn b--btn--sm"
-                    href={`${HASHSCAN}/${tx.transactionId}`}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                  >
-                    {t("tx.open")}
-                  </a>
-                </Flex>
+        <ol className="c--ledger">
+          {state.list.map((tx) => (
+            <li key={tx.transactionId}>
+              <div>
+                <time dateTime={new Date(Number(tx.consensusTimestamp) * 1000).toISOString()}>
+                  {formatConsensusTime(tx.consensusTimestamp, dateLocale)}
+                </time>
+                <strong>
+                  <ArticleTitle title={tx.title ?? tx.articleId} />
+                </strong>
+                <span>
+                  {[tx.sellerEnsName, t("common.version", { v: tx.version })]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              </div>
+              <div className="c--ledger_amount">
+                <strong>
+                  {tx.priceAtomic !== undefined
+                    ? formatUsdc(tx.priceAtomic) + " USDC"
+                    : t("tx.unknown")}
+                </strong>
+                <a
+                  href={`${HASHSCAN}/${tx.transactionId}`}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  HashScan ↗
+                </a>
               </div>
             </li>
           ))}

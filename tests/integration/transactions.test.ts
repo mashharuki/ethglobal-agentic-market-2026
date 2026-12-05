@@ -86,6 +86,17 @@ describe("GET /api/transactions", () => {
     });
   });
 
+  it("shows the title and price of the purchased version after a new version goes on sale", async () => {
+    await addEntitlement(TX1, "0.0.5005", "2026-12-05T01:35:45.000Z");
+    await db
+      .prepare(`INSERT INTO article_versions (article_id,version,title,preview_json,price_atomic,body_sha256,body_r2_key,hcs_topic_id,hcs_sequence,state)
+      SELECT article_id,2,'revised',preview_json,'50000',body_sha256,'v2.md',hcs_topic_id,2,state FROM article_versions WHERE article_id='a1' AND version=1`)
+      .run();
+    expect(await (await app.request("/api/transactions", {}, env())).json()).toMatchObject([
+      { title: "t", version: 1, priceAtomic: "10000" },
+    ]);
+  });
+
   it("never exposes the body, a key, a signature or who bought", async () => {
     await addEntitlement(TX1, "0.0.5005", "2026-12-05T01:35:45.000Z");
     const text = await (await app.request("/api/transactions", {}, env())).text();

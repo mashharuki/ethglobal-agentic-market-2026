@@ -276,7 +276,7 @@ function AuthorApp() {
                     <>
                       <Flex g="20" ai="center" jc="between" fxw="wrap">
                         <Flex g="15" ai="center">
-                          <Avatar name={me.sellerEnsName ?? me.authorId} large />
+                          <Avatar name={me.sellerEnsName ?? me.authorId} />
                           <Stack g="5">
                             <Text fw="bold" fz="l">
                               {me.sellerEnsName}
