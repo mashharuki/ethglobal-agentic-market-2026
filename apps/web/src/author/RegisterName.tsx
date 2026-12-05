@@ -1,4 +1,4 @@
-import { authorLabel, registrationConsent } from "@fetchdog/shared";
+import { authorFeeConsent, authorLabel, registrationConsent } from "@fetchdog/shared";
 import { useWallets } from "@privy-io/react-auth";
 import { useEffect, useRef, useState } from "react";
 import { type Address, type Hex, toHex } from "viem";
@@ -87,6 +87,29 @@ export function RegisterName({ author, call, reload }: Props) {
           async (hash) => {
             return (await provider.request({ method: "secp256k1_sign", params: [hash] })) as Hex;
           },
+          async () => {
+            const walletAddress = wallet.address;
+            const signature = await provider.request({
+              method: "personal_sign",
+              params: [
+                toHex(authorFeeConsent(author, parsed.data + ".fetchdog.eth", walletAddress)),
+                walletAddress,
+              ],
+            });
+            const body = JSON.stringify({
+              action: "sponsor",
+              label: parsed.data,
+              wallet: walletAddress,
+              signature,
+            });
+            for (let poll = 0; poll < 20; poll++) {
+              const result = await call(path, { method: "POST", body });
+              if (result.status === 200) return;
+              if (result.status !== 202) throw Error("sponsor_unavailable");
+              await new Promise((resolve) => setTimeout(resolve, 2000));
+            }
+            throw Error("sponsor_unavailable");
+          },
         ),
       );
       const signature = await provider.request({
@@ -105,7 +128,9 @@ export function RegisterName({ author, call, reload }: Props) {
     } catch (e) {
       setError(
         e instanceof Error &&
-          ["name_taken", "issuer_unavailable", "identity_mismatch", "no_hbar"].includes(e.message)
+          ["name_taken", "issuer_unavailable", "identity_mismatch", "sponsor_unavailable"].includes(
+            e.message,
+          )
           ? e.message
           : "failed",
       );
@@ -180,8 +205,8 @@ export function RegisterName({ author, call, reload }: Props) {
       {error && (
         <p role="alert">
           {t(
-            error === "no_hbar"
-              ? "register.fund"
+            error === "sponsor_unavailable"
+              ? "register.sponsorRetry"
               : error === "name_taken"
                 ? "register.taken"
                 : error === "issuer_unavailable"

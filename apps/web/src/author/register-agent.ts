@@ -1,4 +1,4 @@
-import { authorAgentUri, HEDERA_TESTNET_ERC8004_REGISTRY } from "@fetchdog/shared";
+import { authorAgentUri, authorFeeTarget, HEDERA_TESTNET_ERC8004_REGISTRY } from "@fetchdog/shared";
 import {
   type Address,
   createPublicClient,
@@ -36,6 +36,7 @@ export async function registerAgent(
   name: string,
   address: Address,
   sign: (hash: Hex) => Promise<Hex>,
+  sponsorFees: () => Promise<void>,
 ) {
   const client = createPublicClient({
     chain: hederaTestnet,
@@ -45,9 +46,12 @@ export async function registerAgent(
   const key = JSON.stringify(["fetchdog-registration", 296, author, address.toLowerCase(), name]);
   const saved: Journal = JSON.parse(localStorage.getItem(key) ?? "{}");
   const save = () => localStorage.setItem(key, JSON.stringify(saved));
+  let feesChecked = false;
   async function submit(data: Hex) {
     if (!saved.raw) {
-      if ((await client.getBalance({ address })) === 0n) throw Error("no_hbar");
+      if (!feesChecked && (await client.getBalance({ address })) < authorFeeTarget)
+        await sponsorFees();
+      feesChecked = true;
       const [nonce, gasPrice, gas] = await Promise.all([
         client.getTransactionCount({ address, blockTag: "pending" }),
         client.getGasPrice(),

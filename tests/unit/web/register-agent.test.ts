@@ -43,6 +43,10 @@ it("recovers a Hedera identity after a lost RPC response using the same signed t
   const author = "did:privy:local",
     name = "writer.fetchdog.eth";
   const sign = vi.fn((hash: Hex) => account.sign({ hash }));
+  const sponsorFees = vi.fn(async () => {
+    rpc.getBalance.mockResolvedValue(5n * 10n ** 18n);
+  });
+  rpc.getBalance.mockResolvedValue(0n);
   const submitted = new Map<Hex, Hex>();
   rpc.getTransactionCount.mockImplementation(() => submitted.size);
   rpc.getTransaction.mockImplementation(({ hash }) => {
@@ -75,9 +79,12 @@ it("recovers a Hedera identity after a lost RPC response using the same signed t
   rpc.readContract.mockImplementation(() =>
     submitted.size === 2 ? authorAgentUri(author, name, "71") : authorAgentUri(author, name),
   );
-  await expect(registerAgent(author, name, account.address, sign)).rejects.toThrow("response lost");
-  expect(await registerAgent(author, name, account.address, sign)).toBe("71");
-  expect(await registerAgent(author, name, account.address, sign)).toBe("71");
+  await expect(registerAgent(author, name, account.address, sign, sponsorFees)).rejects.toThrow(
+    "response lost",
+  );
+  expect(await registerAgent(author, name, account.address, sign, sponsorFees)).toBe("71");
+  expect(await registerAgent(author, name, account.address, sign, sponsorFees)).toBe("71");
   expect(sign).toHaveBeenCalledTimes(2);
+  expect(sponsorFees).toHaveBeenCalledTimes(1);
   expect(submitted.size).toBe(2);
 });

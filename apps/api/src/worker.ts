@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { articleRoutes } from "./articles/routes";
 import type { AuthorVerifier } from "./auth/author";
+import { createFeeSponsor, type FeeSponsor, resumeFeeGrants } from "./authors/fee-sponsor";
 import { configuredIssuer, type Issuer } from "./authors/issuer";
 import { advanceRegistration } from "./authors/registration";
 import { authorRoutes } from "./authors/routes";
@@ -20,9 +21,10 @@ const X402_RESPONSE_HEADERS = ["PAYMENT-REQUIRED", "PAYMENT-RESPONSE"];
 export interface AppOptions {
   verifyAuthor?: AuthorVerifier;
   issuer?: Issuer;
+  feeSponsor?: FeeSponsor;
 }
 
-export function createApp({ verifyAuthor, issuer }: AppOptions = {}): Hono<Env> {
+export function createApp({ verifyAuthor, issuer, feeSponsor }: AppOptions = {}): Hono<Env> {
   const app = new Hono<Env>();
 
   app.use("*", async (c, next) => {
@@ -56,7 +58,7 @@ export function createApp({ verifyAuthor, issuer }: AppOptions = {}): Hono<Env> 
 
   app.get("/health", (c) => c.json({ ok: true }));
   app.route("/api/redeem", receiptRoutes());
-  app.route("/api/me", authorRoutes({ verifyAuthor, issuer }));
+  app.route("/api/me", authorRoutes({ verifyAuthor, issuer, feeSponsor }));
   app.route("/api/transactions", transactionRoutes());
   app.route("/api/articles", articleRoutes({ servers: createPaymentServers(), verifyAuthor }));
 
@@ -72,6 +74,11 @@ export function createApp({ verifyAuthor, issuer }: AppOptions = {}): Hono<Env> 
 const app = createApp();
 export default Object.assign(app, {
   async scheduled(_event: ScheduledController, env: CloudflareBindings) {
+    const sponsor = createFeeSponsor(env);
+    if (sponsor)
+      await resumeFeeGrants(env.DB, sponsor).catch(() =>
+        console.warn("Author fee grant will retry"),
+      );
     const service = configuredIssuer(env);
     if (!service) return;
     const { results } = await env.DB.prepare(

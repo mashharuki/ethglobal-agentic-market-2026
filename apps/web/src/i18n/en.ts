@@ -4,11 +4,12 @@ import type { MessageKey } from "./ja.ts";
 
 export const en: Record<MessageKey, string> = {
   "register.wallet": "Preparing your receiving wallet…",
-  "register.fund": "Fund the wallet shown above with Hedera Testnet HBAR, then try again.",
+  "register.sponsorRetry":
+    "FetchDog could not prepare your registration fees. Please try again shortly.",
   "register.title": "Register your author name",
   "register.label": "Choose a name",
   "register.note":
-    "AI uses this name to verify the author and payee. Fund the wallet shown with Hedera Testnet HBAR for two identity transactions. FetchDog covers ENS issuance.",
+    "AI uses this name to verify the author and payee. FetchDog provides the initial registration fees. Sign with the wallet shown below.",
   "register.submit": "Issue author name",
   "register.signing": "Registering seller identity…",
   "register.retry": "Check registration",
@@ -21,7 +22,7 @@ export const en: Record<MessageKey, string> = {
   "register.taken": "This name is taken. Choose another.",
   "register.off": "Name issuance is currently unavailable.",
   "register.sync": "The identity and payee are not yet confirmed. Retry with the same name.",
-  "register.failed": "Check your wallet’s test HBAR and signature, then retry.",
+  "register.failed": "Check the signature in your wallet, then retry.",
   "meta.title": "FetchDog — the AI pays the developer who tested it",
   "meta.description":
     "Stop selling tech knowledge for nothing. Before it buys an article, an AI checks whether it fits your code, and pays the person who tested it only when it does.",

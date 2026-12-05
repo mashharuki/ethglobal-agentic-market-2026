@@ -4,12 +4,12 @@
 
 export const ja = {
   "register.wallet": "受取ウォレットを準備しています…",
-  "register.fund":
-    "表示された受取ウォレットにHedera TestnetのHBARを入金してから、もう一度押してください。",
+  "register.sponsorRetry":
+    "FetchDogが登録手数料を準備できませんでした。少し待ってから再試行してください。",
   "register.title": "著者名を登録",
   "register.label": "希望する名前",
   "register.note":
-    "この名前からAIが著者と受取先を確認します。表示のウォレットにHedera TestnetのHBARが必要です。販売者IDの取引2件を署名すると、ENS発行は運営が負担します。",
+    "この名前からAIが著者と受取先を確認します。初回の登録手数料はFetchDogが用意します。表示されたウォレットで署名してください。",
   "register.submit": "著者名を発行する",
   "register.signing": "販売者IDを登録中…",
   "register.retry": "状態を確認",
@@ -22,8 +22,7 @@ export const ja = {
   "register.taken": "この名前は使用済みです。別の名前を入力してください。",
   "register.off": "現在、発行サービスの準備中です。",
   "register.sync": "販売者IDと受取口座をまだ確認できません。同じ名前で再試行してください。",
-  "register.failed":
-    "登録を続けられませんでした。ウォレットのテストHBARと署名を確認し、再試行してください。",
+  "register.failed": "登録を続けられませんでした。ウォレットの署名を確認し、再試行してください。",
   "meta.title": "FetchDog — その一行を確かめた人に、AI が払う",
   "meta.description":
     "技術ブログの「安売り」をやめたい。AI が記事を買う前に、自分のコードに当てはまるかを確かめて、当てはまるときだけ、試した人に払います。",

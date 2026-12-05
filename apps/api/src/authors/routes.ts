@@ -12,6 +12,7 @@ import {
 } from "../storage/d1";
 import { getBody } from "../storage/r2";
 import { checkAuthorAssociation } from "./check";
+import { createFeeSponsor, type FeeSponsor, sponsorRegistration } from "./fee-sponsor";
 import { configuredIssuer, type Issuer } from "./issuer";
 import { advanceRegistration, holdName, registrationFor, startRegistration } from "./registration";
 
@@ -24,9 +25,11 @@ type Env = { Bindings: CloudflareBindings; Variables: { config: AppConfig; reque
 export function authorRoutes({
   verifyAuthor,
   issuer,
+  feeSponsor,
 }: {
   verifyAuthor?: AuthorVerifier | undefined;
   issuer?: Issuer | undefined;
+  feeSponsor?: FeeSponsor | undefined;
 }) {
   const routes = new Hono<Env>();
   const session = (c: Context<Env>) =>
@@ -78,6 +81,11 @@ export function authorRoutes({
       return c.json({ stage: "new", available: !taken && (await service.available(name)) });
     }
     const body = await c.req.json().catch(() => null);
+    if (body?.action === "sponsor") {
+      const sponsor = feeSponsor ?? createFeeSponsor(c.env);
+      const result = await sponsorRegistration(c.env.DB, sponsor, who.authorId, body);
+      return c.json(result.body, result.code);
+    }
     if (body?.action === "reserve") {
       const result = await holdName(c.env.DB, service, who.authorId, body.label);
       return c.json(result.body, result.code);

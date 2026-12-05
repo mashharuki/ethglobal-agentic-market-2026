@@ -2,6 +2,8 @@ import { DatabaseSync } from "node:sqlite";
 import migration from "../../../apps/api/migrations/0001_init.sql?raw";
 import registrationMigration from "../../../apps/api/migrations/0002_author_registration.sql?raw";
 
+import feeMigration from "../../../apps/api/migrations/0003_author_fee_grants.sql?raw";
+
 // A small D1 look-alike over a real in-memory SQLite database that has the real migration
 // applied, so constraints (unique indexes, CHECKs, foreign keys) behave as they do in D1.
 
@@ -35,6 +37,7 @@ export function createFakeD1(): D1Database {
   db.exec("PRAGMA foreign_keys = ON");
   db.exec(migration);
   db.exec(registrationMigration);
+  db.exec(feeMigration);
   const fake = {
     prepare: (sql: string) => new Statement(db, sql),
     async batch(statements: Statement[]) {
