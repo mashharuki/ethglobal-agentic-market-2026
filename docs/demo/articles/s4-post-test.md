@@ -5,7 +5,8 @@
 **注意（先に読む）**
 
 - 記事の全文は、私の側では原文のまま取得できなかった（取得できたのは、見出し・タグ・コードの断片と要約）。**「本文」欄は、記事の Markdown をそのまま貼る**（手順は下の「本文の用意」）。
-- 値のうち、**記事の本文から確認できたものだけ**を書いた。確認できていない項目は **【要確認】** と印を付けた。推測では埋めていない。
+- 値のうち、**記事とサンプルのリポジトリから確認できたものだけ**を書いた。確認できていない項目は **【要確認】** と印を付けた。推測では埋めていない。
+- SDK と版の出どころ：サンプルのリポジトリ <https://github.com/mashharuki/agentcore-payments-sample2>（MIT）の `package.json`（`apps/cdk`、`apps/x402/server`、`packages/shared`）。**`^` の範囲指定で、ロックファイル（実際に入った版）は読んでいない**。Privy は npm のパッケージではなく、git サブモジュール（`privy-io/aws-agentcore-sdk`、c667b22）で使われている。
 - 公開してよい内容かを、投稿の前に確かめる（App ID・シークレット・メールアドレスなど、記事に載っている値が、ダミーであること）。
 
 ## 入力欄と値（上から順に）
@@ -13,8 +14,8 @@
 | 欄（画面の表示） | 入れる値 |
 |---|---|
 | 題名 | `Amazon Bedrock AgentCore payments と Privyで体験するx402！！` |
-| 対象 SDK（例：@bloxchain/sdk） | 【要確認】記事のコードが使う、AgentCore payments の SDK のパッケージ名（記事の `package.json` か import 文を見る）。仮に書くなら `Amazon Bedrock AgentCore payments`（サービス名） |
-| 対象 SDK の版（例：2.0.2） | 【要確認】記事の `package.json` に書かれた版。分からなければ、`2026-09 時点（GA）` のように、確かめた日付で書く |
+| 対象 SDK（例：@bloxchain/sdk） | `@aws-sdk/client-bedrock-agentcore`（AgentCore Payments の `ProcessPayment`）と `@x402/core`・`@x402/hono`・`@x402/evm` |
+| 対象 SDK の版（例：2.0.2） | `@aws-sdk/client-bedrock-agentcore ^3.1115.0`、`@x402/* ^2.23.0` |
 | 環境（例：Ethereum Sepolia） | `Base Sepolia（eip155:84532）。ウォレットは Privy（Wallet Provider）、デプロイは AWS CDK` |
 | 対象の操作（メソッドと引数の形） | `AgentCore payments 経由で、x402 のリソース（GET /weather、0.01 USDC）の 402 に支払って取得する（Claude Code から、MCP のツール get_weather）` |
 | 証拠の種類（1 行に 1 つ） | 下の 3 行 |
