@@ -1,28 +1,35 @@
 import { Stack, Text } from "lism-css/react";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n/I18n.tsx";
+import { formatUsdc } from "../receipt/receipt.ts";
 
-// The "buy" popup. The buyer in this product is an AI: the popup shows the steps and a sentence to
-// give the buyer's AI (Claude Code or Codex) with the buyer MCP registered, which is the purchase
-// path that runs on the public network. A purchase from this screen with a wallet is not built yet,
-// and the popup says so.
+// The "buy" popup. Two ways to buy: with a wallet right here (a Privy wallet signs the x402 payment),
+// or by giving the buyer's AI (Claude Code or Codex with the buyer MCP) a sentence. The wallet part
+// is loaded only when the popup opens, because it brings Privy and the Hedera SDK with it.
+
+const WalletBuy = lazy(() => import("../purchase/WalletBuy.tsx"));
 
 export function BuyDialog({
   open,
   onClose,
   articleId,
   version,
-  price,
+  title,
+  sellerEnsName,
+  priceAtomic,
 }: {
   open: boolean;
   onClose: () => void;
   articleId: string;
   version: number;
-  price: string;
+  title: string;
+  sellerEnsName: string;
+  priceAtomic: string;
 }) {
   const { t } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
   const [copied, setCopied] = useState(false);
+  const price = formatUsdc(priceAtomic);
   const prompt = t("buy.dialog.prompt", { id: articleId, v: version, price });
 
   useEffect(() => {
@@ -44,28 +51,42 @@ export function BuyDialog({
 
   return (
     <dialog ref={dialog} className="c--dialog" onClose={onClose} aria-labelledby="buy-title">
-      <Stack g="20" p="35">
+      <Stack g="25" p="35">
         <h2 id="buy-title" style={{ fontSize: "var(--fz--xl)" }}>
-          {t("buy.dialog.title")}
+          {t("wallet.title")}
         </h2>
-        <Text fz="s" c="text-2">
-          {t("buy.dialog.lead", { price })}
-        </Text>
-        <ol className="c--steps">
-          <li>{t("buy.dialog.step1")}</li>
-          <li>{t("buy.dialog.step2")}</li>
-        </ol>
-        <pre className="c--dialog_prompt">{prompt}</pre>
-        <ol className="c--steps" style={{ counterReset: "step 2" }}>
-          <li>{t("buy.dialog.step3")}</li>
-        </ol>
+        {open && (
+          <Suspense fallback={<Text>{t("wallet.loading")}</Text>}>
+            <WalletBuy
+              articleId={articleId}
+              version={version}
+              title={title}
+              sellerEnsName={sellerEnsName}
+              priceAtomic={priceAtomic}
+            />
+          </Suspense>
+        )}
+
+        <details className="c--dialog_ai">
+          <summary>{t("buy.dialog.or")}</summary>
+          <Stack g="15" style={{ marginBlockStart: "var(--s15)" }}>
+            <Text fz="s" c="text-2">
+              {t("buy.dialog.lead", { price })}
+            </Text>
+            <ol className="c--steps">
+              <li>{t("buy.dialog.step1")}</li>
+              <li>{t("buy.dialog.step2")}</li>
+            </ol>
+            <pre className="c--dialog_prompt">{prompt}</pre>
+            <div className="c--dialog_actions">
+              <button type="button" className="b--btn b--btn--sm" onClick={copy}>
+                {copied ? t("buy.dialog.copied") : t("buy.dialog.copy")}
+              </button>
+            </div>
+          </Stack>
+        </details>
+
         <div className="c--dialog_actions">
-          <button type="button" className="b--btn b--btn--primary" onClick={copy}>
-            {copied ? t("buy.dialog.copied") : t("buy.dialog.copy")}
-          </button>
-          <button type="button" className="b--btn" disabled title={t("buy.dialog.walletSoon")}>
-            {t("buy.dialog.wallet")} · {t("buy.dialog.walletSoon")}
-          </button>
           <button type="button" className="b--btn b--btn--ghost" onClick={onClose}>
             {t("buy.dialog.close")}
           </button>

@@ -134,7 +134,7 @@ export const en: Record<MessageKey, string> = {
   "buy.s3": "Only when it buys, it checks where to pay in 3 items before signing",
   "buy.s4": "The quotable line comes back with the version and the transaction",
   "buy.button": "Buy this article",
-  "buy.dialog.title": "Let your AI buy it",
+
   "buy.dialog.lead":
     "Your AI is the buyer. Show it your error and code; it compares them with the verification conditions and decides: buy, ask one question, or skip. Only when it buys does it check where to pay before signing, pay {price} test USDC to the author, and get the body.",
   "buy.dialog.step1":
@@ -147,8 +147,39 @@ export const en: Record<MessageKey, string> = {
   "buy.dialog.copy": "Copy the text",
   "buy.dialog.copied": "Copied",
   "buy.dialog.close": "Close",
-  "buy.dialog.wallet": "Buy from this screen with a wallet (HashPack)",
-  "buy.dialog.walletSoon": "coming soon",
+  "buy.dialog.or": "Or let the buyer's AI buy it",
+  "wallet.title": "Buy with a wallet (Privy)",
+  "wallet.lead":
+    "Log in with your email to get a wallet of your own. It signs, pays the author with x402, and you read the body. Before signing, the page checks where the money goes with ENS and the registry.",
+  "wallet.notConfigured": "Buying with a wallet is not set up yet (VITE_PRIVY_APP_ID).",
+  "wallet.login": "Log in with email to buy",
+  "wallet.logout": "Log out",
+  "wallet.loading": "Loading…",
+  "wallet.address": "Your wallet address (Hedera Testnet)",
+  "wallet.copy": "Copy",
+  "wallet.copied": "Copied",
+  "wallet.refresh": "Refresh",
+  "wallet.state.no_account":
+    "This account does not exist on Hedera yet. Send some testnet HBAR (for fees) to the address above.",
+  "wallet.state.no_key":
+    "The account exists, but it has not signed anything yet, so its key is not published. It can buy once it has made a first transaction (such as associating USDC).",
+  "wallet.state.unsupported_key": "This account's key is not ECDSA, so it cannot be used.",
+  "wallet.state.mirror_unavailable": "Cannot reach the Mirror Node. Please refresh in a moment.",
+  "wallet.state.no_token":
+    "This account has no test USDC. Send test USDC (Hedera Testnet) to the address above (the Circle faucet works).",
+  "wallet.state.low": "Not enough test USDC (balance {balance}, price {price}).",
+  "wallet.state.ready": "Ready. Account {id}, test USDC balance {balance}.",
+  "wallet.state.tokenUnknown": "Could not read the payment asset from ENS.",
+  "wallet.buy": "Buy for {price} test USDC",
+  "wallet.buying": "Checking, signing and paying…",
+  "wallet.stopped": "The purchase was not completed: {reason}",
+  "wallet.done": "Purchased",
+  "wallet.quote": "Quotable line",
+  "wallet.citationOk": "✓ The body's hash matches the HCS record",
+  "wallet.citationNg": "! Could not match the body's hash with the HCS record",
+  "wallet.receipt": "Open the receipt",
+  "wallet.tx": "View on HashScan ↗",
+  "wallet.body": "Body",
 
   "ver.title": "Version history",
   "ver.lead":

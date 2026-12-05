@@ -133,7 +133,7 @@ export const ja = {
   "buy.s3": "買うときだけ、署名の前に払い先を 3 項目で確かめます",
   "buy.s4": "引用できる一行が、版・取引とともに返ります",
   "buy.button": "この記事を買う",
-  "buy.dialog.title": "AI に買ってもらう",
+
   "buy.dialog.lead":
     "この記事を買うのは、あなたの AI です。手元のエラーとコードを AI に見せると、検証条件と見比べて、買う・聞き返す・見送るを決めます。買うときだけ、署名の前に払い先を確かめて、{price} テスト USDC を著者に払い、本文を受け取ります。",
   "buy.dialog.step1":
@@ -146,8 +146,40 @@ export const ja = {
   "buy.dialog.copy": "文をコピー",
   "buy.dialog.copied": "コピーしました",
   "buy.dialog.close": "閉じる",
-  "buy.dialog.wallet": "ウォレット（HashPack）でこの画面から買う",
-  "buy.dialog.walletSoon": "準備中",
+  "buy.dialog.or": "または、買い手の AI に買ってもらう",
+  "wallet.title": "ウォレットで買う（Privy）",
+  "wallet.lead":
+    "メールでログインすると、あなた専用のウォレットができます。そのウォレットで署名して、x402 で著者に払い、本文を読みます。署名の前に、払い先を ENS と登録簿で確かめます。",
+  "wallet.notConfigured": "ウォレットでの購入は、まだ設定されていません（VITE_PRIVY_APP_ID）。",
+  "wallet.login": "メールでログインして買う",
+  "wallet.logout": "ログアウト",
+  "wallet.loading": "読み込み中…",
+  "wallet.address": "あなたのウォレットのアドレス（Hedera Testnet）",
+  "wallet.copy": "コピー",
+  "wallet.copied": "コピーしました",
+  "wallet.refresh": "状態を更新",
+  "wallet.state.no_account":
+    "この口座は、まだ Hedera にありません。上のアドレスに、手数料用の HBAR（テストネット）を送ってください。",
+  "wallet.state.no_key":
+    "口座はありますが、まだ一度も署名していないため、鍵が公開されていません。この口座で最初の取引を 1 回行うと（USDC の関連付けなど）、買えるようになります。",
+  "wallet.state.unsupported_key": "この口座の鍵は ECDSA ではないため、使えません。",
+  "wallet.state.mirror_unavailable":
+    "Mirror Node に接続できません。しばらくしてから、状態を更新してください。",
+  "wallet.state.no_token":
+    "この口座には、テスト USDC がありません。上のアドレスに、テスト USDC（Hedera Testnet）を送ってください（Circle の蛇口が使えます）。",
+  "wallet.state.low": "テスト USDC が足りません（残高 {balance}、価格 {price}）。",
+  "wallet.state.ready": "準備できています。口座 {id}、テスト USDC の残高 {balance}。",
+  "wallet.state.tokenUnknown": "払い先の資産を、ENS から読めませんでした。",
+  "wallet.buy": "{price} テスト USDC で買う",
+  "wallet.buying": "確認して、署名して、支払い中…",
+  "wallet.stopped": "購入を完了できませんでした：{reason}",
+  "wallet.done": "購入できました",
+  "wallet.quote": "引用できる一行",
+  "wallet.citationOk": "✓ 本文のハッシュが、HCS の記録と一致しています",
+  "wallet.citationNg": "! 本文のハッシュを、HCS の記録と照合できませんでした",
+  "wallet.receipt": "購入記録を開く",
+  "wallet.tx": "取引を HashScan で見る ↗",
+  "wallet.body": "本文",
 
   "ver.title": "版の履歴",
   "ver.lead":

@@ -1342,7 +1342,7 @@
 @layer lism-custom {
   /* ---------- the buy popup ---------- */
   .c--dialog {
-    inline-size: min(92vw, var(--sz--s));
+    inline-size: min(92vw, var(--sz--m));
     max-block-size: 90vh;
     padding: 0;
     border: 1px solid var(--divider);
@@ -1376,5 +1376,14 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--s10);
+  }
+}
+
+@layer lism-custom {
+  .c--dialog_ai summary {
+    cursor: pointer;
+    font-size: var(--fz--s);
+    font-weight: var(--fw--bold);
+    color: var(--text-2);
   }
 }

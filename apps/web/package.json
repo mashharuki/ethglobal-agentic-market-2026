@@ -11,7 +11,10 @@
   },
   "dependencies": {
     "@fetchdog/shared": "workspace:*",
+    "@hiero-ledger/sdk": "2.90.1",
     "@privy-io/react-auth": "3.52.2",
+    "@x402/core": "2.33.0",
+    "@x402/hedera": "2.33.0",
     "lism-css": "1.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

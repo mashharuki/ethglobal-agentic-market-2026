@@ -234,7 +234,9 @@ function Detail({ preview: p }: { preview: Preview }) {
               onClose={() => setBuying(false)}
               articleId={p.id}
               version={p.version}
-              price={formatUsdc(p.priceAtomic)}
+              title={p.title}
+              sellerEnsName={p.sellerEnsName}
+              priceAtomic={p.priceAtomic}
             />
           </Stack>
         </aside>
