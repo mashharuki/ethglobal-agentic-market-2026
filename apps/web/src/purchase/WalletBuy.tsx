@@ -16,6 +16,7 @@ import { useI18n } from "../i18n/I18n.tsx";
 import { Markdown } from "../markdown/Markdown.tsx";
 import { formatUsdc, HASHSCAN } from "../receipt/receipt.ts";
 import { type BuyerAccount, inspectBuyerAccount } from "./account.ts";
+import { associateWithWallet, recoverWalletPublicKey } from "./activate.ts";
 import { buyWithWallet } from "./buy.ts";
 
 // Buying from the page with a Privy embedded wallet: log in, see the account behind the wallet, and
@@ -79,6 +80,9 @@ function WalletBuyInner(props: WalletBuyProps) {
   const [account, setAccount] = useState<BuyerAccount | null>(null);
   const [flow, setFlow] = useState<Flow>({ kind: "idle" });
   const [copied, setCopied] = useState(false);
+  const [activation, setActivation] = useState<
+    { kind: "idle" } | { kind: "working" } | { kind: "sent" } | { kind: "failed"; reason: string }
+  >({ kind: "idle" });
 
   // The payment asset comes from the seller's ENS name, not from a value built into the page.
   useEffect(() => {
@@ -150,6 +154,28 @@ function WalletBuyInner(props: WalletBuyProps) {
       } else setFlow({ kind: "done", result });
     } catch (error) {
       setFlow({ kind: "stopped", reason: error instanceof Error ? error.message : String(error) });
+    }
+  };
+
+  // The account's first transaction: it publishes the key. The wallet signs, the page sends.
+  const activate = async () => {
+    if (address === undefined || !tokenId || account === null) return;
+    if (account.kind !== "no_key" && account.kind !== "ready") return;
+    setActivation({ kind: "working" });
+    try {
+      const publicKey =
+        account.kind === "ready"
+          ? account.publicKey
+          : await recoverWalletPublicKey(address, signHash);
+      await associateWithWallet({ accountId: account.accountId, tokenId, publicKey, signHash });
+      setActivation({ kind: "sent" });
+      // The Mirror Node shows the new key and the association a few seconds later.
+      window.setTimeout(() => void refresh(), 4000);
+    } catch (error) {
+      setActivation({
+        kind: "failed",
+        reason: error instanceof Error ? error.message : String(error),
+      });
     }
   };
 
@@ -236,6 +262,11 @@ function WalletBuyInner(props: WalletBuyProps) {
       };
     }
   }
+  // A key that is not published yet, or a payment token that is not associated: one transaction fixes both.
+  const needsActivation =
+    !!tokenId &&
+    account !== null &&
+    (account.kind === "no_key" || (account.kind === "ready" && !account.associated));
   const canBuy = status?.tone === "ok" && flow.kind !== "buying";
 
   return (
@@ -257,6 +288,25 @@ function WalletBuyInner(props: WalletBuyProps) {
         <div className={`c--notice${status.tone === "ok" ? " c--notice--soft" : ""}`}>
           {status.text}
         </div>
+      )}
+      {needsActivation && (
+        <div className="c--dialog_actions">
+          <button
+            type="button"
+            className="b--btn b--btn--primary"
+            disabled={activation.kind === "working" || activation.kind === "sent"}
+            onClick={activate}
+          >
+            {activation.kind === "working" ? <span className="c--spin" /> : null}
+            {activation.kind === "working" ? t("wallet.activating") : t("wallet.activate")}
+          </button>
+        </div>
+      )}
+      {activation.kind === "sent" && (
+        <div className="c--notice c--notice--soft">{t("wallet.activated")}</div>
+      )}
+      {activation.kind === "failed" && (
+        <div className="c--notice">{t("wallet.activateFailed", { reason: activation.reason })}</div>
       )}
       {flow.kind === "stopped" && (
         <div className="c--notice">{t("wallet.stopped", { reason: flow.reason })}</div>

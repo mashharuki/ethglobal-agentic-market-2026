@@ -159,10 +159,14 @@ export const en: Record<MessageKey, string> = {
   "wallet.copy": "Copy",
   "wallet.copied": "Copied",
   "wallet.refresh": "Refresh",
+  "wallet.activate": "Activate the account (associate USDC)",
+  "wallet.activating": "Signing and sending…",
+  "wallet.activated": "Sent the association. Waiting for it to show up (a few seconds).",
+  "wallet.activateFailed": "The association failed: {reason}",
   "wallet.state.no_account":
     "This account does not exist on Hedera yet. Send some testnet HBAR (for fees) to the address above.",
   "wallet.state.no_key":
-    "The account exists, but it has not signed anything yet, so its key is not published. It can buy once it has made a first transaction (such as associating USDC).",
+    "The account exists, but it has not signed anything yet, so its key is not published. Send the USDC association with the button below: it publishes the key and the account can buy (it costs a little HBAR in fees).",
   "wallet.state.unsupported_key": "This account's key is not ECDSA, so it cannot be used.",
   "wallet.state.mirror_unavailable": "Cannot reach the Mirror Node. Please refresh in a moment.",
   "wallet.state.no_token":

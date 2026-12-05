@@ -158,10 +158,14 @@ export const ja = {
   "wallet.copy": "コピー",
   "wallet.copied": "コピーしました",
   "wallet.refresh": "状態を更新",
+  "wallet.activate": "口座を有効にする（USDC を関連付ける）",
+  "wallet.activating": "署名して、送信中…",
+  "wallet.activated": "関連付けの取引を送りました。反映を待っています（数秒）。",
+  "wallet.activateFailed": "関連付けに失敗しました：{reason}",
   "wallet.state.no_account":
     "この口座は、まだ Hedera にありません。上のアドレスに、手数料用の HBAR（テストネット）を送ってください。",
   "wallet.state.no_key":
-    "口座はありますが、まだ一度も署名していないため、鍵が公開されていません。この口座で最初の取引を 1 回行うと（USDC の関連付けなど）、買えるようになります。",
+    "口座はありますが、まだ一度も署名していないため、鍵が公開されていません。下のボタンで、USDC の関連付けの取引を送ると、鍵が公開されて、買えるようになります（手数料に、少額の HBAR を使います）。",
   "wallet.state.unsupported_key": "この口座の鍵は ECDSA ではないため、使えません。",
   "wallet.state.mirror_unavailable":
     "Mirror Node に接続できません。しばらくしてから、状態を更新してください。",
