@@ -9,6 +9,7 @@ import {
   createMirrorClient,
   encodeVersionRecord,
   type SellerResolution,
+  verifyPurchase,
 } from "../../packages/shared/src/index";
 import { createFakeD1, createFakeR2 } from "../unit/api/d1-fake";
 import { createStubFacilitator, type StubFacilitator } from "./stub-facilitator";
@@ -259,4 +260,49 @@ describe("buyArticle", () => {
     expect(again).toMatchObject({ stopped: true });
     expect(facilitator.settlements).toHaveLength(1);
   });
+});
+
+it("buys an ordinary Markdown version and verifies a reader-selected line from it", async () => {
+  const free = "I used the payment provider from Claude Code.";
+  const paid = "Create the payment session before calling the endpoint.";
+  const body = [free, paid].join("\n\n");
+  const version = 2;
+  const stored = await putBody(createdBucket, ARTICLE, version, body);
+  hcsOverride = encodeVersionRecord({ articleId: ARTICLE, version, bodySha256: stored.sha256 });
+  await insertVersion(db, {
+    articleId: ARTICLE,
+    version,
+    title: "Reader example",
+    previewJson: JSON.stringify({ topics: ["payments"], excerpt: free }),
+    priceAtomic: "10000",
+    bodySha256: stored.sha256,
+    bodyR2Key: stored.key,
+  });
+  await markSellable(db, ARTICLE, version, {
+    topicId: "0.0.1002",
+    sequence: 1,
+    consensusTimestamp: "1.000000001",
+  });
+  const buyer = deps();
+  const result = await buyArticle(buyer, { articleId: ARTICLE, version, maxAmountAtomic: "10000" });
+  if ("stopped" in result) throw Error(result.reason);
+  expect(signCalls).toBe(1);
+  expect(facilitator.settlements).toHaveLength(1);
+  expect(result.citation.reason).toBe("no_quotable_line");
+  expect(result.previewSha256).toBe(stored.sha256);
+  expect(
+    await verifyPurchase(
+      buyer.mirror,
+      { ...result, markdown: "different content" },
+      result.previewSha256,
+    ),
+  ).toMatchObject({ verified: false, reason: "hash_mismatch" });
+  expect(await verifyPurchase(buyer.mirror, result, result.previewSha256, paid)).toEqual({
+    quote: paid,
+    verified: true,
+  });
+  expect(
+    (await verifyPurchase(buyer.mirror, result, stored.sha256, "An invented technical instruction"))
+      .verified,
+  ).toBe(false);
 });
