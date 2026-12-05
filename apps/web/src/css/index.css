@@ -930,3 +930,36 @@
     font-weight: 600;
   }
 }
+
+@layer lism-custom {
+  .c--transactionHistory {
+    border-block: 1px solid var(--divider);
+    scroll-margin-top: 24px;
+  }
+  .c--transactionHistory > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 56px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .c--transactionHistory > summary::-webkit-details-marker {
+    display: none;
+  }
+  .c--transactionHistory > summary::after {
+    content: "";
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-inline-end: 8px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+  .c--transactionHistory[open] > summary::after {
+    transform: rotate(225deg);
+  }
+  #transactions {
+    scroll-margin-top: 80px;
+  }
+}

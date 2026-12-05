@@ -37,7 +37,7 @@ export function DemoPage() {
         <section id="resolve" aria-labelledby="resolve-title">
           <ResolvePage />
         </section>
-        <section id="transactions" aria-labelledby="tx-title">
+        <section aria-labelledby="tx-title">
           <PublicTransactions />
         </section>
       </div>
