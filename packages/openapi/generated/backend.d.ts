@@ -389,12 +389,18 @@ export interface operations {
                     label: string;
                 } | {
                     /** @constant */
+                    action: "sponsor";
+                    label: string;
+                    wallet: string;
+                    signature: string;
+                } | {
+                    /** @constant */
                     action: "advance";
                 };
             };
         };
         responses: {
-            /** @description Name confirmed and author registered */
+            /** @description Name reserved */
             200: {
                 headers: {
                     [name: string]: unknown;

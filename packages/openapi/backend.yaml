@@ -23,9 +23,10 @@ paths:
               oneOf:
                 - { type: object, required: [label, agentId, signature], properties: { label: {type: string}, agentId: {type: string}, signature: {type: string, description: Wallet signature binding the author login and agent to the name} } }
                 - { type: object, required: [action, label], properties: { action: {const: reserve}, label: {type: string} } }
+                - { type: object, required: [action, label, wallet, signature], properties: { action: {const: sponsor}, label: {type: string}, wallet: {type: string}, signature: {type: string} } }
                 - { type: object, required: [action], properties: { action: {const: advance} } }
       responses:
-        '200': { description: Name confirmed and author registered }
+        '200': { description: Name reserved, initial fees available, or author registered }
         '202': { description: Issuance in progress }
         '400': { description: Invalid request }
         '401': { description: A Privy author session is required }

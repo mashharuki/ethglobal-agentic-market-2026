@@ -35,3 +35,13 @@ export function registrationConsent(author: string, name: string, agentId: strin
     "Login " + keccak256(toHex(author)),
   ].join("\n");
 }
+
+export const authorFeeTarget = 5n * 10n ** 18n;
+export function authorFeeConsent(author: string, name: string, wallet: string) {
+  return [
+    "FetchDog initial registration fees (Hedera Testnet, chain 296)",
+    name,
+    wallet.toLowerCase(),
+    "Login " + keccak256(toHex(author)),
+  ].join("\n");
+}
