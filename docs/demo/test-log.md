@@ -156,3 +156,13 @@ Not verified, stated here on purpose:
 - The buyer MCP used from an interactive Claude Code or Codex session (the same code is checked by `smoke-live.ts` and `live-scenarios.ts`). A rehearsal with the build-error consultation (spend 0) is still to be done before recording; T079 covers the pre-recording checks.
 - A posted article becoming sellable from the author page (not wired; out of scope).
 
+## Buying from the article page with a Privy wallet 2026-12-05
+
+By hand on the public site (commits `5c4f166`, `9d8902a`, `ea9e79b`). The wallet is a Privy embedded wallet made at email login (address `0x2432197F65e6c889a714ae7Fa36B33002BA10C05`); the Hedera account behind it already existed but had not signed anything (no key on the Mirror Node).
+
+1. The popup said so and offered "activate the account (associate USDC)". The first try failed with `Cannot read properties of undefined (reading 'publicClientReady')`: `provider.request` had been taken out of the provider object and lost its `this` (fixed in `ea9e79b`).
+2. After the fix the account was activated from the page (the association was signed by the wallet and sent from the browser).
+3. The purchase then went through from the page: checks before signing, signature by the wallet (`secp256k1_sign`), x402 payment, body shown. The quoted line was shown and the body hash matched the HCS record ("✓ 本文のハッシュが、HCS の記録と一致しています"). Article: `article-2-approve-beforereleasetime` v1. The transaction id was not pasted, so it is not recorded here.
+
+Not tried: another account, an account whose key is already published, an account without enough USDC, the "AI buys it" path from the same popup.
+
