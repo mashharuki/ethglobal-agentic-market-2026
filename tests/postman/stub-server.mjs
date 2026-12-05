@@ -2,7 +2,8 @@
 // purchase flow without a live network or a payment key (constitution IV, research R-16):
 //   /facilitator/*  the stub x402 facilitator (tests/integration/stub-facilitator.ts)
 //   /mirror/*       the one Mirror Node read the purchase needs: an account's public key
-//   /control/*      lets a collection step switch the facilitator mode and read its counters
+//   /control/*      lets a collection step switch the facilitator mode, read its counters, and
+//                   register an HCS message that the Mirror stub then serves
 
 import { createServer } from "node:http";
 import { createStubFacilitator } from "../integration/stub-facilitator.ts";
@@ -22,6 +23,8 @@ const send = (response, status, body, headers = { "content-type": "application/j
 
 export async function startStubServer() {
   const facilitator = createStubFacilitator(FACILITATOR_ORIGIN);
+  /** HCS messages the collection registers: sequence -> { message, consensusTimestamp }. */
+  const hcsMessages = new Map();
   const server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url ?? "/", "http://127.0.0.1");
@@ -47,6 +50,29 @@ export async function startStubServer() {
             key: { _type: "ECDSA_SECP256K1", key: `02${"ab".repeat(32)}` },
           }),
         );
+      }
+      const hcs = /^\/mirror\/api\/v1\/topics\/([\d.]+)\/messages\/(\d+)$/.exec(url.pathname);
+      if (hcs) {
+        const found = hcsMessages.get(Number(hcs[2]));
+        if (!found) return send(response, 404, JSON.stringify({ error: "not_found" }));
+        return send(
+          response,
+          200,
+          JSON.stringify({
+            message: Buffer.from(found.message, "utf8").toString("base64"),
+            consensus_timestamp: found.consensusTimestamp,
+            sequence_number: Number(hcs[2]),
+            topic_id: hcs[1],
+          }),
+        );
+      }
+      if (request.method === "POST" && url.pathname === "/control/hcs") {
+        const { sequence, message } = JSON.parse((await readBody(request)).toString("utf8"));
+        hcsMessages.set(Number(sequence), {
+          message,
+          consensusTimestamp: `1796400000.${String(sequence).padStart(9, "0")}`,
+        });
+        return send(response, 200, JSON.stringify({ sequence }));
       }
       if (request.method === "POST" && url.pathname === "/control/mode") {
         const { mode } = JSON.parse((await readBody(request)).toString("utf8"));

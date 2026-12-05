@@ -1,7 +1,8 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { articleRoutes } from "./articles/routes";
-import { type AuthorVerifier, rejectAllAuthors } from "./auth/author";
+import type { AuthorVerifier } from "./auth/author";
+import { authorRoutes } from "./authors/routes";
 import { type AppConfig, ConfigError, loadConfig } from "./config";
 import { describeError } from "./errors";
 import { createPaymentServers } from "./payments/server";
@@ -17,7 +18,7 @@ export interface AppOptions {
   verifyAuthor?: AuthorVerifier;
 }
 
-export function createApp({ verifyAuthor = rejectAllAuthors }: AppOptions = {}): Hono<Env> {
+export function createApp({ verifyAuthor }: AppOptions = {}): Hono<Env> {
   const app = new Hono<Env>();
 
   app.use("*", async (c, next) => {
@@ -43,13 +44,14 @@ export function createApp({ verifyAuthor = rejectAllAuthors }: AppOptions = {}):
         "X-Order-Id",
         ...X402_REQUEST_HEADERS,
       ],
-      allowMethods: ["GET", "POST", "OPTIONS"],
+      allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
       exposeHeaders: X402_RESPONSE_HEADERS,
       maxAge: 600,
     })(c, next),
   );
 
   app.get("/health", (c) => c.json({ ok: true }));
+  app.route("/api/me", authorRoutes({ verifyAuthor }));
   app.route("/api/transactions", transactionRoutes());
   app.route("/api/articles", articleRoutes({ servers: createPaymentServers(), verifyAuthor }));
 

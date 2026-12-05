@@ -1,9 +1,7 @@
-// Who is calling an author route. The real check (a Privy access token, verified against Privy's
-// keys) is T054; until it is plugged in, nobody is an author and author routes answer 401.
+// Who is calling an author route: a Privy access token (auth/privy.ts) or the operator token
+// (auth/session.ts). A verifier turns a bearer token into an author id, or null.
 
 export type AuthorVerifier = (bearerToken: string) => Promise<{ authorId: string } | null>;
-
-export const rejectAllAuthors: AuthorVerifier = async () => null;
 
 /** The bearer token of an `Authorization` header, or null. */
 export function bearerToken(header: string | undefined): string | null {

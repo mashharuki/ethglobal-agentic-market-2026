@@ -15,7 +15,15 @@ const ConfigSchema = z.object({
   HEDERA_MIRROR_NODE_URL: z.string().optional(),
   /** The HCS topic that holds version records. Only records on this topic make a version sellable. */
   HCS_TOPIC_ID: z.string().optional(),
+  /** Privy app id (the token's audience) and the app's verification key (a public key, PEM). */
+  PRIVY_APP_ID: z.string().optional(),
+  PRIVY_VERIFICATION_KEY: z.string().optional(),
 });
+
+export interface PrivyConfig {
+  appId: string;
+  verificationKeyPem: string;
+}
 
 export interface PaymentConfig {
   facilitatorUrl: string;
@@ -30,6 +38,8 @@ export interface AppConfig {
   payment: PaymentConfig | null;
   /** null until HCS_TOPIC_ID is set; confirming a version record answers 503 until then. */
   hcsTopicId: string | null;
+  /** null until both PRIVY_* variables are set; author routes then accept only the operator. */
+  privy: PrivyConfig | null;
 }
 
 export class ConfigError extends Error {
@@ -61,7 +71,13 @@ export function loadConfig(env: Record<string, unknown>): AppConfig {
   if (hcsTopicId !== null && !/^\d+\.\d+\.\d+$/.test(hcsTopicId)) {
     throw new ConfigError(["HCS_TOPIC_ID"]);
   }
-  return { allowedOrigins, payment: loadPaymentConfig(parsed.data), hcsTopicId };
+  const { PRIVY_APP_ID: appId, PRIVY_VERIFICATION_KEY: key } = parsed.data;
+  // A key set as a one-line variable may carry its line breaks as the two characters \n.
+  const privy =
+    appId !== undefined && appId !== "" && key !== undefined && key !== ""
+      ? { appId, verificationKeyPem: key.replace(/\\n/g, "\n") }
+      : null;
+  return { allowedOrigins, payment: loadPaymentConfig(parsed.data), hcsTopicId, privy };
 }
 
 const isHttpUrl = (value: string): boolean => {

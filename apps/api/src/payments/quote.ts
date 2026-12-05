@@ -83,7 +83,7 @@ export async function createQuote(
     getVersion(ctx.db, input.articleId, input.version),
     getSeller(ctx.db, input.articleId),
   ]);
-  if (!isSellable(version) || seller === null || seller.articleStatus === "draft") {
+  if (!isSellable(version) || seller === null || seller.articleStatus !== "published") {
     return { kind: "not_found" };
   }
   if (await hasEntitlement(ctx.db, buyerAccountId, input.articleId, input.version)) {

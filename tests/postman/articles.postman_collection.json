@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "FetchDog API",
-    "description": "Resource API checks run by Newman against a local `wrangler dev` with a stub facilitator. Authoring, revising and redeeming requests are added by T053 and T069.",
+    "description": "Resource API checks run by Newman against a local `wrangler dev` with a stub facilitator and a stub Mirror Node. Redeeming requests are added by T069.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -593,6 +593,614 @@
           }
         }
       ]
+    },
+    {
+      "name": "Authoring (US3)",
+      "item": [
+        {
+          "name": "posting needs a login (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('401', () => pm.response.to.have.status(401));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\": \"Newman の記事\", \"markdown\": \"# 本文\\n\\n引用できる一行\\n\", \"priceAtomic\": \"10000\", \"conditions\": {\"sdk\": \"@bloxchain/sdk\", \"sdkVersion\": \"2.0.2\", \"environment\": \"Ethereum Sepolia\", \"operation\": \"cancelTimeLockExecution(txId)\", \"evidenceKinds\": [\"実行前の試算の失敗理由\"], \"exclusions\": [\"ビルドの失敗\"]}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "a manuscript without verification conditions is refused (422) and the missing items are listed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422 with the missing items', () => { pm.response.to.have.status(422); const m = pm.response.json().missing; pm.expect(m).to.include('conditions.operation'); pm.expect(m).to.include('conditions.evidenceKinds'); pm.expect(m).to.not.include('title'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authorA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\": \"Newman の記事\", \"markdown\": \"# 本文\\n\\n引用できる一行\\n\", \"priceAtomic\": \"10000\", \"conditions\": {\"sdk\": \"x\"}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "a valid manuscript stores version 1 (201) with the hash of its body",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('manuscriptMarkdown', '# 本文\\n\\n引用できる一行\\n');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 version 1', () => { pm.response.to.have.status(201); const r = pm.response.json(); pm.expect(r.version).to.eql(1); pm.expect(r.bodySha256).to.eql(CryptoJS.SHA256(pm.collectionVariables.get('manuscriptMarkdown')).toString()); pm.collectionVariables.set('articleId', r.id); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authorA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\": \"Newman の記事\", \"markdown\": \"# 本文\\n\\n引用できる一行\\n\", \"priceAtomic\": \"10000\", \"conditions\": {\"sdk\": \"@bloxchain/sdk\", \"sdkVersion\": \"2.0.2\", \"environment\": \"Ethereum Sepolia\", \"operation\": \"cancelTimeLockExecution(txId)\", \"evidenceKinds\": [\"実行前の試算の失敗理由\"], \"exclusions\": [\"ビルドの失敗\"]}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "version 1 is not sellable before its HCS record is confirmed (search is empty of it, content is 404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('not listed', () => pm.expect(pm.response.json().map(a => a.id)).to.not.include(pm.collectionVariables.get('articleId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles"]
+            }
+          }
+        },
+        {
+          "name": "content of a stored version is 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('404', () => pm.response.to.have.status(404));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Buyer-Account",
+                "value": "0.0.7007"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/{{articleId}}/versions/1/content",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles", "{{articleId}}", "versions", "1", "content"]
+            }
+          }
+        },
+        {
+          "name": "another author cannot revise it (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('403', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authorB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/{{articleId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles", "{{articleId}}"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\": \"Newman の記事\", \"markdown\": \"# 他人\\n\", \"priceAtomic\": \"10000\", \"conditions\": {\"sdk\": \"@bloxchain/sdk\", \"sdkVersion\": \"2.0.2\", \"environment\": \"Ethereum Sepolia\", \"operation\": \"cancelTimeLockExecution(txId)\", \"evidenceKinds\": [\"実行前の試算の失敗理由\"], \"exclusions\": [\"ビルドの失敗\"]}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "the owner revises it: version 2 is made",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 version 2 with a different hash', () => { pm.response.to.have.status(201); const r = pm.response.json(); pm.expect(r.version).to.eql(2); pm.expect(r.bodySha256).to.not.eql(CryptoJS.SHA256(pm.collectionVariables.get('manuscriptMarkdown')).toString()); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authorA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/{{articleId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles", "{{articleId}}"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\": \"Newman の記事\", \"markdown\": \"# 改訂\\n\\n新しい本文\\n\", \"priceAtomic\": \"20000\", \"conditions\": {\"sdk\": \"@bloxchain/sdk\", \"sdkVersion\": \"2.0.2\", \"environment\": \"Ethereum Sepolia\", \"operation\": \"cancelTimeLockExecution(txId)\", \"evidenceKinds\": [\"実行前の試算の失敗理由\"], \"exclusions\": [\"ビルドの失敗\"]}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "my articles list shows both versions and their state",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('two stored versions of this article', () => { const mine = pm.response.json().filter(r => r.articleId === pm.collectionVariables.get('articleId')); pm.expect(mine.map(r => [r.version, r.state])).to.eql([[2, 'stored'], [1, 'stored']]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authorA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/me/articles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "me", "articles"]
+            }
+          }
+        },
+        {
+          "name": "register the HCS record the author wrote (Mirror stub)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const md = pm.collectionVariables.get('manuscriptMarkdown');",
+                  "const record = JSON.stringify({ v: 1, type: 'article-version', articleId: pm.collectionVariables.get('articleId'), version: 1, bodySha256: CryptoJS.SHA256(md).toString() });",
+                  "pm.collectionVariables.set('hcsRecord', record);",
+                  "pm.variables.set('hcsRecordJson', JSON.stringify(record));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('registered', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{stubUrl}}/control/hcs",
+              "host": ["{{stubUrl}}"],
+              "path": ["control", "hcs"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sequence\": 21, \"message\": {{hcsRecordJson}} }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "another author cannot confirm the record (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('403', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authorB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/{{articleId}}/versions/1/hcs",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles", "{{articleId}}", "versions", "1", "hcs"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"topicId\": \"0.0.1002\", \"sequence\": 21}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "a record on another topic is refused (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 wrong_topic', () => { pm.response.to.have.status(409); pm.expect(pm.response.json().reason).to.eql('wrong_topic'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authorA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/{{articleId}}/versions/1/hcs",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles", "{{articleId}}", "versions", "1", "hcs"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"topicId\": \"0.0.9999\", \"sequence\": 21}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "the owner confirms the record read back from the Mirror Node: version 1 becomes sellable",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 sellable', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().state).to.eql('sellable'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authorA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/{{articleId}}/versions/1/hcs",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles", "{{articleId}}", "versions", "1", "hcs"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"topicId\": \"0.0.1002\", \"sequence\": 21}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "search now shows version 1 (and not the unconfirmed version 2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('listed once, version 1', () => { const hits = pm.response.json().filter(a => a.id === pm.collectionVariables.get('articleId')); pm.expect(hits.map(a => a.version)).to.eql([1]); pm.expect(JSON.stringify(hits)).to.not.include('新しい本文'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles"]
+            }
+          }
+        },
+        {
+          "name": "a sellable version answers 402 with an order-bound quote",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('402 at the stored price of version 1', () => { pm.response.to.have.status(402); pm.expect(pm.response.json().priceAtomic).to.eql('10000'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Buyer-Account",
+                "value": "0.0.7007"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/{{articleId}}/versions/1/content",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles", "{{articleId}}", "versions", "1", "content"]
+            }
+          }
+        },
+        {
+          "name": "another author cannot unlist it (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('403', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authorB}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/{{articleId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles", "{{articleId}}"]
+            }
+          }
+        },
+        {
+          "name": "the owner unlists it (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('204', () => pm.response.to.have.status(204));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authorA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/{{articleId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles", "{{articleId}}"]
+            }
+          }
+        },
+        {
+          "name": "after unlisting it is out of search and new sales",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('not listed', () => pm.expect(pm.response.json().map(a => a.id)).to.not.include(pm.collectionVariables.get('articleId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles"]
+            }
+          }
+        },
+        {
+          "name": "after unlisting a new buyer gets 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('404', () => pm.response.to.have.status(404));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Buyer-Account",
+                "value": "0.0.8008"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/articles/{{articleId}}/versions/1/content",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "articles", "{{articleId}}", "versions", "1", "content"]
+            }
+          }
+        }
+      ]
     }
   ],
   "variable": [
@@ -614,6 +1222,18 @@
     },
     {
       "key": "paymentSignature",
+      "value": ""
+    },
+    {
+      "key": "articleId",
+      "value": ""
+    },
+    {
+      "key": "manuscriptMarkdown",
+      "value": ""
+    },
+    {
+      "key": "hcsRecord",
       "value": ""
     }
   ]

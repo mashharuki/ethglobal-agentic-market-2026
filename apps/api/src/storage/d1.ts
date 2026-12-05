@@ -421,3 +421,126 @@ export async function listPublicTransactions(
     createdAt: r.created_at as string,
   }));
 }
+
+export interface AuthorRow {
+  id: string;
+  sellerEnsName: string;
+  payToAccountId: string;
+  usdcAssociated: boolean;
+  usdcCheckedAt: string | null;
+}
+
+export async function getAuthor(db: D1Database, id: string): Promise<AuthorRow | null> {
+  const row = await db.prepare("SELECT * FROM authors WHERE id = ?1").bind(id).first<Row>();
+  return row
+    ? {
+        id: row.id as string,
+        sellerEnsName: row.seller_ens_name as string,
+        payToAccountId: row.pay_to_account_id as string,
+        usdcAssociated: row.usdc_associated === 1,
+        usdcCheckedAt: (row.usdc_checked_at as string | null) ?? null,
+      }
+    : null;
+}
+
+export async function getArticleOwner(
+  db: D1Database,
+  articleId: string,
+): Promise<{ authorId: string; status: "draft" | "published" | "unlisted" } | null> {
+  const row = await db
+    .prepare("SELECT author_id, status FROM articles WHERE id = ?1")
+    .bind(articleId)
+    .first<Row>();
+  return row
+    ? {
+        authorId: row.author_id as string,
+        status: row.status as "draft" | "published" | "unlisted",
+      }
+    : null;
+}
+
+export async function latestVersionNumber(db: D1Database, articleId: string): Promise<number> {
+  const row = await db
+    .prepare("SELECT MAX(version) AS v FROM article_versions WHERE article_id = ?1")
+    .bind(articleId)
+    .first<Row>();
+  return (row?.v as number | null) ?? 0;
+}
+
+/** Creates an article and its first version together. The version starts `stored`, not sellable. */
+export async function insertArticleWithVersion(
+  db: D1Database,
+  article: { id: string; authorId: string },
+  v: Parameters<typeof insertVersion>[1],
+): Promise<void> {
+  await db.batch([
+    db
+      .prepare("INSERT INTO articles (id, author_id, status) VALUES (?1, ?2, 'published')")
+      .bind(article.id, article.authorId),
+    db
+      .prepare(
+        `INSERT INTO article_versions
+           (article_id, version, title, preview_json, price_atomic, body_sha256, body_r2_key)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`,
+      )
+      .bind(
+        v.articleId,
+        v.version,
+        v.title,
+        v.previewJson,
+        v.priceAtomic,
+        v.bodySha256,
+        v.bodyR2Key,
+      ),
+  ]);
+}
+
+export async function setArticleStatus(
+  db: D1Database,
+  articleId: string,
+  status: "published" | "unlisted",
+): Promise<void> {
+  await db.prepare("UPDATE articles SET status = ?2 WHERE id = ?1").bind(articleId, status).run();
+}
+
+export interface OwnArticleRow {
+  articleId: string;
+  status: "draft" | "published" | "unlisted";
+  version: number;
+  title: string;
+  priceAtomic: string;
+  state: VersionState;
+}
+
+/** Every version of every article of one author, newest article first. */
+export async function listOwnVersions(db: D1Database, authorId: string): Promise<OwnArticleRow[]> {
+  const rows = await db
+    .prepare(
+      `SELECT a.id AS article_id, a.status, v.version, v.title, v.price_atomic, v.state
+       FROM articles a JOIN article_versions v ON v.article_id = a.id
+       WHERE a.author_id = ?1 ORDER BY a.rowid DESC, v.version DESC`,
+    )
+    .bind(authorId)
+    .all<Row>();
+  return rows.results.map((r) => ({
+    articleId: r.article_id as string,
+    status: r.status as OwnArticleRow["status"],
+    version: r.version as number,
+    title: r.title as string,
+    priceAtomic: r.price_atomic as string,
+    state: r.state as VersionState,
+  }));
+}
+
+/** Remembers whether the author's payee account holds the payment asset association. */
+export async function setUsdcAssociation(
+  db: D1Database,
+  authorId: string,
+  associated: boolean,
+  checkedAt: string,
+): Promise<void> {
+  await db
+    .prepare("UPDATE authors SET usdc_associated = ?2, usdc_checked_at = ?3 WHERE id = ?1")
+    .bind(authorId, associated ? 1 : 0, checkedAt)
+    .run();
+}

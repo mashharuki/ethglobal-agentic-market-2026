@@ -1,14 +1,16 @@
 import type { Preview } from "@fetchdog/shared";
-import { VerificationConditionsSchema } from "@fetchdog/shared";
-import { Hono } from "hono";
+import { VerificationConditionsSchema, validateManuscript } from "@fetchdog/shared";
+import { type Context, Hono } from "hono";
 import { z } from "zod";
-import { type AuthorVerifier, bearerToken, isOperatorToken } from "../auth/author";
+import type { AuthorVerifier } from "../auth/author";
+import { authenticate } from "../auth/session";
 import type { AppConfig } from "../config";
 import { createQuote } from "../payments/quote";
 import type { PaymentServers } from "../payments/server";
 import { type PayOutcome, payForOrder } from "../payments/settle";
 import { getSeller, getVersion, listSellable, type SellableRow } from "../storage/d1";
 import { confirmHcsRecord } from "./hcsConfirm";
+import { createArticle, createRevision, unlistArticle, type WriteOutcome } from "./write";
 
 // Free search and the paid content route (x402). Search never touches the facilitator, so it keeps
 // working while payments are unavailable (FR-020).
@@ -19,7 +21,8 @@ const MAX_QUERY_LENGTH = 200;
 
 export interface ArticleRouteDeps {
   servers: PaymentServers;
-  verifyAuthor: AuthorVerifier;
+  /** Replaces the Privy check (tests). By default the Privy settings of the Worker are used. */
+  verifyAuthor?: AuthorVerifier | undefined;
   now?: () => Date;
 }
 
@@ -59,6 +62,13 @@ function toPreview({ version, sellerEnsName }: SellableRow): Preview | null {
 
 export function articleRoutes({ servers, verifyAuthor, now = () => new Date() }: ArticleRouteDeps) {
   const routes = new Hono<Env>();
+  const session = (c: Context<Env>) =>
+    authenticate({
+      authorization: c.req.header("Authorization"),
+      operatorToken: (c.env as { OPERATOR_API_TOKEN?: string }).OPERATOR_API_TOKEN,
+      privy: c.var.config.privy,
+      verifyAuthor,
+    });
 
   routes.get("/", async (c) => {
     const q = c.req.query("q")?.trim();
@@ -80,7 +90,7 @@ export function articleRoutes({ servers, verifyAuthor, now = () => new Date() }:
       row === null ||
       seller === null ||
       row.state !== "sellable" ||
-      seller.articleStatus === "draft"
+      seller.articleStatus !== "published"
     ) {
       return c.json({ error: "not_found" }, 404);
     }
@@ -96,9 +106,17 @@ export function articleRoutes({ servers, verifyAuthor, now = () => new Date() }:
     if (!Number.isInteger(version) || version < 1) return c.json({ error: "invalid_version" }, 400);
 
     // A version that cannot be sold is a 404 whether or not the facilitator is reachable.
-    const sellable = await getVersion(c.env.DB, articleId, version);
-    if (sellable === null || sellable.state !== "sellable")
+    const [sellable, owner] = await Promise.all([
+      getVersion(c.env.DB, articleId, version),
+      getSeller(c.env.DB, articleId),
+    ]);
+    if (
+      sellable === null ||
+      sellable.state !== "sellable" ||
+      owner?.articleStatus !== "published"
+    ) {
       return c.json({ error: "not_found" }, 404);
+    }
 
     let server: Awaited<ReturnType<PaymentServers>>;
     try {
@@ -171,20 +189,77 @@ export function articleRoutes({ servers, verifyAuthor, now = () => new Date() }:
     }
   });
 
+  const writeResponse = (c: Context<Env>, outcome: WriteOutcome) => {
+    switch (outcome.kind) {
+      case "ok":
+        return c.json(
+          { id: outcome.id, version: outcome.version, bodySha256: outcome.bodySha256 },
+          201,
+        );
+      case "author_not_registered":
+        return c.json({ error: "author_not_registered" }, 403);
+      case "not_found":
+        return c.json({ error: "not_found" }, 404);
+      case "forbidden":
+        return c.json({ error: "forbidden" }, 403);
+      case "too_large":
+        return c.json({ error: "body_too_large" }, 413);
+      case "conflict":
+        return c.json({ error: "version_conflict" }, 409);
+    }
+  };
+
+  // Posting a new article: its first version is stored, and becomes sellable only after its HCS
+  // record is confirmed. An operator token cannot post (it is not an author).
+  routes.post("/", async (c) => {
+    const who = await session(c);
+    if (who === null) return c.json({ error: "unauthorized" }, 401);
+    const check = validateManuscript(await c.req.json().catch(() => null));
+    if (!check.ok) return c.json({ missing: check.missing }, 422);
+    const outcome = await createArticle(
+      { db: c.env.DB, bodies: c.env.BODIES },
+      { authorId: who.authorId, manuscript: check.manuscript },
+    );
+    if (outcome.kind === "author_not_registered") {
+      return c.json({ error: "author_not_registered", authorId: who.authorId }, 403);
+    }
+    return writeResponse(c, outcome);
+  });
+
+  // A revision is a new version; earlier versions are untouched.
+  routes.put("/:id", async (c) => {
+    const who = await session(c);
+    if (who === null) return c.json({ error: "unauthorized" }, 401);
+    const check = validateManuscript(await c.req.json().catch(() => null));
+    if (!check.ok) return c.json({ missing: check.missing }, 422);
+    return writeResponse(
+      c,
+      await createRevision(
+        { db: c.env.DB, bodies: c.env.BODIES },
+        { authorId: who.authorId, articleId: c.req.param("id"), manuscript: check.manuscript },
+      ),
+    );
+  });
+
+  // Unlisting hides the article from search and new sales. Versions that buyers own stay.
+  routes.delete("/:id", async (c) => {
+    const who = await session(c);
+    if (who === null) return c.json({ error: "unauthorized" }, 401);
+    const outcome = await unlistArticle(
+      { db: c.env.DB, bodies: c.env.BODIES },
+      { authorId: who.authorId, articleId: c.req.param("id") },
+    );
+    if (outcome === "not_found") return c.json({ error: "not_found" }, 404);
+    if (outcome === "forbidden") return c.json({ error: "forbidden" }, 403);
+    return c.body(null, 204);
+  });
+
   // The author's CLI wrote the version record to HCS; the API checks it on the Mirror Node before
   // the version can be sold. Needs an author; the version must belong to them.
   routes.post("/:id/versions/:version/hcs", async (c) => {
-    const token = bearerToken(c.req.header("Authorization"));
-    // The operator (a Wrangler secret) may confirm records for any article until author login
-    // (Privy, T054) is in place. The record itself is still checked in full.
-    const operator =
-      token !== null &&
-      isOperatorToken(token, (c.env as { OPERATOR_API_TOKEN?: string }).OPERATOR_API_TOKEN);
-    const author = operator
-      ? { authorId: "operator" }
-      : token === null
-        ? null
-        : await verifyAuthor(token);
+    // The operator (a Wrangler secret) may confirm records for any article. The record itself is
+    // still checked in full.
+    const author = await session(c);
     if (author === null) return c.json({ error: "unauthorized" }, 401);
     const { payment, hcsTopicId } = c.var.config;
     if (payment === null || hcsTopicId === null) {
@@ -197,7 +272,13 @@ export function articleRoutes({ servers, verifyAuthor, now = () => new Date() }:
     }
     const outcome = await confirmHcsRecord(
       { db: c.env.DB, bodies: c.env.BODIES, mirrorUrl: payment.mirrorUrl, topicId: hcsTopicId },
-      { authorId: author.authorId, operator, articleId: c.req.param("id"), version, ...body.data },
+      {
+        authorId: author.authorId,
+        operator: author.operator,
+        articleId: c.req.param("id"),
+        version,
+        ...body.data,
+      },
     );
     switch (outcome.kind) {
       case "sellable":
