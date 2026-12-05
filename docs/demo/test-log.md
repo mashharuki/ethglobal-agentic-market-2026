@@ -16,3 +16,21 @@
 - build error (S2): stable (1/1 parsed, 1 distinct); matches the expected facts: false
 - input A (S3): stable (1/1 parsed, 1 distinct); matches the expected facts: false
 - input B (S3): NOT stable (0/1 parsed, 0 distinct); matches the expected facts: false
+
+## SC-009 extraction check 2026-12-05T03:23:35.448Z
+
+- runtime error (S1): stable (1/1 parsed, 1 distinct); matches the expected facts: true
+- build error (S2): stable (1/1 parsed, 1 distinct); matches the expected facts: true
+- input A (S3): stable (1/1 parsed, 1 distinct); matches the expected facts: true
+- input B (S3): stable (1/1 parsed, 1 distinct); matches the expected facts: true
+
+## SC-009 extraction check 2026-12-05T03:29:59.981Z
+
+- runtime error (S1): stable (5/5 parsed, 1 distinct); matches the expected facts: true
+- build error (S2): stable (5/5 parsed, 1 distinct); matches the expected facts: true
+- input A (S3): stable (5/5 parsed, 1 distinct); matches the expected facts: true
+- input B (S3): NOT stable (0/5 parsed, 0 distinct); matches the expected facts: false
+
+## SC-009 extraction check 2026-12-05T03:55:52.721Z
+
+- input B (S3): stable (5/5 parsed, 1 distinct); matches the expected facts: true
