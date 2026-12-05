@@ -135,7 +135,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 
 - [x] T049 [P] [US2] 販売 MCP の `ask_scope`：`apps/seller-mcp/src/tools/askScope.ts`
 - [x] T051c [US2] ⚠️人 S2・S3 の入力（同じ呼び出しを含むコードのビルドエラーとコンパイラ出力、入力 A・B）を用意する。**実装の注記**：実機で得た既存の素材（`docs/demo/articles/build-error/`、`inputs/`）を、S1 と同じ形で添付しやすいファイルに切り出した（2026-12-05。値は書き換えていない）：`docs/demo/inputs/`
-- [ ] T050a [US2] 前提：T051b・T051c。SC-009：実演の相談 4 件（実行時エラー・ビルドエラー・入力 A・入力 B）を各 5 回、Claude Code で事実の抜き出しから通し、LocalFacts の一致を記録する。一致しない相談は実演に使わず、入力を直す。`pnpm check` には入れない（LLM を呼ぶため）：`scripts/check-extraction.ts`、`docs/demo/test-log.md`
+- [ ] T050a [US2] 前提：T051b・T051c。SC-009：実演の相談 4 件（実行時エラー・ビルドエラー・入力 A・入力 B）を各 5 回、Claude Code で事実の抜き出しから通し、LocalFacts の一致を記録する。一致しない相談は実演に使わず、入力を直す。`pnpm check` には入れない（LLM を呼ぶため）。**進捗**：`scripts/check-extraction.ts` は実装済み（既定は計画のみ、`--execute` で `claude -p` を 4 件 × 5 回呼び、結果を `docs/demo/test-log.md` に追記）。**実行はユーザーの手元（`claude` CLI が要る）で、未実施のため未完了**：`scripts/check-extraction.ts`、`docs/demo/test-log.md`
 **Checkpoint**: quickstart S1・S2・S3 が通る（完成の判定の二回目まで）
 
 ---
