@@ -159,7 +159,7 @@ pnpm check   # 型の再生成で差分ゼロ → 型検査 → Biome → Knip �
 - **chain 296 の表し方。** ENSIP-31 の `payment-preference` と ENSIP-11 の `addr` で、Hedera Testnet を EVM チェーン 296（coinType `0x80000128`）として表した。他の ENSIP-31 対応アプリが、これを「Hedera」と読めるかは分からない。
 - ENSv2 の Sepolia は、ens-contracts-v2 の main より古い版で動いている。実機の ABI に合わせて書いた（[`research.md`](specs/001-verified-line-purchase/research.md) の R-17）。
 - Workers の Free プランでの CPU 時間の上限は、数値としては計測していない（超過による失敗は起きていない。R-09）。
-- Privy によるブラウザからのログインと投稿の操作は、公開環境の画面で表示までは確認した。投稿から販売までの通しは未確認。
+- **画面から投稿した記事は、そのままは売れない。** Privy でのログインと、公開環境の画面からの投稿・保存は確かめた（保存した版は「版の記録待ち・販売前」と表示される）。版のハッシュを HCS に記録して購入可能にする手順は、運営用のスクリプト（`scripts/publish-version.ts`）が担い、デモの 2 記事だけを対象にしている。画面からの投稿に、その記録をつなぐ経路は作っていない（この提出の範囲外）。デモで売るのは、運営が記録した 2 記事。
 
 ## 新規実装と再利用の境界
 

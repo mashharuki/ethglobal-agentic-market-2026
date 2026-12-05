@@ -73,7 +73,7 @@ ENS (ENSv2, EAC, ENSIP-11/25/26/31), Hedera (x402, HCS, Mirror Node, ERC-8004), 
 
 ## 9. 確かめていないこと（正直に書く）
 
-> Not verified: whether other ENSIP-31 apps read our chain-296 representation of Hedera as "Hedera". Sepolia's ENSv2 is older than the main branch, so some newer ENSv2 features are not used. Everything runs on testnets.
+> Not verified: whether other ENSIP-31 apps read our chain-296 representation of Hedera as "Hedera". Sepolia's ENSv2 is older than the main branch, so some newer ENSv2 features are not used. An article posted from the author page is saved but not sellable: recording its version hash on HCS is done by an operator script that covers only the two demo articles, and we did not connect it to the page. Everything runs on testnets.
 
 ## 10. 提出の前に、あなたが確かめること
 
