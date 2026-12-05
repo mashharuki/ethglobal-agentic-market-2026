@@ -127,3 +127,11 @@ The first buyer `0.0.10236053` owns article-1 and article-2; the recording buyer
 
 Codex was connected to the public seller MCP (`fetchdog-seller`, the `/mcp` URL) and called `get_preview`: it returned the public preview of article v1 of `alice.fetchdog.eth` ("所有者なのに、`cancelTimeLockExecution` が NoPermission で止まる"). No payment was made. Not yet checked: the buyer MCP registered in Codex or Claude Code, and the seller MCP from Claude Code.
 
+## S4: posting from the public author page 2026-12-05
+
+Done by hand on the public site (`?author`, Privy login), with the input data in `docs/demo/articles/s4-post-test.md` and the body in `s4-post-body.md` (the author's own Qiita article on AgentCore payments and x402).
+
+- Saving the filled form worked. The author's list shows: "Amazon Bedrock AgentCore payments と Privyで体験するx402！！（版 1・0.01 テスト USDC）", state **"保存済み（版の記録を待っています。販売前）"**, with the buttons "この記事を改訂する" and "公開を停止する". The article also appears on the public screen.
+- This is the expected state: the version is saved, but it is not sellable until its hash is recorded on HCS and read back from the Mirror Node.
+- Not run: leaving one required field empty (expect a 422 that names the missing item), revising to version 2, unlisting, and the HCS recording of an authored article (`publish-version` handles the demo articles; it is not wired to articles posted from the page).
+
