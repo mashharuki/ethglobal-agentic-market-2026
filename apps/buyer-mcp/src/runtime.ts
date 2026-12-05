@@ -1,10 +1,9 @@
-import { createMirrorClient } from "@fetchdog/shared";
+import { createMirrorClient, resolveSeller } from "@fetchdog/shared";
 import { x402Client, x402HTTPClient } from "@x402/fetch";
 import { ExactHederaScheme } from "@x402/hedera/exact/client";
 import { createApiClient } from "./api/client.ts";
 import type { BuyerConfig } from "./config.ts";
 import { createSepoliaEnsReader } from "./discovery/ensClient.ts";
-import { resolveSeller } from "./discovery/resolveSeller.ts";
 import type { createSpendLedger } from "./ledger/spend.ts";
 import { assessArticle } from "./tools/assess.ts";
 import { type BuyDeps, type BuyInput, buyArticle } from "./tools/buy.ts";

@@ -173,7 +173,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 ### Tests for User Story 5
 
 - [ ] T061 [P] [US5] 名前の解決の表示に必要な値がそろわないとき（記録の欠落）に、欠けた記録を示すテスト：`tests/unit/web/resolve.test.ts`
-- [ ] T062 [P] [US5] 公開取引の一覧に本文・署名が含まれないテスト：`tests/integration/transactions.test.ts`
+- [x] T062 [P] [US5] 公開取引の一覧に本文・署名が含まれないテスト：`tests/integration/transactions.test.ts`
 
 ### Implementation for User Story 5
 

@@ -1,17 +1,16 @@
+import { z } from "zod";
 import {
-  accountIdForEvmAddress,
   EnsNameError,
   type EnsReader,
-  HEDERA_TESTNET_ERC8004_REGISTRY,
-  type MirrorClient,
   normalizeEnsName,
   readSellerRecords,
   readTextRecord,
-  type SellerResolution,
-  verifyAgentIdentity,
-} from "@fetchdog/shared";
-import { z } from "zod";
+} from "./ens.ts";
+import { HEDERA_TESTNET_ERC8004_REGISTRY, verifyAgentIdentity } from "./erc8004.ts";
+import { accountIdForEvmAddress, type MirrorClient } from "./mirror.ts";
+import type { SellerResolution } from "./schemas.ts";
 
+// Used by the buyer MCP and by the live-demo page, so both read a seller the same way.
 // Everything about a seller comes from its ENS name, every time: nothing is cached or hardcoded
 // (FR-015). Missing records are named so the buyer can stop and say which one.
 // The ERC-8004 agent id is read from the operator-written `agent-context` record (ENSIP-26); only

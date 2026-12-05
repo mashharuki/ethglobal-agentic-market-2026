@@ -31,11 +31,11 @@ import {
 } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { sepolia } from "viem/chains";
-import { resolveSeller } from "../apps/buyer-mcp/src/discovery/resolveSeller.ts";
 import {
   createEnsReader,
   createMirrorClient,
   HEDERA_TESTNET_ERC8004_REGISTRY,
+  resolveSeller,
 } from "../packages/shared/src/index.ts";
 import {
   ENSV2_SEPOLIA,

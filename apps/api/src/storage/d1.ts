@@ -394,3 +394,30 @@ export async function getOpenQuote(
     .first<Row>();
   return row ? toOrder(row) : null;
 }
+
+export interface PublicTransactionRow {
+  articleId: string;
+  version: number;
+  transactionId: string;
+  createdAt: string;
+}
+
+/** Newest first. Selects only what the public list may show: no buyer, key or signature. */
+export async function listPublicTransactions(
+  db: D1Database,
+  limit: number,
+): Promise<PublicTransactionRow[]> {
+  const rows = await db
+    .prepare(
+      `SELECT article_id, version, transaction_id, created_at FROM entitlements
+       ORDER BY created_at DESC LIMIT ?1`,
+    )
+    .bind(limit)
+    .all<Row>();
+  return rows.results.map((r) => ({
+    articleId: r.article_id as string,
+    version: r.version as number,
+    transactionId: r.transaction_id as string,
+    createdAt: r.created_at as string,
+  }));
+}

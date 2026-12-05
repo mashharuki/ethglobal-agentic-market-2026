@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { resolveSeller } from "../../../apps/buyer-mcp/src/discovery/resolveSeller";
 import {
   createEnsReader,
   createMirrorClient,
   type EnsClient,
   encodeEvmInteropAddress,
   HEDERA_TESTNET_ERC8004_REGISTRY as REGISTRY,
+  resolveSeller,
 } from "../../../packages/shared/src/index";
 import {
   encodeAddress,
