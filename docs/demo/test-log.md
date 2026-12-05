@@ -68,3 +68,11 @@ Commit `327f944`. API `https://fetchdog-api.avp-104-106-107-a78.workers.dev`, se
 | S6 live demo | clean browser on the public site | pass (resolution 0.6-1.3 s, question, transaction list). **EAC step (author changes own endpoint, others refused) not run**: `scripts/grant-eac.ts` is ready, the grant is not done |
 | S7 failure handling | integration tests and Newman (stale payee: zero signatures; two simultaneous purchases: one transfer; response lost after settlement: one transfer and redeem recovers; facilitator down: 503 with search and redeem working) | pass in tests. **Not reproduced on the public network** |
 
+## EAC delegation to an author 2026-12-05 (T066)
+
+`scripts/grant-eac.ts` on Sepolia, name `alice.fetchdog.eth`, resolver `0x40E8F2cE0D6F6A882D5eAD7AdEbF36f761682cbF`, author address `0xeB19D626582458d34234AEBD0C068ffaBCAB4FB1` (a separate test wallet).
+
+- Grants (operator key): endpoint record [`0x0c51…c361`](https://sepolia.etherscan.io/tx/0x0c5100cc141ca99f687e053ed2ad204d3b6f8abfac9c8f7fa6d8d6f60882c361), price record [`0x87e5…87ec`](https://sepolia.etherscan.io/tx/0x87e5d8fa06bffcd0f1f30ef9ee7fce2494745a6ccfe747dae24b43eab66087ec).
+- `--check` (writes simulated as the author, nothing sent): allowed for `agent-endpoint[mcp]` and `com.fetchdog.price`; refused for `agent-context`, `agent-registration[...]`, `setAddress` for the payee, and for the endpoint record on another name's resolver. All six as expected (FR-024, US5 AS3-AS4).
+- Not run: the author actually writing a record with their own key (optional `cast send`).
+
