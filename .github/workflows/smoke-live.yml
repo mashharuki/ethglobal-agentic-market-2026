@@ -1,0 +1,70 @@
+# 公開網の疎通を、人が手動で起動して回す（T074、constitution IV）。
+# PR や push では動かない。実送金の鍵は、この手動ジョブの `live-test` 環境にだけ置く。
+#   - 既定（execute = false）：署名の直前まで。ENS の解決、販売 MCP、判断、402 の取得、署名前の照合。送金しない。
+#   - execute = true：0.01 テスト USDC を実際に払い、本文と引用を確かめ、二重購入の拒否まで見る。
+#   - redeem_transaction に取引 ID を入れると、払わずに読み直す（S5）。他の指定は無視される。
+# 設定（リポジトリの Settings > Environments > live-test）。値はここに書かない：
+#   secrets: BUYER_PRIVATE_KEY（買い手のテスト鍵）、SEPOLIA_RPC_URL（キー付きの RPC なので secret）
+#   variables: BUYER_ACCOUNT_ID、API_BASE_URL、HEDERA_MIRROR_NODE_URL
+# 追記の記録（docs/demo/test-log.md）はジョブのログとアーティファクトに残り、コミットはされない。
+name: smoke-live
+
+on:
+  workflow_dispatch:
+    inputs:
+      execute:
+        description: "実際に 0.01 テスト USDC を払う（false なら署名の直前まで）"
+        type: boolean
+        default: false
+      redeem_transaction:
+        description: "払わずに読み直す取引 ID（空なら通常の疎通）"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-live
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    # 本番のテスト鍵を持つ環境。承認者を設定すると、起動のたびに承認が要る。
+    environment: live-test
+    # main のコードだけを、鍵のある環境で動かす。
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Live check
+        env:
+          BUYER_PRIVATE_KEY: ${{ secrets.BUYER_PRIVATE_KEY }}
+          SEPOLIA_RPC_URL: ${{ secrets.SEPOLIA_RPC_URL }}
+          BUYER_ACCOUNT_ID: ${{ vars.BUYER_ACCOUNT_ID }}
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          HEDERA_MIRROR_NODE_URL: ${{ vars.HEDERA_MIRROR_NODE_URL }}
+          EXECUTE: ${{ inputs.execute }}
+          REDEEM_TX: ${{ inputs.redeem_transaction }}
+        run: |
+          if [ -n "$REDEEM_TX" ]; then
+            node scripts/smoke-live.ts --redeem "$REDEEM_TX"
+          elif [ "$EXECUTE" = "true" ]; then
+            node scripts/smoke-live.ts --execute
+          else
+            node scripts/smoke-live.ts
+          fi
+      - name: Keep the run record
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-log
+          path: docs/demo/test-log.md
+          if-no-files-found: ignore

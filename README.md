@@ -126,7 +126,7 @@ pnpm check   # 型の再生成で差分ゼロ → 型検査 → Biome → Knip �
 | 販売 MCP（`apps/seller-mcp`） | `API_BASE_URL`、`ALLOWED_ORIGINS` |
 | Web（`apps/web`、Vercel、ビルド時に埋まる） | `VITE_API_BASE_URL`、`VITE_SEPOLIA_RPC_URL`、`VITE_HEDERA_MIRROR_NODE_URL`、`VITE_PRIVY_APP_ID`（[`apps/web/.env.example`](apps/web/.env.example)） |
 
-秘密の鍵は、買い手の PC と運営の端末の `.env` だけに置く。Worker にも CI にも置かない（HCS への書き込み鍵を含む）。
+秘密の鍵は、買い手の PC と運営の端末の `.env` だけに置く。Worker にも、PR の CI にも置かない（HCS への書き込み鍵を含む）。公開網の疎通は、手動で起動する GitHub Actions の `smoke-live`（`live-test` 環境の secret に買い手のテスト鍵。`main` でだけ動く）か、手元の `node scripts/smoke-live.ts` で行う。
 
 ローカルで動かす：API と販売 MCP は `pnpm api dev`・`pnpm seller-mcp dev`、Web は `pnpm web dev`、記事の投入は `pnpm seed:fixture`。買い手の AI（Claude Code）への指示と `.mcp.json` の例は [`docs/demo/buyer-prompt.md`](docs/demo/buyer-prompt.md)、デモの入力は [`docs/demo/inputs/`](docs/demo/inputs/README.md)。
 

@@ -211,7 +211,7 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 ## Phase 8: Polish・提出（D1〜D5）　成果物: D3（T077）・D4（T073〜T075）・D5（T078）・D1／D2（T076・T079）
 
 - [x] T073 [P] README：何を作ったか、構成図（`docs/system-architecture.drawio`・`docs/ens-discovery.drawio` を画像に書き出して載せる）、セットアップ、環境変数の一覧（値なし）、ENS の記録のキーと値、使ったコントラクト・トピック、取引のリンク、HCS を選んだ理由（正本 U9）、chain 296 の表し方と他アプリとの互換性が未確認なこと（U8）、新規実装と再利用（事前検証・devcon8-workshop の参照コミット）の境界、AI ツールの利用箇所：`README.md`
-- [ ] T074 [P] 公開網の疎通を手動で回すワークフロー：`.github/workflows/smoke-live.yml`
+- [x] T074 [P] 公開網の疎通を手動で回すワークフロー：`.github/workflows/smoke-live.yml`
 - [x] T075 [P] `AGENTS.md` の古い記述（`.specify/` と constitution が未作成、コマンドが未確認）を、確かめた事実で更新する：`AGENTS.md`
 - [ ] T076 quickstart の G と S1〜S7 を通しで実行し、SHA・デプロイ URL・記事版・取引 ID・HCS 参照を記録：`docs/demo/test-log.md`
 - [ ] T077 [P] ⚠️人 一枚図（`docs/pitch.png`）・構成図（`docs/*.drawio`）・D1 と D2 の収録台本・スライド（D3）の素材。ピッチと台本は S1・S2 の筋書き（実行時エラーで買い、同じ呼び出しのビルドエラーで見送る）に合わせ、台本では 4 つの結果に触れる：`docs/`、`docs/demo/`
