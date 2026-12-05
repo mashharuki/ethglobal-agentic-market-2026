@@ -2,11 +2,12 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { McpAgent } from "agents/mcp";
 import { z } from "zod";
 import { createGuard } from "./guard";
+import { answerScope } from "./tools/askScope";
 import { getPreviewTool, getQuoteTool } from "./tools/preview";
 
 // FetchDog seller MCP (Cloudflare Workers, Streamable HTTP at /mcp). It answers questions about one
 // author's articles from the public previews only. It holds no wallet, signs nothing and cannot
-// spend (FR-022). `ask_scope` is added by T049.
+// spend (FR-022).
 
 const MAX_REQUEST_BYTES = 32 * 1024;
 const REQUESTS_PER_MINUTE = 60;
@@ -33,6 +34,30 @@ export class SellerMcp extends McpAgent<Env> {
         inputSchema: { articleId: z.string(), version: z.number().int().min(1).optional() },
       },
       async (input) => json(await getPreviewTool(deps, input)),
+    );
+    this.server.registerTool(
+      "ask_scope",
+      {
+        description:
+          "Answer a question about what an article version covers (target operation, SDK and version, environment, exclusions), using only its public verification conditions. Says 'unverified' for anything the conditions do not cover. Never reveals the paid body.",
+        inputSchema: {
+          articleId: z.string(),
+          version: z.number().int().min(1),
+          question: z.string().min(1).max(500),
+        },
+      },
+      async ({ articleId, version, question }) => {
+        const result = await getPreviewTool(deps, { articleId, version });
+        return json(
+          result.found
+            ? answerScope(result.preview, question)
+            : {
+                answer: "未検証です。その版は販売されていません。",
+                status: "unverified",
+                sourceFields: [],
+              },
+        );
+      },
     );
     this.server.registerTool(
       "get_quote",
