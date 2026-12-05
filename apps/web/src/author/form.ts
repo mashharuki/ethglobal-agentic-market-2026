@@ -1,4 +1,6 @@
 import type { Manuscript } from "@fetchdog/shared";
+import { ja, type MessageKey } from "../i18n/ja.ts";
+import { type Translate, translatorFor } from "../i18n/translate.ts";
 
 // The author's form as plain functions: price in test USDC to atomic units, one item per line for
 // the list fields, and the words for each required item. Kept apart from the screen so it can be
@@ -48,16 +50,7 @@ export function buildManuscript(form: ManuscriptForm): Manuscript {
   };
 }
 
-const LABELS: Record<string, string> = {
-  title: "題名",
-  markdown: "本文",
-  priceAtomic: "価格",
-  "conditions.sdk": "対象 SDK",
-  "conditions.sdkVersion": "対象 SDK の版",
-  "conditions.environment": "環境",
-  "conditions.operation": "対象の操作",
-  "conditions.evidenceKinds": "証拠の種類",
-  "conditions.exclusions": "対象外",
+export const missingLabel = (path: string, t: Translate = translatorFor("ja")): string => {
+  const key = `missing.${path}` as MessageKey;
+  return key in ja ? t(key) : path;
 };
-
-export const missingLabel = (path: string): string => LABELS[path] ?? path;

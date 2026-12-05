@@ -1,6 +1,7 @@
 import { Cluster, Stack, Text } from "lism-css/react";
 import { useEffect, useState } from "react";
 import { config } from "../config.ts";
+import { useI18n } from "../i18n/I18n.tsx";
 import { askScope, type ScopeAnswer } from "./mcp.ts";
 
 // Ask the seller agent about an article version, straight from the browser to the seller MCP found
@@ -13,23 +14,19 @@ interface ArticleOption {
   title: string;
 }
 
-const EXAMPLES = [
-  "cancelTimeLockExecution の失敗は、この記事で確かめられますか？",
-  "ビルドエラーでも、この記事で分かりますか？",
-  "この記事の対象外は何ですか？",
-  "approveTimeLockExecution は直せますか？",
-];
+const EXAMPLE_KEYS = ["ask.ex1", "ask.ex2", "ask.ex3", "ask.ex4"] as const;
 
-const STATUS_LABEL: Record<ScopeAnswer["status"], string> = {
-  verified: "検証済みの範囲",
-  excluded: "対象外",
-  unverified: "未検証",
-};
+const STATUS_KEY = {
+  verified: "ask.status.verified",
+  excluded: "ask.status.excluded",
+  unverified: "ask.status.unverified",
+} as const;
 
 export function AskSeller({ endpoint }: { endpoint: string }) {
+  const { t, rich } = useI18n();
   const [articles, setArticles] = useState<ArticleOption[]>([]);
   const [selected, setSelected] = useState(0);
-  const [question, setQuestion] = useState(EXAMPLES[0] ?? "");
+  const [question, setQuestion] = useState(t(EXAMPLE_KEYS[0]));
   const [state, setState] = useState<
     | { kind: "idle" }
     | { kind: "asking" }
@@ -64,21 +61,18 @@ export function AskSeller({ endpoint }: { endpoint: string }) {
     <section className="c--field b--card" aria-labelledby="ask-title">
       <Stack g="20" p="40">
         <div className="c--sectionHead">
-          <h2 id="ask-title">販売エージェントに質問する</h2>
-          <span className="b--chip b--chip--ens">MCP · ブラウザから直接</span>
+          <h2 id="ask-title">{t("ask.title")}</h2>
+          <span className="b--chip b--chip--ens">{t("ask.chip")}</span>
         </div>
         <Text c="text-2" fz="s">
-          上で見つけた窓口（<code>{endpoint}</code>
-          ）へ、ブラウザから直接つなぎます。答えは、公開された検証条件だけが根拠です。
+          {rich("ask.lead", { endpoint })}
         </Text>
         {articles.length === 0 ? (
-          <div className="c--empty">
-            質問できる記事を読み込めませんでした（接続先：{config.apiBaseUrl}）。
-          </div>
+          <div className="c--empty">{t("ask.noArticles", { url: config.apiBaseUrl })}</div>
         ) : (
           <>
             <div>
-              <label htmlFor="ask-article">記事</label>
+              <label htmlFor="ask-article">{t("ask.article")}</label>
               <select
                 id="ask-article"
                 value={selected}
@@ -86,13 +80,13 @@ export function AskSeller({ endpoint }: { endpoint: string }) {
               >
                 {articles.map((a, i) => (
                   <option key={`${a.id}-${a.version}`} value={i}>
-                    {a.title}（版 {a.version}）
+                    {t("ask.option", { title: a.title, v: a.version })}
                   </option>
                 ))}
               </select>
             </div>
             <div>
-              <label htmlFor="ask-question">質問</label>
+              <label htmlFor="ask-question">{t("ask.question")}</label>
               <textarea
                 id="ask-question"
                 value={question}
@@ -102,7 +96,7 @@ export function AskSeller({ endpoint }: { endpoint: string }) {
               />
             </div>
             <Cluster g="10">
-              {EXAMPLES.map((example) => (
+              {EXAMPLE_KEYS.map((key) => t(key)).map((example) => (
                 <button
                   key={example}
                   type="button"
@@ -121,7 +115,7 @@ export function AskSeller({ endpoint }: { endpoint: string }) {
                 disabled={state.kind === "asking" || question.trim() === ""}
               >
                 {state.kind === "asking" ? <span className="c--spin" /> : null}
-                {state.kind === "asking" ? "質問中" : "質問する"}
+                {state.kind === "asking" ? t("ask.asking") : t("ask.submit")}
               </button>
             </div>
           </>
@@ -131,20 +125,24 @@ export function AskSeller({ endpoint }: { endpoint: string }) {
             <div className="c--notice">
               <Stack g="10">
                 <Cluster g="10">
-                  <span className="b--chip b--chip--gold">{STATUS_LABEL[state.answer.status]}</span>
+                  <span className="b--chip b--chip--gold">
+                    {t(STATUS_KEY[state.answer.status])}
+                  </span>
                 </Cluster>
                 <Text>{state.answer.answer}</Text>
                 <Text c="text-2" fz="xs">
-                  根拠の項目：
-                  {state.answer.sourceFields.length === 0
-                    ? "なし"
-                    : state.answer.sourceFields.join("、")}
+                  {t("ask.basis", {
+                    list:
+                      state.answer.sourceFields.length === 0
+                        ? t("ask.none")
+                        : state.answer.sourceFields.join(t("list.sep")),
+                  })}
                 </Text>
               </Stack>
             </div>
           )}
           {state.kind === "error" && (
-            <div className="c--notice">質問できませんでした：{state.message}</div>
+            <div className="c--notice">{t("ask.error", { message: state.message })}</div>
           )}
         </div>
       </Stack>

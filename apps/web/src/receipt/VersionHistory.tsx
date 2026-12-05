@@ -1,6 +1,7 @@
 import { Flex, Stack, Text } from "lism-css/react";
 import { useEffect, useState } from "react";
 import { config } from "../config.ts";
+import { useI18n } from "../i18n/I18n.tsx";
 import { vars } from "../ui/parts.tsx";
 import { formatUsdc } from "./receipt.ts";
 
@@ -19,6 +20,7 @@ interface VersionPreview {
 const HASHSCAN = "https://hashscan.io/testnet/topic";
 
 export function VersionHistory({ articleId, current }: { articleId: string; current: number }) {
+  const { t, rich } = useI18n();
   const [versions, setVersions] = useState<VersionPreview[] | null>(null);
 
   useEffect(() => {
@@ -32,11 +34,10 @@ export function VersionHistory({ articleId, current }: { articleId: string; curr
   return (
     <Stack as="section" aria-labelledby="versions-title" g="25">
       <div className="c--sectionHead">
-        <h2 id="versions-title">版の履歴</h2>
+        <h2 id="versions-title">{t("ver.title")}</h2>
       </div>
       <Text c="text-2" fz="s">
-        すでに買った版は、新しい版が出ても、その版のまま読み直せます（支払いは要りません）。読み直すときは、買い手のツール
-        <code>redeem_article</code> に、購入記録の取引 ID を渡してください。
+        {rich("ver.lead")}
       </Text>
       <ol className="c--timeline">
         {versions.map((v, i) => (
@@ -50,9 +51,11 @@ export function VersionHistory({ articleId, current }: { articleId: string; curr
                 <Flex g="15" ai="center" jc="between" fxw="wrap">
                   <Flex g="10" ai="center">
                     <a href={`?article=${encodeURIComponent(articleId)}&version=${v.version}`}>
-                      <strong>版 {v.version}</strong>
+                      <strong>{t("common.version", { v: v.version })}</strong>
                     </a>
-                    {v.version === current && <span className="b--chip b--chip--ok">表示中</span>}
+                    {v.version === current && (
+                      <span className="b--chip b--chip--ok">{t("ver.now")}</span>
+                    )}
                   </Flex>
                   <Flex g="10" ai="center">
                     <span className="c--price">{formatUsdc(v.priceAtomic)} USDC</span>

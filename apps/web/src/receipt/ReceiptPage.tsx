@@ -1,4 +1,5 @@
 import { Wrapper } from "lism-css/react";
+import { useI18n } from "../i18n/I18n.tsx";
 import { SiteShell } from "../ui/Shell.tsx";
 import { ReceiptView } from "./ReceiptView.tsx";
 import { isValidReceipt, type Receipt } from "./receipt.ts";
@@ -22,6 +23,7 @@ function fromQuery(search: string): Receipt | null {
 }
 
 export function ReceiptPage({ search }: { search: string }) {
+  const { t } = useI18n();
   const receipt = fromQuery(search);
   return (
     <SiteShell>
@@ -29,9 +31,7 @@ export function ReceiptPage({ search }: { search: string }) {
         {receipt ? (
           <ReceiptView receipt={receipt} />
         ) : (
-          <div className="c--empty">
-            購入記録を表示できません（値が足りないか、形が正しくありません）。
-          </div>
+          <div className="c--empty">{t("rcpt.invalid")}</div>
         )}
       </Wrapper>
     </SiteShell>

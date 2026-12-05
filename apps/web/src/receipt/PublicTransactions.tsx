@@ -1,6 +1,7 @@
 import { Flex, Stack } from "lism-css/react";
 import { useEffect, useState } from "react";
 import { config } from "../config.ts";
+import { useI18n } from "../i18n/I18n.tsx";
 import { vars } from "../ui/parts.tsx";
 
 // Past product purchases, for the live demo (FR-023): when, which article version, and the
@@ -16,10 +17,11 @@ interface PublicTransaction {
 const HASHSCAN = "https://hashscan.io/testnet/transaction";
 
 /** `1796434543.608163030` -> a local date and time. */
-const formatConsensusTime = (consensusTimestamp: string): string =>
-  new Date(Number(consensusTimestamp.split(".")[0]) * 1000).toLocaleString("ja-JP");
+const formatConsensusTime = (consensusTimestamp: string, locale: string): string =>
+  new Date(Number(consensusTimestamp.split(".")[0]) * 1000).toLocaleString(locale);
 
 export function PublicTransactions() {
+  const { t, dateLocale } = useI18n();
   const [state, setState] = useState<
     { kind: "loading" } | { kind: "done"; list: PublicTransaction[] } | { kind: "error" }
   >({ kind: "loading" });
@@ -38,41 +40,40 @@ export function PublicTransactions() {
   return (
     <Stack g="30">
       <div className="c--sectionHead">
-        <h2 id="tx-title">これまでの取引</h2>
-        <span className="b--chip b--chip--gold">本文・買い手・鍵は載りません</span>
+        <h2 id="tx-title">{t("tx.title")}</h2>
+        <span className="b--chip b--chip--gold">{t("tx.chip")}</span>
       </div>
       {state.kind === "loading" && <div className="c--skeleton" />}
       {state.kind === "error" && (
-        <div className="c--empty">
-          取引の一覧を読み込めませんでした（接続先：{config.apiBaseUrl}）。
-        </div>
+        <div className="c--empty">{t("tx.error", { url: config.apiBaseUrl })}</div>
       )}
       {state.kind === "done" && state.list.length === 0 && (
-        <div className="c--empty">
-          まだ取引はありません。最初の 1 件を、あなたの AI が作れます。
-        </div>
+        <div className="c--empty">{t("tx.empty")}</div>
       )}
       {state.kind === "done" && state.list.length > 0 && (
         <ol className="c--timeline">
-          {state.list.map((t, i) => (
-            <li key={t.transactionId} className="c--timeline_item" style={vars({ "--i": i })}>
+          {state.list.map((tx, i) => (
+            <li key={tx.transactionId} className="c--timeline_item" style={vars({ "--i": i })}>
               <div className="b--card" style={{ padding: "var(--s20) var(--s25)" }}>
                 <Flex g="15" ai="center" jc="between" fxw="wrap">
                   <Stack g="5">
                     <strong>
-                      {t.articleId} <span className="b--chip b--chip--mono">版 {t.version}</span>
+                      {tx.articleId}{" "}
+                      <span className="b--chip b--chip--mono">
+                        {t("common.version", { v: tx.version })}
+                      </span>
                     </strong>
                     <span style={{ fontSize: "var(--fz--xs)", color: "var(--text-2)" }}>
-                      {formatConsensusTime(t.consensusTimestamp)}
+                      {formatConsensusTime(tx.consensusTimestamp, dateLocale)}
                     </span>
                   </Stack>
                   <a
                     className="b--btn b--btn--sm"
-                    href={`${HASHSCAN}/${t.transactionId}`}
+                    href={`${HASHSCAN}/${tx.transactionId}`}
                     target="_blank"
                     rel="noreferrer noopener"
                   >
-                    取引を HashScan で見る ↗
+                    {t("tx.open")}
                   </a>
                 </Flex>
               </div>

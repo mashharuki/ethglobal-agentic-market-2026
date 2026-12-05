@@ -2,6 +2,7 @@ import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { ArticleDetail } from "./articles/ArticleDetail.tsx";
 import { DemoPage } from "./DemoPage.tsx";
+import { I18nProvider } from "./i18n/I18n.tsx";
 
 const AuthorPage = lazy(() => import("./author/AuthorPage.tsx"));
 
@@ -34,4 +35,8 @@ function page() {
   return <DemoPage />;
 }
 
-createRoot(root).render(<StrictMode>{page()}</StrictMode>);
+createRoot(root).render(
+  <StrictMode>
+    <I18nProvider>{page()}</I18nProvider>
+  </StrictMode>,
+);

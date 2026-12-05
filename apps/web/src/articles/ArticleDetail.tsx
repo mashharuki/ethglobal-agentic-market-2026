@@ -1,6 +1,7 @@
 import { Box, Cluster, Flex, Stack, Text, WithSide } from "lism-css/react";
 import { useEffect, useState } from "react";
 import { config } from "../config.ts";
+import { useI18n } from "../i18n/I18n.tsx";
 import { formatUsdc } from "../receipt/receipt.ts";
 import { VersionHistory } from "../receipt/VersionHistory.tsx";
 import { Avatar, vars } from "../ui/parts.tsx";
@@ -31,6 +32,7 @@ interface Preview {
 const HASHSCAN = "https://hashscan.io/testnet";
 
 export function ArticleDetail({ articleId, version }: { articleId: string; version: number }) {
+  const { t } = useI18n();
   const [state, setState] = useState<
     { kind: "loading" } | { kind: "done"; preview: Preview } | { kind: "missing" }
   >({
@@ -49,14 +51,14 @@ export function ArticleDetail({ articleId, version }: { articleId: string; versi
   return (
     <SiteShell>
       <Stack g="40">
-        <nav className="c--crumb" aria-label="パンくず">
+        <nav className="c--crumb" aria-label={t("detail.crumbLabel")}>
           <a href="./">FetchDog</a>
           <span>/</span>
-          <a href="./#articles">記事</a>
+          <a href="./#articles">{t("detail.crumbArticles")}</a>
           {state.kind === "done" && (
             <>
               <span>/</span>
-              <span>版 {state.preview.version}</span>
+              <span>{t("common.version", { v: state.preview.version })}</span>
             </>
           )}
         </nav>
@@ -68,10 +70,10 @@ export function ArticleDetail({ articleId, version }: { articleId: string; versi
         )}
         {state.kind === "missing" && (
           <div className="c--empty">
-            この版は見つかりません（販売中でない、または記録の確認がまだです）。
+            {t("detail.missing")}
             <div style={{ marginBlockStart: "var(--s20)" }}>
               <a className="b--btn" href="./#articles">
-                ← 記事の一覧へ
+                {t("detail.back")}
               </a>
             </div>
           </div>
@@ -106,16 +108,17 @@ function Fact({
 }
 
 function Detail({ preview: p }: { preview: Preview }) {
+  const { t, rich } = useI18n();
   return (
     <WithSide sideW="21rem" mainW="55%" g="40" ai="start">
       <Stack g="35">
         <Stack g="20" className="c--articleHead">
           <Cluster g="10">
-            <span className="b--chip b--chip--ok">✓ 検証済み</span>
+            <span className="b--chip b--chip--ok">{t("card.verified")}</span>
             <span className="b--chip b--chip--mono">
               {p.conditions.sdk} {p.conditions.sdkVersion}
             </span>
-            <span className="b--chip b--chip--mono">版 {p.version}</span>
+            <span className="b--chip b--chip--mono">{t("common.version", { v: p.version })}</span>
           </Cluster>
           <h1>{p.title}</h1>
           <Flex g="15" ai="center" fxw="wrap">
@@ -123,30 +126,27 @@ function Detail({ preview: p }: { preview: Preview }) {
             <Stack g="5">
               <Text fw="bold">{p.sellerEnsName}</Text>
               <Text fz="xs" c="text-2">
-                ENS の名前で見つかる著者
+                {t("detail.authorNote")}
               </Text>
             </Stack>
           </Flex>
-          <div className="c--notice c--notice--soft">
-            無料で見られるのは、この記事が<strong>何を確かめたか</strong>
-            （検証条件）です。実際の引数・変更前後の設定・ログ・引用できる行は、購入後の本文にあります。
-          </div>
+          <div className="c--notice c--notice--soft">{rich("detail.free")}</div>
         </Stack>
 
         <div className="c--facts">
-          <Fact i={0} icon="◆" label="対象の SDK">
+          <Fact i={0} icon="◆" label={t("detail.sdk")}>
             <Text fw="bold">
               {p.conditions.sdk}{" "}
               <span className="b--chip b--chip--mono">{p.conditions.sdkVersion}</span>
             </Text>
           </Fact>
-          <Fact i={1} icon="☁" label="環境">
+          <Fact i={1} icon="☁" label={t("detail.environment")}>
             <Text>{p.conditions.environment}</Text>
           </Fact>
-          <Fact i={2} icon="ƒ" label="対象の操作">
+          <Fact i={2} icon="ƒ" label={t("detail.operation")}>
             <Text>{p.conditions.operation}</Text>
           </Fact>
-          <Fact i={3} icon="✓" label="証拠の種類">
+          <Fact i={3} icon="✓" label={t("detail.evidence")}>
             <Cluster g="10">
               {p.conditions.evidenceKinds.map((kind) => (
                 <span key={kind} className="b--chip b--chip--ok">
@@ -155,9 +155,9 @@ function Detail({ preview: p }: { preview: Preview }) {
               ))}
             </Cluster>
           </Fact>
-          <Fact i={4} icon="⊘" label="対象外">
+          <Fact i={4} icon="⊘" label={t("detail.exclusions")}>
             {p.conditions.exclusions.length === 0 ? (
-              <Text c="text-2">なし</Text>
+              <Text c="text-2">{t("detail.none")}</Text>
             ) : (
               <Stack g="10">
                 {p.conditions.exclusions.map((item) => (
@@ -172,10 +172,11 @@ function Detail({ preview: p }: { preview: Preview }) {
 
         <Stack g="15" className="c--fact b--card">
           <div className="c--fact_label">
-            <i aria-hidden="true">#</i>版の記録（HCS）
+            <i aria-hidden="true">#</i>
+            {t("detail.hcs")}
           </div>
           <Text fz="s" c="text-2">
-            本文のハッシュが、誰でも照合できる形で記録されています。
+            {t("detail.hcsNote")}
           </Text>
           <code>{p.bodySha256}</code>
           <div>
@@ -185,14 +186,14 @@ function Detail({ preview: p }: { preview: Preview }) {
               target="_blank"
               rel="noreferrer noopener"
             >
-              記録 #{p.hcs.sequence}（HashScan）↗
+              {t("detail.hcsLink", { n: p.hcs.sequence })}
             </a>
           </div>
         </Stack>
       </Stack>
 
       <Box isSide>
-        <aside className="c--buyBox b--card" aria-label="この記事の買い方">
+        <aside className="c--buyBox b--card" aria-label={t("buy.aria")}>
           <div className="c--buyBox_top">
             <Stack g="10">
               <Text fz="xs" fw="bold" style={{ opacity: 0.8, letterSpacing: "0.1em" }}>
@@ -207,21 +208,21 @@ function Detail({ preview: p }: { preview: Preview }) {
                     fontSize: "var(--fz--m)",
                   }}
                 >
-                  テスト USDC
+                  {t("buy.unit")}
                 </small>
               </div>
               <Text fz="xs" style={{ opacity: 0.85 }}>
-                Hedera Testnet · x402 で著者へ直接
+                {t("buy.via")}
               </Text>
             </Stack>
           </div>
           <Stack g="20" p="30">
-            <Text fw="bold">買うのは、あなたの AI です</Text>
+            <Text fw="bold">{t("buy.head")}</Text>
             <ol className="c--steps">
-              <li>AI が、検証条件と手元のコードを照合します</li>
-              <li>買う・聞き返す・見送るを決めます</li>
-              <li>買うときだけ、署名の前に払い先を 3 項目で確かめます</li>
-              <li>引用できる一行が、版・取引とともに返ります</li>
+              <li>{t("buy.s1")}</li>
+              <li>{t("buy.s2")}</li>
+              <li>{t("buy.s3")}</li>
+              <li>{t("buy.s4")}</li>
             </ol>
           </Stack>
         </aside>

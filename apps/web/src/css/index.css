@@ -1094,3 +1094,38 @@
     --c: var(--base);
   }
 }
+
+@layer lism-custom {
+  /* the JA / EN switch in the header */
+  .c--lang {
+    display: inline-flex;
+    margin: 0;
+    padding: 0.15em;
+    min-inline-size: 0;
+    border: 1px solid var(--divider);
+    border-radius: var(--bdrs--99);
+    background: color-mix(in srgb, var(--base) 55%, white);
+  }
+  .c--lang legend {
+    position: absolute;
+    clip: rect(0 0 0 0);
+  }
+  .c--lang button {
+    padding: var(--s5) var(--s15);
+    border: 0;
+    border-radius: var(--bdrs--99);
+    background: transparent;
+    color: var(--text-2);
+    font: inherit;
+    font-size: var(--fz--xs);
+    font-weight: var(--fw--bold);
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+  .c--lang button[aria-pressed="true"] {
+    background: var(--brand);
+    color: var(--base);
+  }
+}

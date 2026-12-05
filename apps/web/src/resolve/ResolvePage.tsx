@@ -9,6 +9,7 @@ import { useState } from "react";
 import { createPublicClient, http } from "viem";
 import { sepolia } from "viem/chains";
 import { config } from "../config.ts";
+import { useI18n } from "../i18n/I18n.tsx";
 import { vars } from "../ui/parts.tsx";
 import { AskSeller } from "./AskSeller.tsx";
 import { describeResolution, type RowStatus } from "./model.ts";
@@ -19,10 +20,15 @@ import { describeResolution, type RowStatus } from "./model.ts";
 
 const PAYMENT_CHAIN_ID = 296; // Hedera Testnet as an EVM chain id (ENSIP-11 coin type)
 const MARK: Record<RowStatus, string> = { ok: "✓", fail: "✕", missing: "―" };
-const MARK_LABEL: Record<RowStatus, string> = { ok: "一致", fail: "不一致", missing: "欠落" };
+const MARK_KEY = {
+  ok: "resolve.mark.ok",
+  fail: "resolve.mark.fail",
+  missing: "resolve.mark.missing",
+} as const;
 const EXAMPLE = "alice.fetchdog.eth";
 
 export function ResolvePage() {
+  const { t } = useI18n();
   const initial = new URLSearchParams(window.location.search).get("name") ?? "";
   const [name, setName] = useState(initial);
   const [state, setState] = useState<
@@ -52,19 +58,18 @@ export function ResolvePage() {
     }
   };
 
-  const view = state.kind === "done" ? describeResolution(state.outcome) : null;
+  const view = state.kind === "done" ? describeResolution(state.outcome, t) : null;
   const allOk = view?.rows.every((row) => row.status === "ok") ?? false;
   return (
     <Stack g="30">
       <div className="c--console">
         <Stack g="25" p="40">
           <div className="c--sectionHead">
-            <h2 id="resolve-title">名前から販売者を確かめる</h2>
-            <span className="b--chip b--chip--ens">ログイン不要 · いまの ENS から読む</span>
+            <h2 id="resolve-title">{t("resolve.title")}</h2>
+            <span className="b--chip b--chip--ens">{t("resolve.chip")}</span>
           </div>
           <Text fz="s" style={{ opacity: 0.85 }}>
-            ENS の名前を入れると、買い手の AI が署名の前に確かめる項目を、いまの ENS
-            と登録簿から読んで表示します。
+            {t("resolve.lead")}
           </Text>
           <form
             className="c--console_input"
@@ -74,7 +79,7 @@ export function ResolvePage() {
             }}
           >
             <label style={{ position: "absolute", clip: "rect(0 0 0 0)" }} htmlFor="ens-name">
-              ENS の名前
+              {t("resolve.inputLabel")}
             </label>
             <input
               id="ens-name"
@@ -90,7 +95,7 @@ export function ResolvePage() {
               disabled={state.kind === "loading" || name.trim() === ""}
             >
               {state.kind === "loading" ? <span className="c--spin" /> : null}
-              {state.kind === "loading" ? "確認中" : "確かめる"}
+              {state.kind === "loading" ? t("resolve.loading") : t("resolve.submit")}
             </button>
             <button
               type="button"
@@ -100,14 +105,14 @@ export function ResolvePage() {
                 void resolve(EXAMPLE);
               }}
             >
-              例：{EXAMPLE}
+              {t("resolve.example", { name: EXAMPLE })}
             </button>
           </form>
           <div aria-live="polite">
             {state.kind === "error" && (
               <div className="c--check c--check--fail">
                 <span className="c--check_mark">✕</span>
-                <span className="c--check_label">読み取れませんでした</span>
+                <span className="c--check_label">{t("resolve.errorTitle")}</span>
                 <span className="c--check_detail">{state.message}</span>
               </div>
             )}
@@ -122,11 +127,11 @@ export function ResolvePage() {
                   }}
                 >
                   <span className={`b--chip ${allOk ? "b--chip--ok" : "b--chip--warn"}`}>
-                    {allOk ? "✓ すべて一致" : "! 確認が必要な項目があります"}
+                    {allOk ? t("resolve.allOk") : t("resolve.attention")}
                   </span>
                   <strong>{view.summary}</strong>
                   <span style={{ opacity: 0.7, fontSize: "var(--fz--xs)" }}>
-                    所要時間 {(state.ms / 1000).toFixed(1)} 秒
+                    {t("resolve.took", { s: (state.ms / 1000).toFixed(1) })}
                   </span>
                 </div>
                 <Stack g="10">
@@ -136,7 +141,7 @@ export function ResolvePage() {
                       className={`c--check c--check--${row.status}`}
                       style={vars({ "--i": i })}
                     >
-                      <span className="c--check_mark" title={MARK_LABEL[row.status]}>
+                      <span className="c--check_mark" title={t(MARK_KEY[row.status])}>
                         {MARK[row.status]}
                       </span>
                       <span className="c--check_label">{row.label}</span>

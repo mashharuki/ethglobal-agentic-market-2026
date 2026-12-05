@@ -1,6 +1,7 @@
 import { AutoColumns, Cluster, Flex, Stack, Text } from "lism-css/react";
 import { useEffect, useMemo, useState } from "react";
 import { config } from "../config.ts";
+import { useI18n } from "../i18n/I18n.tsx";
 import { formatUsdc } from "../receipt/receipt.ts";
 import { Avatar, hueOf, thumbWord, vars } from "../ui/parts.tsx";
 
@@ -18,6 +19,7 @@ interface Preview {
 }
 
 export function ArticleList() {
+  const { t } = useI18n();
   const [state, setState] = useState<
     { kind: "loading" } | { kind: "done"; list: Preview[] } | { kind: "error" }
   >({ kind: "loading" });
@@ -44,14 +46,16 @@ export function ArticleList() {
   return (
     <Stack g="30">
       <div className="c--sectionHead">
-        <h2 id="articles-title">販売中の記事</h2>
+        <h2 id="articles-title">{t("list.title")}</h2>
         <label className="c--search">
-          <span style={{ position: "absolute", clip: "rect(0 0 0 0)" }}>記事を検索</span>
+          <span style={{ position: "absolute", clip: "rect(0 0 0 0)" }}>
+            {t("list.searchLabel")}
+          </span>
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="題名・SDK・著者で探す"
+            placeholder={t("list.searchPlaceholder")}
           />
         </label>
       </div>
@@ -64,7 +68,7 @@ export function ArticleList() {
             aria-pressed={sdk === null}
             onClick={() => setSdk(null)}
           >
-            すべて
+            {t("list.all")}
           </button>
           {sdks.map((name) => (
             <button
@@ -87,16 +91,10 @@ export function ArticleList() {
         </AutoColumns>
       )}
       {state.kind === "error" && (
-        <div className="c--empty">
-          記事の一覧を読み込めませんでした（接続先：{config.apiBaseUrl}）。
-        </div>
+        <div className="c--empty">{t("list.error", { url: config.apiBaseUrl })}</div>
       )}
       {state.kind === "done" && shown.length === 0 && (
-        <div className="c--empty">
-          {list.length === 0
-            ? "販売中の記事はまだありません。"
-            : "条件に合う記事がありません。検索語や SDK の絞り込みを変えてみてください。"}
-        </div>
+        <div className="c--empty">{list.length === 0 ? t("list.empty") : t("list.noMatch")}</div>
       )}
       {state.kind === "done" && shown.length > 0 && (
         <AutoColumns cols="20rem" g="30">
@@ -107,9 +105,11 @@ export function ArticleList() {
               style={vars({ "--i": i })}
             >
               <div className="c--thumb" style={vars({ "--hue": hueOf(a.id) })}>
-                <span className="c--thumb_badge b--chip b--chip--ok">✓ 検証済み</span>
+                <span className="c--thumb_badge b--chip b--chip--ok">{t("card.verified")}</span>
                 <span className="c--thumb_word">{thumbWord(a.conditions.sdk)}</span>
-                <span className="c--thumb_ver b--chip b--chip--mono">版 {a.version}</span>
+                <span className="c--thumb_ver b--chip b--chip--mono">
+                  {t("common.version", { v: a.version })}
+                </span>
               </div>
               <Stack g="15" p="25" style={{ flex: 1 }}>
                 <h3 className="c--articleCard_title">

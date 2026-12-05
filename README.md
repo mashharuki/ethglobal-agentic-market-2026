@@ -20,6 +20,7 @@
 |---|---|
 | ライブデモ（ログイン不要。名前を入れると、買い手が署名の前に確かめる項目を、いまの ENS と登録簿から表示。販売エージェントへの質問、これまでの取引） | https://web-one-orpin-42.vercel.app/ |
 | 販売者の名前 | `alice.fetchdog.eth`（Sepolia、ENSv2） |
+| 画面の言語 | 日本語と英語。右上の「日本語 / EN」で切り替え（`?lang=en` でも指定でき、選んだ言語はブラウザに保存される）。記事の題名・本文は、著者が書いた言語のまま |
 | 実際の購入の記録 | [`docs/demo/test-log.md`](docs/demo/test-log.md)（払う → 本文 → 引用の確認 → 二重購入の拒否 → 払わずに読み直す） |
 | **自分の AI（Claude Code・Codex）で動かす** | [自分の AI で試す](#自分の-ai-で試す-claude-codecodex)（買い手の MCP は手元で動かす。clone、口座の準備、登録、指示） |
 | 仕様・計画・タスク・判断の記録 | [`specs/001-verified-line-purchase/`](specs/001-verified-line-purchase/) |

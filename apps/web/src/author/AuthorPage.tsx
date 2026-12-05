@@ -3,6 +3,7 @@ import { PrivyProvider, usePrivy } from "@privy-io/react-auth";
 import { Cluster, Flex, Stack, Text, Wrapper } from "lism-css/react";
 import { useCallback, useEffect, useState } from "react";
 import { config } from "../config.ts";
+import { useI18n } from "../i18n/I18n.tsx";
 import { formatUsdc } from "../receipt/receipt.ts";
 import { Avatar } from "../ui/parts.tsx";
 import { SiteShell } from "../ui/Shell.tsx";
@@ -36,11 +37,11 @@ interface Check {
   nextStep?: string;
 }
 
-const STATE_LABEL: Record<OwnVersion["state"], string> = {
-  stored: "保存済み（版の記録を待っています。販売前）",
-  hcs_pending: "版の記録を確認中",
-  sellable: "販売中",
-};
+const STATE_KEY = {
+  stored: "author.state.stored",
+  hcs_pending: "author.state.hcs_pending",
+  sellable: "author.state.sellable",
+} as const;
 const EMPTY_FORM: ManuscriptForm = {
   title: "",
   markdown: "",
@@ -54,13 +55,12 @@ const EMPTY_FORM: ManuscriptForm = {
 };
 
 export default function AuthorPage() {
+  const { t } = useI18n();
   if (config.privyAppId === "") {
     return (
       <SiteShell active="author">
         <Wrapper contentSize="s">
-          <div className="c--empty">
-            著者のログインは、まだ設定されていません（VITE_PRIVY_APP_ID）。
-          </div>
+          <div className="c--empty">{t("author.notConfigured")}</div>
         </Wrapper>
       </SiteShell>
     );
@@ -73,6 +73,7 @@ export default function AuthorPage() {
 }
 
 function AuthorApp() {
+  const { t, rich } = useI18n();
   const { ready, authenticated, login, logout, getAccessToken } = usePrivy();
   const [me, setMe] = useState<Me | null>(null);
   const [mine, setMine] = useState<OwnVersion[]>([]);
@@ -99,14 +100,14 @@ function AuthorApp() {
 
   const reload = useCallback(async () => {
     const meResponse = await call("/api/me");
-    if (!meResponse.ok) return setMessage("自分の情報を読み込めませんでした。");
+    if (!meResponse.ok) return setMessage(t("author.msg.loadFailed"));
     const info = (await meResponse.json()) as Me;
     setMe(info);
     if (info.registered) {
       const list = await call("/api/me/articles");
       if (list.ok) setMine((await list.json()) as OwnVersion[]);
     }
-  }, [call]);
+  }, [call, t]);
 
   useEffect(() => {
     if (authenticated) void reload();
@@ -115,7 +116,7 @@ function AuthorApp() {
   if (!ready)
     return (
       <Wrapper contentSize="s" p="30">
-        <Text>読み込み中…</Text>
+        <Text>…</Text>
       </Wrapper>
     );
 
@@ -138,10 +139,8 @@ function AuthorApp() {
     };
     if (response.status === 422) return setMissing(body.missing ?? []);
     if (!response.ok)
-      return setMessage(`投稿できませんでした（${body.error ?? response.status}）。`);
-    setMessage(
-      `版 ${body.version} を保存しました。版の記録（HCS）が確認されると、販売が始まります。運営が記録の手続きを行います。`,
-    );
+      return setMessage(t("author.msg.postFailed", { reason: body.error ?? response.status }));
+    setMessage(t("author.msg.saved", { v: body.version ?? "" }));
     setForm(EMPTY_FORM);
     setReviseId(null);
     await reload();
@@ -149,19 +148,14 @@ function AuthorApp() {
 
   const unlist = async (articleId: string) => {
     const response = await call(`/api/articles/${articleId}`, { method: "DELETE" });
-    setMessage(
-      response.ok
-        ? "公開を停止しました（購入済みの版は購入者に残ります）。"
-        : "公開を停止できませんでした。",
-    );
+    setMessage(response.ok ? t("author.msg.unlisted") : t("author.msg.unlistFailed"));
     await reload();
   };
 
   const runCheck = async () => {
     const response = await call("/api/me/check", { method: "POST" });
     if (response.ok) setCheck((await response.json()) as Check);
-    else
-      setMessage("受け取り口座を確認できませんでした。しばらくしてから、もう一度お試しください。");
+    else setMessage(t("author.msg.checkFailed"));
     await reload();
   };
 
@@ -193,26 +187,23 @@ function AuthorApp() {
             <div className="c--crumb">
               <a href="./">FetchDog</a>
               <span>/</span>
-              <span>著者のページ</span>
+              <span>{t("author.crumb")}</span>
             </div>
-            <h1 style={{ fontSize: "var(--fz--3xl)" }}>著者のページ</h1>
-            <Text c="text-2">
-              記事と、その記事が確かめたこと（検証条件）を書くと、買い手の AI
-              が、条件と手元のコードを照合して選びます。
-            </Text>
+            <h1 style={{ fontSize: "var(--fz--3xl)" }}>{t("author.crumb")}</h1>
+            <Text c="text-2">{t("author.lead")}</Text>
           </Stack>
 
           {!authenticated ? (
             <div className="b--card">
               <Stack g="20" p="40" ai="start">
                 <Text fw="bold" fz="l">
-                  メールでログインして、記事を投稿しましょう
+                  {t("author.loginHead")}
                 </Text>
                 <Text c="text-2" fz="s">
-                  ログインは Privy を使います。鍵は、あなたの手元だけにあります。
+                  {t("author.loginNote")}
                 </Text>
                 <button type="button" className="b--btn b--btn--primary" onClick={login}>
-                  ログイン
+                  {t("author.login")}
                 </button>
               </Stack>
             </div>
@@ -232,34 +223,32 @@ function AuthorApp() {
                               {me.sellerEnsName}
                             </Text>
                             <Text fz="xs" c="text-2">
-                              受け取り口座 <code>{me.payToAccountId}</code>
+                              {rich("author.payTo", { id: me.payToAccountId ?? "" })}
                             </Text>
                           </Stack>
                         </Flex>
                         <span
                           className={`b--chip ${me.usdcAssociated ? "b--chip--ok" : "b--chip--warn"}`}
                         >
-                          {me.usdcAssociated
-                            ? "✓ テスト USDC を受け取れます"
-                            : "受け取りの準備：まだ確認できていません"}
+                          {me.usdcAssociated ? t("author.ready") : t("author.notReady")}
                         </span>
                       </Flex>
                       <Cluster g="10">
                         <button type="button" className="b--btn b--btn--sm" onClick={runCheck}>
-                          受け取り口座を確認する
+                          {t("author.check")}
                         </button>
                         <button
                           type="button"
                           className="b--btn b--btn--sm b--btn--ghost"
                           onClick={logout}
                         >
-                          ログアウト
+                          {t("author.logout")}
                         </button>
                       </Cluster>
                       {check !== null && (
                         <div className="c--notice">
                           {check.associated
-                            ? "確認できました。受け取れる状態です。"
+                            ? t("author.checked")
                             : `${check.reason} ${check.nextStep}`}
                         </div>
                       )}
@@ -267,8 +256,7 @@ function AuthorApp() {
                   ) : (
                     <>
                       <div className="c--notice">
-                        著者としてまだ登録されていません。運営に、次の ID の登録を依頼してください：
-                        <code>{me.authorId}</code>
+                        {rich("author.unregistered", { id: me.authorId })}
                       </div>
                       <div>
                         <button
@@ -276,7 +264,7 @@ function AuthorApp() {
                           className="b--btn b--btn--sm b--btn--ghost"
                           onClick={logout}
                         >
-                          ログアウト
+                          {t("author.logout")}
                         </button>
                       </div>
                     </>
@@ -288,13 +276,9 @@ function AuthorApp() {
                 <>
                   <Stack as="section" g="20" aria-labelledby="mine-title">
                     <div className="c--sectionHead">
-                      <h2 id="mine-title">自分の記事</h2>
+                      <h2 id="mine-title">{t("author.mine")}</h2>
                     </div>
-                    {mine.length === 0 && (
-                      <div className="c--empty">
-                        まだ記事はありません。下のフォームから投稿できます。
-                      </div>
-                    )}
+                    {mine.length === 0 && <div className="c--empty">{t("author.noneYet")}</div>}
                     <Stack g="15">
                       {mine.map((v) => (
                         <div key={`${v.articleId}-${v.version}`} className="b--card">
@@ -302,18 +286,20 @@ function AuthorApp() {
                             <Flex g="15" ai="center" jc="between" fxw="wrap">
                               <strong style={{ fontSize: "var(--fz--l)" }}>{v.title}</strong>
                               <Cluster g="10">
-                                <span className="b--chip b--chip--mono">版 {v.version}</span>
+                                <span className="b--chip b--chip--mono">
+                                  {t("common.version", { v: v.version })}
+                                </span>
                                 <span className="c--price">{formatUsdc(v.priceAtomic)} USDC</span>
                               </Cluster>
                             </Flex>
                             <Cluster g="10">
                               {v.status === "unlisted" && (
-                                <span className="b--chip b--chip--ng">公開停止中</span>
+                                <span className="b--chip b--chip--ng">{t("author.unlisted")}</span>
                               )}
                               <span
                                 className={`b--chip ${v.state === "sellable" ? "b--chip--ok" : "b--chip--gold"}`}
                               >
-                                {STATE_LABEL[v.state]}
+                                {t(STATE_KEY[v.state])}
                               </span>
                             </Cluster>
                             <Cluster g="10">
@@ -322,7 +308,7 @@ function AuthorApp() {
                                 className="b--btn b--btn--sm"
                                 onClick={() => {
                                   setReviseId(v.articleId);
-                                  setMessage(`${v.title} の新しい版を書きます。`);
+                                  setMessage(t("author.msg.revising", { title: v.title }));
                                   // The form is below the list: bring it into view, or nothing seems to happen.
                                   requestAnimationFrame(() => {
                                     document
@@ -334,7 +320,7 @@ function AuthorApp() {
                                   });
                                 }}
                               >
-                                この記事を改訂する
+                                {t("author.revise")}
                               </button>
                               {v.status !== "unlisted" && (
                                 <button
@@ -342,7 +328,7 @@ function AuthorApp() {
                                   className="b--btn b--btn--sm b--btn--ghost"
                                   onClick={() => unlist(v.articleId)}
                                 >
-                                  公開を停止する
+                                  {t("author.unlist")}
                                 </button>
                               )}
                             </Cluster>
@@ -356,44 +342,42 @@ function AuthorApp() {
                     <Stack g="20" p="40">
                       <div className="c--sectionHead">
                         <h2 id="post-title">
-                          {reviseId === null ? "記事を投稿する" : "新しい版を書く"}
+                          {reviseId === null ? t("author.formNew") : t("author.formRevise")}
                         </h2>
                         <span className="b--chip">Markdown</span>
                       </div>
                       {reviseId !== null && (
-                        <div className="c--notice">
-                          新しい版として保存します。前の版の内容は表示されないので、題名・条件・価格・本文をすべて入れ直してください。
-                        </div>
+                        <div className="c--notice">{t("author.reviseNote")}</div>
                       )}
-                      {field("title", "題名")}
+                      {field("title", t("form.title"))}
                       <Flex g="20" fxw="wrap">
-                        <div style={{ flex: "2 1 14rem" }}>
-                          {field("sdk", "対象 SDK（例：@bloxchain/sdk）")}
-                        </div>
+                        <div style={{ flex: "2 1 14rem" }}>{field("sdk", t("form.sdk"))}</div>
                         <div style={{ flex: "1 1 8rem" }}>
-                          {field("sdkVersion", "対象 SDK の版（例：2.0.2）")}
+                          {field("sdkVersion", t("form.sdkVersion"))}
                         </div>
                       </Flex>
-                      {field("environment", "環境（例：Ethereum Sepolia）")}
-                      {field("operation", "対象の操作（メソッドと引数の形）")}
+                      {field("environment", t("form.environment"))}
+                      {field("operation", t("form.operation"))}
                       <Flex g="20" fxw="wrap">
                         <div style={{ flex: "1 1 14rem" }}>
-                          {field("evidenceKinds", "証拠の種類（1 行に 1 つ）", true)}
+                          {field("evidenceKinds", t("form.evidenceKinds"), true)}
                         </div>
                         <div style={{ flex: "1 1 14rem" }}>
-                          {field("exclusions", "対象外（1 行に 1 つ。例：ビルドの失敗）", true)}
+                          {field("exclusions", t("form.exclusions"), true)}
                         </div>
                       </Flex>
-                      {field("price", "価格（テスト USDC。例：0.01）")}
-                      {field("markdown", "本文（購入者だけに見える。Markdown）", true)}
+                      {field("price", t("form.price"))}
+                      {field("markdown", t("form.markdown"), true)}
                       {missing.length > 0 && (
                         <div className="c--notice">
-                          足りない項目：{missing.map(missingLabel).join("、")}
+                          {t("author.missing", {
+                            list: missing.map((path) => missingLabel(path, t)).join(t("list.sep")),
+                          })}
                         </div>
                       )}
                       <Cluster g="10">
                         <button type="button" className="b--btn b--btn--primary" onClick={submit}>
-                          {reviseId === null ? "保存する" : "新しい版として保存する"}
+                          {reviseId === null ? t("author.save") : t("author.saveRevision")}
                         </button>
                         {reviseId !== null && (
                           <button
@@ -401,7 +385,7 @@ function AuthorApp() {
                             className="b--btn b--btn--ghost"
                             onClick={() => setReviseId(null)}
                           >
-                            新規の投稿に戻る
+                            {t("author.backToNew")}
                           </button>
                         )}
                       </Cluster>

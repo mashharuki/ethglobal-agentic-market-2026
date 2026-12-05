@@ -1,5 +1,6 @@
 import { Box, Cluster, Flex, Lism, Stack, Text, WithSide } from "lism-css/react";
 import { ArticleList } from "./articles/ArticleList.tsx";
+import { useI18n } from "./i18n/I18n.tsx";
 import { PublicTransactions } from "./receipt/PublicTransactions.tsx";
 import { ResolvePage } from "./resolve/ResolvePage.tsx";
 import { SiteShell } from "./ui/Shell.tsx";
@@ -8,67 +9,66 @@ import { SiteShell } from "./ui/Shell.tsx";
 // seller's name and ask its agent, and the purchases so far.
 
 function Hero() {
+  const { t } = useI18n();
   return (
     <Lism className="c--hero" p="40">
       <WithSide sideW="22rem" mainW="55%" g="40" ai="center">
         <Stack g="25">
           <Cluster g="10">
             <span className="b--chip b--chip--gold">ETHGlobal Agentic Markets 2026</span>
-            <span className="b--chip">テストネットで動作</span>
+            <span className="b--chip">{t("hero.badge")}</span>
           </Cluster>
           <h1>
-            その一行を確かめた人に、
+            {t("hero.h1a")}
             <br />
-            <em>AI が払う。</em>
+            <em>{t("hero.h1b")}</em>
           </h1>
           <Text fz="l" lh="l" style={{ opacity: 0.92 }}>
-            エラーで手が止まったとき、買い手の AI
-            は記事の著者が書いた「検証条件」と手元のコードを照合し、
-            買う・聞き返す・見送るを決めます。買うときは、実験をした著者へ直接、0.01 テスト USDC。
+            {t("hero.lead")}
           </Text>
           <Cluster g="15">
             <a className="b--btn b--btn--gold" href="#articles">
-              記事を見る →
+              {t("hero.cta.articles")}
             </a>
             <a className="b--btn b--btn--ghost" href="#resolve">
-              自分で確かめる
+              {t("hero.cta.resolve")}
             </a>
             <a className="b--btn b--btn--ghost" href="?author">
-              ✎ 記事を投稿する
+              {t("hero.cta.post")}
             </a>
           </Cluster>
           <Flex g="15" fxw="wrap">
             <div className="c--stat">
               <b>3</b>
               <span>
-                署名の前に
+                {t("hero.stat1a")}
                 <br />
-                確かめる項目
+                {t("hero.stat1b")}
               </span>
             </div>
             <div className="c--stat">
               <b>0.01</b>
               <span>
-                1 記事の価格
+                {t("hero.stat2a")}
                 <br />
-                （テスト USDC）
+                {t("hero.stat2b")}
               </span>
             </div>
             <div className="c--stat">
               <b>HCS</b>
               <span>
-                買った版の
+                {t("hero.stat3a")}
                 <br />
-                ハッシュを記録
+                {t("hero.stat3b")}
               </span>
             </div>
           </Flex>
         </Stack>
         <Box isSide className="c--hero_art" aria-hidden="true">
-          <span className="c--hero_float c--hero_float--a">✓ 実機で確かめた</span>
+          <span className="c--hero_float c--hero_float--a">{t("hero.float1")}</span>
           <img className="c--hero_logo" src="/fetchdog-logo.png" alt="" width="240" height="240" />
-          <span className="c--hero_float c--hero_float--b">ENS の名前で見つかる</span>
-          <span className="c--hero_float c--hero_float--c">＋0.01 → 著者へ</span>
+          <span className="c--hero_float c--hero_float--b">{t("hero.float2")}</span>
+          <span className="c--hero_float c--hero_float--c">{t("hero.float3")}</span>
         </Box>
       </WithSide>
     </Lism>
