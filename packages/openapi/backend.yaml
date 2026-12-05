@@ -246,8 +246,8 @@ components:
       properties: { nonce: { type: string }, transactionId: { type: string }, publicKey: { type: string }, signature: { type: string } }
     PublicTransaction:
       type: object
-      required: [articleId, version, transactionId, consensusTimestamp]
-      properties: { articleId: { type: string }, version: { type: integer }, transactionId: { type: string }, consensusTimestamp: { type: string } }
+      required: [articleId, version, transactionId, consensusTimestamp, title, sellerEnsName, priceAtomic]
+      properties: { articleId: { type: string }, version: { type: integer }, transactionId: { type: string }, consensusTimestamp: { type: string }, title: {type: string}, sellerEnsName: {type: string}, priceAtomic: {type: string} }
     ValidationErrorBody:
       type: object
       required: [missing]

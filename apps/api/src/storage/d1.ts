@@ -402,6 +402,9 @@ export async function getOpenQuote(
 }
 
 export interface PublicTransactionRow {
+  priceAtomic: string;
+  sellerEnsName: string;
+  title: string;
   articleId: string;
   version: number;
   transactionId: string;
@@ -415,12 +418,17 @@ export async function listPublicTransactions(
 ): Promise<PublicTransactionRow[]> {
   const rows = await db
     .prepare(
-      `SELECT article_id, version, transaction_id, created_at FROM entitlements
-       ORDER BY created_at DESC LIMIT ?1`,
+      `SELECT e.article_id,e.version,e.transaction_id,e.created_at,v.price_atomic,v.title,a.seller_ens_name
+       FROM entitlements e JOIN article_versions v ON v.article_id=e.article_id AND v.version=e.version
+       JOIN articles r ON r.id=e.article_id JOIN authors a ON a.id=r.author_id
+       ORDER BY e.created_at DESC LIMIT ?1`,
     )
     .bind(limit)
     .all<Row>();
   return rows.results.map((r) => ({
+    priceAtomic: r.price_atomic as string,
+    title: r.title as string,
+    sellerEnsName: r.seller_ens_name as string,
     articleId: r.article_id as string,
     version: r.version as number,
     transactionId: r.transaction_id as string,

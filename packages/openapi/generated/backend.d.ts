@@ -284,6 +284,9 @@ export interface components {
             version: number;
             transactionId: string;
             consensusTimestamp: string;
+            title: string;
+            sellerEnsName: string;
+            priceAtomic: string;
         };
         ValidationErrorBody: {
             missing: string[];

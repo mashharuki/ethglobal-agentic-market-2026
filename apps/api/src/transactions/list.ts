@@ -40,6 +40,9 @@ export function transactionRoutes() {
         return {
           articleId: row.articleId,
           version: row.version,
+          title: row.title,
+          sellerEnsName: row.sellerEnsName,
+          priceAtomic: row.priceAtomic,
           transactionId: row.transactionId,
           consensusTimestamp,
         };

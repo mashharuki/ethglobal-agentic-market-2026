@@ -79,6 +79,9 @@ describe("GET /api/transactions", () => {
       articleId: "a1",
       version: 1,
       transactionId: TX1,
+      title: "t",
+      sellerEnsName: "alice.fetchdog.eth",
+      priceAtomic: "10000",
       consensusTimestamp: "1796434543.608163030",
     });
   });
