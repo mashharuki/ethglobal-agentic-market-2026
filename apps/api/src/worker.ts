@@ -2,6 +2,8 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { articleRoutes } from "./articles/routes";
 import type { AuthorVerifier } from "./auth/author";
+import { configuredIssuer, type Issuer } from "./authors/issuer";
+import { advanceRegistration } from "./authors/registration";
 import { authorRoutes } from "./authors/routes";
 import { type AppConfig, ConfigError, loadConfig } from "./config";
 import { describeError } from "./errors";
@@ -17,9 +19,10 @@ const X402_RESPONSE_HEADERS = ["PAYMENT-REQUIRED", "PAYMENT-RESPONSE"];
 
 export interface AppOptions {
   verifyAuthor?: AuthorVerifier;
+  issuer?: Issuer;
 }
 
-export function createApp({ verifyAuthor }: AppOptions = {}): Hono<Env> {
+export function createApp({ verifyAuthor, issuer }: AppOptions = {}): Hono<Env> {
   const app = new Hono<Env>();
 
   app.use("*", async (c, next) => {
@@ -53,7 +56,7 @@ export function createApp({ verifyAuthor }: AppOptions = {}): Hono<Env> {
 
   app.get("/health", (c) => c.json({ ok: true }));
   app.route("/api/redeem", receiptRoutes());
-  app.route("/api/me", authorRoutes({ verifyAuthor }));
+  app.route("/api/me", authorRoutes({ verifyAuthor, issuer }));
   app.route("/api/transactions", transactionRoutes());
   app.route("/api/articles", articleRoutes({ servers: createPaymentServers(), verifyAuthor }));
 
@@ -66,4 +69,25 @@ export function createApp({ verifyAuthor }: AppOptions = {}): Hono<Env> {
   return app;
 }
 
-export default createApp();
+const app = createApp();
+export default Object.assign(app, {
+  async scheduled(_event: ScheduledController, env: CloudflareBindings) {
+    const service = configuredIssuer(env);
+    if (!service) return;
+    const { results } = await env.DB.prepare(
+      "SELECT author_id FROM author_registrations WHERE paused=0 ORDER BY last_attempt LIMIT 5",
+    ).all<{ author_id: string }>();
+    for (const row of results) {
+      await env.DB.prepare(
+        "UPDATE author_registrations SET last_attempt=unixepoch() WHERE author_id=?",
+      )
+        .bind(row.author_id)
+        .run();
+      try {
+        await advanceRegistration(env.DB, service, row.author_id);
+      } catch {
+        console.warn("Author registration will retry");
+      }
+    }
+  },
+});

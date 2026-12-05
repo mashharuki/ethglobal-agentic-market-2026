@@ -1,4 +1,4 @@
-import { ExcerptSchema } from "@fetchdog/shared";
+import { authorLabel, ExcerptSchema } from "@fetchdog/shared";
 import { type Context, Hono } from "hono";
 import type { AuthorVerifier } from "../auth/author";
 import { authenticate } from "../auth/session";
@@ -12,6 +12,8 @@ import {
 } from "../storage/d1";
 import { getBody } from "../storage/r2";
 import { checkAuthorAssociation } from "./check";
+import { configuredIssuer, type Issuer } from "./issuer";
+import { advanceRegistration, holdName, registrationFor, startRegistration } from "./registration";
 
 // The logged-in author's own view: who they are, their articles with the state of each version, and
 // whether their payee account can receive the payment asset. The author can also read back their
@@ -19,7 +21,13 @@ import { checkAuthorAssociation } from "./check";
 
 type Env = { Bindings: CloudflareBindings; Variables: { config: AppConfig; requestId: string } };
 
-export function authorRoutes({ verifyAuthor }: { verifyAuthor?: AuthorVerifier | undefined }) {
+export function authorRoutes({
+  verifyAuthor,
+  issuer,
+}: {
+  verifyAuthor?: AuthorVerifier | undefined;
+  issuer?: Issuer | undefined;
+}) {
   const routes = new Hono<Env>();
   const session = (c: Context<Env>) =>
     authenticate({
@@ -45,6 +53,40 @@ export function authorRoutes({ verifyAuthor }: { verifyAuthor?: AuthorVerifier |
             usdcCheckedAt: author.usdcCheckedAt,
           },
     );
+  });
+
+  routes.on(["GET", "POST"], "/registration", async (c) => {
+    const who = await session(c);
+    if (!who) return c.json({ error: "unauthorized" }, 401);
+    const registered = await getAuthor(c.env.DB, who.authorId);
+    if (registered) return c.json({ stage: "ready", name: registered.sellerEnsName });
+    const service = issuer ?? configuredIssuer(c.env);
+    if (!service) return c.json({ error: "issuer_unavailable" }, 503);
+    if (c.req.method === "GET") {
+      const row = await registrationFor(c.env.DB, who.authorId);
+      if (row) return c.json({ stage: row.stage, name: row.name });
+      const label = c.req.query("label");
+      if (label === undefined) return c.json({ stage: "new" });
+      const parsed = authorLabel.safeParse(label);
+      if (!parsed.success) return c.json({ error: "invalid_registration" }, 400);
+      const name = parsed.data + ".fetchdog.eth";
+      const taken = await c.env.DB.prepare(
+        "SELECT 1 FROM authors WHERE seller_ens_name=? UNION ALL SELECT 1 FROM author_registrations WHERE name=? UNION ALL SELECT 1 FROM author_name_holds WHERE name=? AND author_id<>? AND expires_at>unixepoch() LIMIT 1",
+      )
+        .bind(name, name, name, who.authorId)
+        .first();
+      return c.json({ stage: "new", available: !taken && (await service.available(name)) });
+    }
+    const body = await c.req.json().catch(() => null);
+    if (body?.action === "reserve") {
+      const result = await holdName(c.env.DB, service, who.authorId, body.label);
+      return c.json(result.body, result.code);
+    }
+    const result =
+      body?.action === "advance"
+        ? await advanceRegistration(c.env.DB, service, who.authorId)
+        : await startRegistration(c.env.DB, service, who.authorId, body);
+    return c.json(result.body, result.code);
   });
 
   routes.get("/articles", async (c) => {

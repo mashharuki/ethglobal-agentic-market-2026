@@ -4,6 +4,7 @@
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-04",
   "compatibility_flags": ["nodejs_compat"],
+  "triggers": { "crons": ["* * * * *"] },
   "observability": { "enabled": true },
   // Secrets never go in "vars": set them with `wrangler secret put` (constitution IV).
   // Everything below is public configuration, not a secret.

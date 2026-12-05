@@ -53,6 +53,8 @@ export const userRegistryAbi = parseAbi([
   "function getSubregistry(string label) view returns (address)",
   "function getResolver(string label) view returns (address)",
   "function getParent() view returns (address, string)",
+  "function getStatus(uint256 anyId) view returns (uint8)",
+  "function hasRootRoles(uint256 roleBitmap, address account) view returns (bool)",
   "function findExpiry(string label) view returns (uint64)",
   "function findOwner(string label) view returns (address)",
 ]);
