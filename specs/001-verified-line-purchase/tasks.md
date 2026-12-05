@@ -172,14 +172,14 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 
 ### Tests for User Story 5
 
-- [ ] T061 [P] [US5] 名前の解決の表示に必要な値がそろわないとき（記録の欠落）に、欠けた記録を示すテスト：`tests/unit/web/resolve.test.ts`
+- [x] T061 [P] [US5] 名前の解決の表示に必要な値がそろわないとき（記録の欠落）に、欠けた記録を示すテスト：`tests/unit/web/resolve.test.ts`
 - [x] T062 [P] [US5] 公開取引の一覧に本文・署名が含まれないテスト：`tests/integration/transactions.test.ts`
 
 ### Implementation for User Story 5
 
-- [ ] T063 [US5] （承認済みの依存 `viem` 2.58.10（Web） をこのタスクで入れる）名前の解決ページ（窓口・受け取り先・資産・身元の両方向・財布の一致をその場で表示）：`apps/web/src/resolve/ResolvePage.tsx`
-- [ ] T064 [US5] 販売エージェントへの質問（ブラウザから `/mcp` の `ask_scope`）：`apps/web/src/resolve/AskSeller.tsx`
-- [ ] T065 [US5] 公開取引の一覧 `GET /api/transactions` と画面：`apps/api/src/transactions/list.ts`、`apps/web/src/receipt/PublicTransactions.tsx`
+- [x] T063 [US5] （承認済みの依存 `viem` 2.58.10（Web） をこのタスクで入れる）名前の解決ページ（窓口・受け取り先・資産・身元の両方向・財布の一致をその場で表示）。**実装の注記**：`resolveSeller` を `@fetchdog/shared` に移し、ブラウザと買い手が同じ読み方をする。画面は未デプロイで、ブラウザでの実表示は T067・T068 で確認する（ここまでは型・ビルド・単体テストと、`ask_scope` を実機の workerd で確認）：`apps/web/src/resolve/ResolvePage.tsx`
+- [x] T064 [US5] 販売エージェントへの質問（ブラウザから `/mcp` の `ask_scope`）。**実装の注記**：販売 MCP に CORS（設定した origin だけ）を足し、ブラウザ用の最小の MCP クライアント（initialize → tools/call、SSE の読み取り）を書いた：`apps/web/src/resolve/AskSeller.tsx`
+- [x] T065 [US5] 公開取引の一覧 `GET /api/transactions` と画面：`apps/api/src/transactions/list.ts`、`apps/web/src/receipt/PublicTransactions.tsx`
 - [ ] T066 [US5] ⚠️公開 EAC で著者に窓口と価格の記録だけの書き込み権を渡すスクリプト。別の著者・受け取り先の変更が拒否されることも確かめる：`scripts/grant-eac.ts`
 - [ ] T067 [US5] ⚠️公開 Web を Vercel にデプロイし、環境変数を設定。API の CORS に本番の origin を足す：`apps/web/`、`apps/api/src/worker.ts`
 - [ ] T068 [US5] クリーンなブラウザで S6 を通し、かかった時間を記録：`docs/demo/test-log.md`

@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { McpAgent } from "agents/mcp";
 import { z } from "zod";
+import { corsHeaders, preflightHeaders } from "./cors";
 import { createGuard } from "./guard";
 import { answerScope } from "./tools/askScope";
 import { getPreviewTool, getQuoteTool } from "./tools/preview";
@@ -74,22 +75,38 @@ export class SellerMcp extends McpAgent<Env> {
 const mcp = SellerMcp.serve("/mcp", { binding: "SellerMcp" });
 let guard: ReturnType<typeof createGuard> | null = null;
 
+const allowedOrigins = (env: Env): string[] =>
+  (env.ALLOWED_ORIGINS ?? "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter((origin) => origin !== "");
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     if (new URL(request.url).pathname !== "/mcp") {
       return Response.json({ error: "not_found" }, { status: 404 });
     }
+    const origins = allowedOrigins(env);
+    const origin = request.headers.get("origin");
+    if (request.method === "OPTIONS") {
+      const headers = preflightHeaders(origin, origins);
+      return headers === null
+        ? Response.json({ error: "origin_not_allowed" }, { status: 403 })
+        : new Response(null, { status: 204, headers });
+    }
     guard ??= createGuard({
-      allowedOrigins: (env.ALLOWED_ORIGINS ?? "")
-        .split(",")
-        .map((origin) => origin.trim())
-        .filter((origin) => origin !== ""),
+      allowedOrigins: origins,
       maxBytes: MAX_REQUEST_BYTES,
       limit: REQUESTS_PER_MINUTE,
       windowMs: 60_000,
       now: () => Date.now(),
     });
     const checked = await guard.check(request);
-    return checked.ok ? mcp.fetch(checked.request, env, ctx) : checked.response;
+    const response = checked.ok ? await mcp.fetch(checked.request, env, ctx) : checked.response;
+    const extra = corsHeaders(origin, origins);
+    if (Object.keys(extra).length === 0) return response;
+    const withCors = new Response(response.body, response);
+    for (const [name, value] of Object.entries(extra)) withCors.headers.set(name, value);
+    return withCors;
   },
 };

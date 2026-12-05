@@ -10,9 +10,11 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@fetchdog/shared": "workspace:*",
     "lism-css": "1.1.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "viem": "2.58.10"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
