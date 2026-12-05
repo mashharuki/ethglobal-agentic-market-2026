@@ -47,7 +47,7 @@
 | 記録を書く（窓口なし） | [`0x6a67…cb7f`](https://sepolia.etherscan.io/tx/0x6a6717aff365edfcb60498e98dc641282f7758597581dddfca4714b585c5cb7f) |
 | 記録を書く（窓口あり） | [`0x90d2…676e`](https://sepolia.etherscan.io/tx/0x90d26d34e806f2d9bcdd11e6d86b0b93ed337bab2f8c0f93d47e62908aaa676e) |
 
-`fetchdog.eth` の取得は ENS アプリ（sepolia.app.ens.domains）で行いました（取引の記録は未記入）。
+`fetchdog.eth` の取得は ENS アプリ（sepolia.app.ens.domains）で行いました。取得の取引は [`0x7d97…d503`](https://sepolia.etherscan.io/tx/0x7d970b8a58557d4c05f39b8b12cd8c3cde6d22744ceacbd6d612515a2767d503)（2026-12-04 23:15:12 UTC、ETHRegistry の登録イベントから特定。送信は中継のコントラクト経由）です。
 
 使った ENSv2 のコントラクト（Sepolia、[公式の一覧](https://docs.ens.domains/learn/deployments/)）：ETHRegistry `0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4`、VerifiableFactory `0xda70306c98e97ece36f997a21368e53298572991`、UserRegistryImpl `0x9bd8a88719068d09ecee662f36c0e3856708366a`、PermissionedResolverImpl `0x115eb53f0c60696633855f90b138178fb40b2b2c`、UniversalResolverV2 `0x24e1d8e068620b647ca097f961a61055f4f42d72`。Sepolia の ENSv2 は ens-contracts-v2 の main より古い版で、`setText(bytes,string,string)` など実機の ABI に合わせています（[research R-17](specs/001-verified-line-purchase/research.md)）。
 
