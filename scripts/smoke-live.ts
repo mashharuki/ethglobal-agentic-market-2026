@@ -6,6 +6,10 @@
 //                                         the 402 and the preflight checks
 //   node scripts/smoke-live.ts --execute  also signs and pays 0.01 test USDC, checks the body, and
 //                                         appends the result to docs/demo/test-log.md
+//   node scripts/smoke-live.ts --redeem <transaction id>
+//                                         S5: get the purchased version again WITHOUT paying, by
+//                                         signing a one-time challenge with the buyer's key. Spends
+//                                         nothing; appends the result to docs/demo/test-log.md
 //
 // Environment (names only, never printed): SEPOLIA_RPC_URL, HEDERA_MIRROR_NODE_URL, API_BASE_URL,
 // BUYER_ACCOUNT_ID, BUYER_PRIVATE_KEY. Options: --name <ens name> (default alice.fetchdog.eth),
@@ -27,6 +31,8 @@ const flag = (name: string, fallback: string): string => {
   return at === -1 ? fallback : (args[at + 1] ?? fallback);
 };
 const execute = args.includes("--execute");
+const redeemAt = args.indexOf("--redeem");
+const REDEEM_TX = redeemAt === -1 ? null : (args[redeemAt + 1] ?? "");
 const NAME = flag("name", "alice.fetchdog.eth");
 const ARTICLE = flag("article", "article-1-cancel-nopermission");
 const PRICE = "10000"; // 0.01 test USDC
@@ -68,6 +74,33 @@ async function main(): Promise<void> {
   });
   const buyer = createBuyerRuntime(config, ledger);
   const startedAll = Date.now();
+
+  if (REDEEM_TX !== null) {
+    const started = Date.now();
+    const result = await buyer.redeem({ articleId: ARTICLE, version: 1, transactionId: REDEEM_TX });
+    const ms = Date.now() - started;
+    if ("stopped" in result) {
+      console.log(`redeem stopped: ${result.reason}`);
+      process.exitCode = 1;
+      return;
+    }
+    console.log(`redeemed ${result.articleId} v${result.version} without paying (${ms} ms)`);
+    console.log(`   transaction ${result.transactionId}  sha256 ${result.bodySha256}`);
+    console.log(`   citation verified: ${result.citation.verified}  "${result.citation.quote}"`);
+    const sha = spawnSync("git", ["rev-parse", "--short", "HEAD"], {
+      cwd: root,
+      encoding: "utf8",
+    }).stdout.trim();
+    const logPath = join(root, "docs/demo/test-log.md");
+    if (!existsSync(logPath)) writeFileSync(logPath, "# Live test log\n");
+    appendFileSync(
+      logPath,
+      `\n## S5 live redeem ${new Date().toISOString()} (commit ${sha})\n\n- ${ARTICLE} v1 returned again for transaction ${result.transactionId} with a signature from the buyer's key and a one-time challenge; no payment, no spend.\n- Body sha256 ${result.bodySha256}; citation verified against the body and the HCS record: ${result.citation.verified}\n- Time: ${ms} ms\n`,
+    );
+    console.log("appended to docs/demo/test-log.md");
+    if (!result.citation.verified) process.exitCode = 1;
+    return;
+  }
 
   const resolved = await step("resolve the ENS name", () => buyer.resolve(NAME));
   if (resolved.kind !== "resolved") fail(`ENS name not resolved: ${JSON.stringify(resolved)}`);
