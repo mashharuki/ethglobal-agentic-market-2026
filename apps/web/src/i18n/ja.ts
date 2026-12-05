@@ -3,6 +3,27 @@
 // Tags such as <b>..</b> and <code>..</code> are turned into elements by `rich` (see I18n.tsx).
 
 export const ja = {
+  "register.wallet": "受取ウォレットを準備しています…",
+  "register.fund":
+    "表示された受取ウォレットにHedera TestnetのHBARを入金してから、もう一度押してください。",
+  "register.title": "著者名を登録",
+  "register.label": "希望する名前",
+  "register.note":
+    "この名前からAIが著者と受取先を確認します。表示のウォレットにHedera TestnetのHBARが必要です。販売者IDの取引2件を署名すると、ENS発行は運営が負担します。",
+  "register.submit": "著者名を発行する",
+  "register.signing": "販売者IDを登録中…",
+  "register.retry": "状態を確認",
+  "register.progress": "{name} · {step}",
+  "register.resolver": "リゾルバーを作成中",
+  "register.name": "ENS名を発行中",
+  "register.records": "受取先と身元を設定中",
+  "register.verify": "公開記録を照合中",
+  "register.loading": "登録状況を確認中",
+  "register.taken": "この名前は使用済みです。別の名前を入力してください。",
+  "register.off": "現在、発行サービスの準備中です。",
+  "register.sync": "販売者IDと受取口座をまだ確認できません。同じ名前で再試行してください。",
+  "register.failed":
+    "登録を続けられませんでした。ウォレットのテストHBARと署名を確認し、再試行してください。",
   "meta.title": "FetchDog — その一行を確かめた人に、AI が払う",
   "meta.description":
     "技術ブログの「安売り」をやめたい。AI が記事を買う前に、自分のコードに当てはまるかを確かめて、当てはまるときだけ、試した人に払います。",

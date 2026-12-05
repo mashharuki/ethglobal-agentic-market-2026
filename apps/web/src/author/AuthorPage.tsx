@@ -16,6 +16,7 @@ import {
   missingLabel,
   type SavedManuscript,
 } from "./form.ts";
+import { RegisterName } from "./RegisterName.tsx";
 
 // The author's screens (US3): log in with Privy, see who you are, check that your payee account can
 // receive the payment asset, post an article with its verification conditions, revise it into a new
@@ -75,7 +76,13 @@ export default function AuthorPage() {
     );
   }
   return (
-    <PrivyProvider appId={config.privyAppId} config={{ loginMethods: ["email"] }}>
+    <PrivyProvider
+      appId={config.privyAppId}
+      config={{
+        loginMethods: ["email"],
+        embeddedWallets: { ethereum: { createOnLogin: "all-users" } },
+      }}
+    >
       <AuthorApp />
     </PrivyProvider>
   );
@@ -307,9 +314,12 @@ function AuthorApp() {
                     </>
                   ) : (
                     <>
-                      <div className="c--notice">
-                        {rich("author.unregistered", { id: me.authorId })}
-                      </div>
+                      <RegisterName
+                        key={me.authorId}
+                        author={me.authorId}
+                        call={call}
+                        reload={reload}
+                      />
                       <div>
                         <button
                           type="button"
