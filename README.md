@@ -189,3 +189,13 @@ pnpm check   # 型の再生成で差分ゼロ → 型検査 → Biome → Knip �
 - **Codex**：概要図の HTML・アニメーション・この README の初版を作成した。概要図のコードは FetchDog 向けに作成し、既存の FetchDog ロゴとプロジェクト仕様を参照している。
 
 抜粋形式の設計・実装・回帰テスト、実原稿を使う判定評価にはCodexを利用しました。
+
+### 画面から著者名を発行する
+
+投稿画面からメールでログインし、希望する `<名前>.fetchdog.eth` を入力します。希望名は署名前に30分間確保します。表示されたPrivyウォレットにはHedera TestnetのHBARが必要です。著者が販売者IDの作成・登録情報の設定に署名し、その名前とウォレットの関連付けを確認します。ログインID自体はチェーンに記録しません。発行中は画面に進捗が出ます。Hedera操作の途中で閉じた場合は同じブラウザ・アカウント・名前で再開できます。APIが受け付けた後は画面を閉じてもWorkerが発行を継続します。ENSの登録後、受取口座のUSDC関連付けは著者画面で別途確認します。
+
+**運営が初回に用意するもの**。APIのD1に `0002_author_registration.sql` を適用し、SepoliaのRPCを `SEPOLIA_RPC_URL`、テスト専用発行鍵を `REGISTRAR_SEPOLIA_KEY` としてWorkerのsecretに設定します。発行ウォレットにはSepolia ETHと、既存の `fetchdog.eth` のUserRegistryで新規名を登録する権限が必要です。親名の管理者がサブレジストリで一度だけ `grantRootRoles(1, 発行ウォレットのアドレス)` を実行します。APIは発行前に `hasRootRoles(1, address)` と残高を読みます。ビット値と引数順は[このデプロイ版の検証済みソース](https://eth-sepolia.blockscout.com/address/0x9bd8a88719068d09ecee662f36c0e3856708366a?tab=contract)で確認しました。親名の所有鍵とHCS鍵は手元で管理します。専用ウォレットはこのAPIだけで使用し、補充額で運営負担の上限を決めます。発行者は新しい名前の専用リゾルバーを用意し、記事の販売窓口・価格の更新だけを著者に委任します。WebとAPIおよび毎分のCron Triggerを反映すると有効になります。発行鍵の設定前は新規登録に503を返し、既存著者は引き続き利用できます。
+
+端末から操作するAPIはPrivy認証付きの `GET /api/me/registration`（状態・名前の空き確認）と `POST /api/me/registration`（申請・進行）です。[初回登録仕様](specs/003-author-registration/spec.md)・[API契約](packages/openapi/backend.yaml)
+
+著者登録のAPI・画面・模擬網テスト・構成図の更新にはCodexを使いました。
