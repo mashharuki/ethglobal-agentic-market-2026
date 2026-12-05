@@ -107,7 +107,8 @@ function main(): void {
     for (const c of CONSULTATIONS) {
       console.log(`${c.name}: ${RUNS} runs, ${c.attachments.map(([n]) => n).join(" + ")}`);
     }
-    return console.log("plan only: no model was called (use --execute)");
+    console.log("plan only: no model was called (use --execute)");
+    return;
   }
   const work = mkdtempSync(join(tmpdir(), "check-extraction-"));
   const rows: string[] = [];
