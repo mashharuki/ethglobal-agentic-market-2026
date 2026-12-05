@@ -41,7 +41,7 @@
 
 ![ENS の名前から販売者を確かめる流れ](docs/ens-discovery.png)
 
-図の元データは [`docs/system-architecture.drawio`](docs/system-architecture.drawio) と [`docs/ens-discovery.drawio`](docs/ens-discovery.drawio) です。
+図の元データは [`docs/system-architecture.drawio`](docs/system-architecture.drawio) と [`docs/ens-discovery.drawio`](docs/ens-discovery.drawio) です。英語版（審査員向けのスライドで使用）は [`docs/system-architecture-en.drawio`](docs/system-architecture-en.drawio)・[`docs/ens-discovery-en.drawio`](docs/ens-discovery-en.drawio) と、同名の PNG です。
 
 ## 提出用の名前・コントラクト・取引（すべてテストネット）
 
