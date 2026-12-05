@@ -26,6 +26,7 @@ import {
   readAgent,
 } from "../packages/shared/src/index.ts";
 import { buildRegistrationFile, decodeDataUri, toDataUri } from "./lib/erc8004-file.ts";
+import { safeErrorText } from "./lib/safe-error.ts";
 
 const args = process.argv.slice(2);
 const flag = (name: string): string | undefined => {
@@ -98,7 +99,7 @@ async function main(): Promise<void> {
     return;
   }
   const wallet = createWalletClient({ account, chain, transport: http(rpc) });
-  const hash = await wallet.writeContract(simulated.request);
+  const hash = await wallet.writeContract({ ...simulated.request, account });
   console.log(`sent: https://hashscan.io/testnet/transaction/${hash}`);
   const receipt = await client.waitForTransactionReceipt({ hash });
   if (receipt.status !== "success") fail(`the transaction failed on chain: ${hash}`);
@@ -106,6 +107,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : error);
+  console.error(safeErrorText(error));
   process.exitCode = 1;
 });

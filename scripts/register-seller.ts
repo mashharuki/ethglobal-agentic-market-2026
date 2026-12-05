@@ -48,6 +48,7 @@ import {
   userRegistrySalt,
   verifiableFactoryAbi,
 } from "./lib/ensv2.ts";
+import { safeErrorText } from "./lib/safe-error.ts";
 
 const args = process.argv.slice(2);
 const flag = (name: string): string | undefined => {
@@ -140,7 +141,10 @@ async function main(): Promise<void> {
       console.log(`  [plan] ${step}: simulation succeeds`);
       return null;
     }
-    const hash = await wallet.writeContract(simulated.request as never);
+    const hash = await wallet.writeContract({
+      ...simulated.request,
+      account: wallet.account,
+    } as never);
     console.log(`  [sent] ${step}: https://sepolia.etherscan.io/tx/${hash}`);
     const receipt = await client.waitForTransactionReceipt({ hash });
     if (receipt.status !== "success") fail(`${step} failed on chain: ${hash}`);
@@ -271,6 +275,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : error);
+  console.error(safeErrorText(error));
   process.exitCode = 1;
 });
