@@ -10,13 +10,13 @@ FetchDog
 
 ## 2. 一行の説明（短い欄）
 
-> An AI pays the author who verified your exact error line. It finds the author by ENS name, checks the identity before it signs, and pays over x402 on Hedera.
+> Show your AI two free lines of a technical article. It can answer for free, ask what you need, or pay the ENS-identified author over x402 for the steps you need.
 
 ## 3. 説明（長い欄）
 
 > **The problem.** When your code fails, a blog post that "looks relevant" can cost you an hour. Whether it applies depends on details the summary never states: the SDK version, the exact call, the permissions in place.
 >
-> **What FetchDog does.** Authors publish articles with *verification conditions* (SDK and version, environment, operation, evidence, and what is out of scope). A developer's AI compares those conditions with the developer's local error and code, and decides one of four things: answer for free, ask one question, buy, or skip. If it buys, it pays the author directly (0.01 test USDC, x402 on Hedera Testnet) and returns the one line that separated failure from success, quoted from the exact article version it paid for.
+> **What FetchDog does.** Authors write ordinary Markdown, add up to five topics and choose one or two lines from the draft to show for free. The buyer’s AI compares that preview with the reader’s question. If the preview answers it, the reader spends nothing. If the excerpt supports the topic and specific details are still needed, the AI can buy within budget and quote from the purchased version. It can also ask for clarification or skip. Existing structured troubleshooting articles support exact checks against local code.
 >
 > **The same two articles, two outcomes.** A runtime `NoPermission` error matches the article: the AI shows why it would buy and what it still cannot know, then pays once. The same call with a build error does not: the AI says the article only verified runtime failures, and signs nothing and spends nothing.
 >
@@ -26,7 +26,7 @@ FetchDog
 
 ## 4. どう作ったか（How it's made）
 
-> **Architecture.** A pnpm monorepo: a Hono API on Cloudflare Workers (D1 for the ledger, a private R2 bucket for paid bodies) that is also the x402 resource server; a seller MCP (Cloudflare Agents `McpAgent`) that answers questions about an article's scope from its public conditions only; a buyer MCP that runs on the developer's machine over stdio and keeps code, error text and the signing key local; a React/Vite site on Vercel; and operator scripts. Types are generated from OpenAPI and checked in CI.
+> **Architecture.** A pnpm monorepo: a Hono API on Cloudflare Workers (D1 for the ledger, a private R2 bucket for paid bodies) that is also the x402 resource server; a seller MCP (Cloudflare Agents `McpAgent`) that answers questions about an article's scope from its public excerpt or structured conditions; a buyer MCP that runs on the developer's machine over stdio and keeps code, error text and the signing key local; a React/Vite site on Vercel; and operator scripts. Types are generated from OpenAPI and checked in CI.
 >
 > **ENSv2 on Sepolia.** One parent name, one subname per author, each with its own `PermissionedResolver`. Records: `agent-endpoint[mcp]`, `addr` (coin type `0x80000128`), `payment-preference` (ENSIP-31, ERC-7930), `agent-registration[...]` (ENSIP-25) and `agent-context` (ENSIP-26, carries the ERC-8004 registry and agent id). The author's endpoint and price records are delegated with EAC; the payee, asset and identity records stay with the operator, so an author cannot redirect payments. The buyer's resolver code is shared with the browser page, so judges see the same resolution the buyer performs.
 >
@@ -34,7 +34,7 @@ FetchDog
 >
 > **Payments (x402 on Hedera).** The API creates an order that fixes buyer, version, hash, price, asset, network and payee *before* anything is signed. Paying verifies the payment, checks that the stored body still matches its recorded hash, saves recovery facts, settles through the Blocky402 facilitator, and records the entitlement atomically; only then is the body returned. Concurrent purchases of the same version by the same buyer settle once, and a lost response is recovered through the redeem route (a one-time challenge signed with the buyer's ECDSA key, verified against the Hedera account's public key).
 >
-> **The decision is deterministic.** The AI (Claude Code) only extracts structured facts (error kind, method, argument types, SDK and version, the names of attached permission entries); a fixed rule set compares them with the article's conditions, so the same input always gives the same outcome. We measured that the extraction itself gives identical facts five times in a row for each of the four demo consultations, and fixed three input and design problems that the first run revealed (research R-18).
+> **Deciding when to pay.** The buyer’s local AI interprets the free excerpt. Code checks the quoted evidence, article version, price and remaining budget before allowing an automated purchase. On an actual AgentCore and Privy manuscript, four questions produced four different outcomes in each of five local model runs. For the original structured articles, fixed rules compare locally extracted facts with the author’s conditions.
 >
 > **Quality gates.** One command (`pnpm check`) runs type generation check, typecheck, Biome, Knip, jscpd, Vitest, the build, Wrangler dry-runs and a Newman run against a real local Worker with a stub facilitator. CI runs it on every push; live-network checks run only from a manually started workflow.
 
@@ -69,7 +69,7 @@ ENS (ENSv2, EAC, ENSIP-11/25/26/31), Hedera (x402, HCS, Mirror Node, ERC-8004), 
 
 ## 8. AI の利用の開示（提出物に必須）
 
-> We used Claude Code (Anthropic) as the main coding assistant with spec-driven development (Spec Kit): the spec, plan, tasks, research notes and contracts are in `specs/001-verified-line-purchase/`, the working rules in `AGENTS.md` and `.specify/`, and the instruction given to the buyer's AI in `docs/demo/buyer-prompt.md`. Claude Code wrote most of the code, tests and scripts under our direction. People decided the idea and the prize target, approved each dependency and each change to the spec, ran every action that touches a public network (name registration, key custody, deployment, payments), and prepared the demo inputs. No secret key was shown to the AI. At runtime, the buyer's AI (Claude Code) extracts facts from the developer's error and code; the decision itself is made by deterministic rules. Codex was used for the overview HTML/animation and the first README. Reused work is separated from new work in the README (reference-only code was not copied).
+> We used Claude Code (Anthropic) as the main coding assistant with spec-driven development (Spec Kit): the spec, plan, tasks, research notes and contracts are in `specs/001-verified-line-purchase/`, the working rules in `AGENTS.md` and `.specify/`, and the instruction given to the buyer's AI in `docs/demo/buyer-prompt.md`. Claude Code wrote most of the code, tests and scripts under our direction. People decided the idea and the prize target, approved each dependency and each change to the spec, ran every action that touches a public network (name registration, key custody, deployment, payments), and prepared the demo inputs. No secret key was shown to the AI. At runtime, the buyer’s AI interprets public excerpts and identifies the requested details. For legacy troubleshooting articles, it extracts facts for deterministic matching. Codex helped implement and test excerpt publishing, the purchase decision and the citation flow, in addition to the overview animation and README. The new specification and plan are in `specs/002-excerpt-purchase/`. Reused work is separated from new work in the README (reference-only code was not copied).
 
 ## 9. 確かめていないこと（正直に書く）
 

@@ -166,3 +166,12 @@ By hand on the public site (commits `5c4f166`, `9d8902a`, `ea9e79b`). The wallet
 
 Not tried: another account, an account whose key is already published, an account without enough USDC, the "AI buys it" path from the same popup.
 
+
+## 2026-12-05 抜粋形式のローカル検証
+
+- 実原稿 `articles/s4-post-body.md` から候補を抽出。最初の候補ではPrivyの設定とClaude Codeからの決済の両方が伝わらず、手順を購入するケースを取りこぼした。本文中の実体験の表現と、各行がカバーするトピックの重なりを考慮して選び直した。
+- `node scripts/check-reading.ts --execute --runs 5`。Claude Codeに題名・トピック・公開2行・4つの相談だけを与えて5回実行。毎回、設定手順は購入、決済を試したかは無料回答、Hederaでの検証が必須なら見送り、Privyという曖昧な相談なら一問確認。1原稿の既知の4問に対する結果。モデルの判断精度を別の記事や質問で測る試験は未実施。
+- Chromeのローカル画面で、2トピック付きの投稿、自動抜粋と手動変更、一覧との切り替え、下書きの保持、改訂の保存と新規作成の送信形式を確認。認証とAPIはテスト用。
+- 買い手の実stdio MCPをローカルの模擬APIに接続。評価時と違う版・価格・予算、見送り後の古い購入許可、使用済み許可の再利用、未購入の引用を拒否。鍵なしのため署名と支出はゼロ。
+- Worker結合試験で、新形式の版を1回決済し、専用見出しのない本文から読者の選んだ行を検証。作られた引用を拒否。決済・Mirror Nodeはテスト用。上の旧形式の公開網での送金記録と区別する。
+- 全ゲート `pnpm check` が成功。Vitest 45ファイル・369件、Newman 54リクエスト・57アサーションが通過。Node 24.20.0で実行。
