@@ -51,7 +51,161 @@ ENS の審査員向け。**ENS が飾りではないこと**を見せる。D1 �
 | 4 | 1:40〜2:30 | EAC：著者が、自分の窓口と価格の記録だけ、直せる | 「親の名前の下に、著者ごとのサブネームがあります。EAC で、著者には、**窓口と価格の記録だけ**の編集権を渡しました。受け取り先と身元は、渡していません。だから著者は、支払い先を書き換えられません」（`grant-eac.ts --check` の表：許可 2、拒否 4。実際の書き換えを撮れていれば、それも） |
 | 5 | 2:30〜3:00 | 購入の通し（D1 の場面 4〜5 を短く）→ HashScan | 「名前から、窓口を見つけ、身元を確かめ、払い、本文を受け取る。ENS が、見つけて、確かめて、払うための名前になっています」 |
 
-## 4. 収録の当日の手順
+## 4. 実行するコマンド（場面ごと）
+
+すべて、リポジトリのルート（`ethglobal-agentic-market-2026`）で実行する。**鍵・RPC のキーは `.env` から読み込み、画面に出さない**（`echo` もしない）。
+
+### 4-0. 撮影の前日（準備と確認）
+
+```bash
+# 1. 全ゲート（9 項目）。落ちたら撮らない
+pnpm install --frozen-lockfile
+pnpm check
+
+# 2. 収録用の買い手に切り替えた新しいシェルで、ID だけ確認（鍵は出さない）
+echo "$BUYER_ACCOUNT_ID"          # 本番用の買い手の ID（まだ何も買っていないもの）であること
+
+# 3. 買い手の準備：USDC の関連付け（最初の署名で鍵が公開される）と残高
+node scripts/associate-token.ts --key-env NEW_BUYER_PRIVATE_KEY             # 確認のみ
+node scripts/associate-token.ts --key-env NEW_BUYER_PRIVATE_KEY --execute   # 送る
+curl -s "https://testnet.mirrornode.hedera.com/api/v1/accounts/$BUYER_ACCOUNT_ID/tokens?token.id=0.0.429274"   # balance が 10000 以上
+
+# 4. 公開網の疎通（署名の直前まで。支出 0）。ENS・身元・販売 MCP・判断・402 の確認
+node scripts/smoke-live.ts
+
+# 5. S2・S3 の予行（Claude Code で事実を抜き出す。署名 0・支出 0）
+node scripts/live-scenarios.ts consult all
+node scripts/live-scenarios.ts consult "build error"     # 見送りの場面だけ
+
+# 6. 名前の解決（読み取りのみ）
+node scripts/register-seller.ts --name alice.fetchdog.eth --verify --rpc "$SEPOLIA_RPC_URL"
+```
+
+### 4-1. 収録用の作業フォルダと Claude Code の設定（場面 2〜3、6）
+
+Claude Code は、**リポジトリの外の、空のフォルダ**で起動する（リポジトリの中身や `.env` が見えないように）。添付の素材は、そこへコピーする。
+
+```bash
+mkdir -p ~/fetchdog-demo && cd ~/fetchdog-demo
+REPO=~/git/ethglobal-agentic-market-2026
+
+# 場面 2〜3（買う）の素材：package.json、call.ts、runtime-error.txt
+mkdir -p buy && cp $REPO/docs/demo/inputs/package.json $REPO/docs/demo/inputs/runtime/{call.ts,runtime-error.txt} buy/
+
+# 場面 6（見送る）の素材：package.json、call.ts（ビルドエラー版）、compiler-output.txt
+mkdir -p skip && cp $REPO/docs/demo/inputs/package.json $REPO/docs/demo/inputs/build-error/{call.ts,compiler-output.txt} skip/
+```
+
+買い手の MCP は、`.mcp.json` に書く（`docs/demo/buyer-prompt.md` の例。**値は書かず、名前だけ**。`args` は、リポジトリの絶対パスにする）。
+
+```bash
+cat > ~/fetchdog-demo/.mcp.json <<'EOF2'
+{
+  "mcpServers": {
+    "fetchdog-buyer": {
+      "command": "node",
+      "args": ["/Users/harukikondo/git/ethglobal-agentic-market-2026/apps/buyer-mcp/src/stdio.ts"],
+      "env": {
+        "SEPOLIA_RPC_URL": "${SEPOLIA_RPC_URL}",
+        "HEDERA_MIRROR_NODE_URL": "${HEDERA_MIRROR_NODE_URL}",
+        "API_BASE_URL": "${API_BASE_URL}",
+        "BUYER_ACCOUNT_ID": "${BUYER_ACCOUNT_ID}",
+        "BUYER_PRIVATE_KEY": "${BUYER_PRIVATE_KEY}"
+      }
+    }
+  }
+}
+EOF2
+
+# 収録用の値は、買い手に必要な 5 つだけを書いた別ファイル（~/fetchdog-demo/.env.recording、コミットしない・画面に出さない）から読み込む。
+# リポジトリの .env は読み込まない（運営の鍵が、Claude Code のシェルに入ってしまうため）。
+#   SEPOLIA_RPC_URL / HEDERA_MIRROR_NODE_URL / API_BASE_URL / BUYER_ACCOUNT_ID / BUYER_PRIVATE_KEY
+set -a; source ~/fetchdog-demo/.env.recording; set +a
+# 本番用の買い手に切り替わっていることを、ID だけで確認
+echo "$BUYER_ACCOUNT_ID"
+
+cd ~/fetchdog-demo && claude
+```
+
+Claude Code の中で、最初に `docs/demo/buyer-prompt.md` の「指示（そのまま貼る）」を貼る。
+
+**場面 2〜3（買う）で入力する相談（そのまま）：**
+
+```text
+所有者で `cancelTimeLockExecution(txId)` を呼ぶと `NoPermission` になります。buy/ の添付のコードと実行結果から、次に何を確認すればよいですか？　調査予算は0.01テストUSDCです
+```
+
+**場面 6（見送る）で入力する相談（そのまま）：**
+
+```text
+`cancelTimeLockExecution(txId)` を呼ぶコードでエラーが出ています。skip/ の添付のコードと出力から、次に何を確認すればよいですか？　調査予算は0.01テストUSDCです
+```
+
+> **未確認：** 対話の Claude Code から買い手の MCP を呼ぶ通しは、収録の形ではまだ実行していない（同じ処理は、`smoke-live.ts` と `live-scenarios.ts` で実機確認済み）。**必ず、見送りの場面で予行**（支出 0）をしてから、購入を撮る。`claude` の起動で `fetchdog-buyer` が接続されていること（`/mcp`）も、予行で確認する。
+
+### 4-2. 場面 4〜5：ENS の解決と購入、結果の画面
+
+購入そのものは、上の対話（場面 2〜3）の中で、AI が `resolve_seller` → `buy_article` を呼んで行う。**画面に出すもの：**
+
+| 見せるもの | どこで |
+|---|---|
+| ENS の解決（名前 → 窓口・受け取り先・資産・身元）、署名前の 3 項目 | 対話の中の `resolve_seller` の結果。または、ライブデモ https://web-one-orpin-42.vercel.app/ の名前の解決 |
+| 取引（HashScan） | `https://hashscan.io/testnet/transaction/<取引 ID>`（購入の結果の `transactionId`。`-` の形をそのまま） |
+| 版・HCS の記録・取引が一画面の受領画面 | `https://web-one-orpin-42.vercel.app/?tx=<取引 ID>` |
+| ENS の記録そのもの | https://sepolia.app.ens.domains/alice.fetchdog.eth |
+
+**対話が途中で止まったとき（二重に払わない）：**
+
+```bash
+# 取引 ID が分かっているなら、払わずに読み直せる
+node scripts/smoke-live.ts --redeem <取引 ID>
+```
+
+### 4-3. D2：ENS の場面で使うコマンド
+
+```bash
+# 名前の解決を、買い手と同じ経路で（読み取りのみ）。窓口・受け取り先・資産・身元の JSON が出る
+node scripts/register-seller.ts --name alice.fetchdog.eth --verify --rpc "$SEPOLIA_RPC_URL"
+
+# 旧い受け取り先のとき、署名 0 回で止まる（実 402 を取り、ENS の受け取り先だけを差し替える。支出 0）
+node scripts/live-scenarios.ts stale-payee
+
+# EAC：著者に渡した権限と、渡していない権限の確認（読み取りのみ。著者のアドレスから書き込みを模擬）
+node scripts/grant-eac.ts --name alice.fetchdog.eth --author <著者のアドレス> --rpc "$SEPOLIA_RPC_URL" --check
+```
+
+`--check` の期待：窓口・価格は `allowed`、身元の 2 項目・受け取り先・別の名前の記録は `refused`（6 行すべて `OK`）。
+
+著者が**実際に**自分の窓口を書き換える操作を撮る場合（未実施。事前に 1 回通しておく）：
+
+```bash
+# 値は今と同じにする（何も変わらない）。AUTHOR_PRIVATE_KEY は著者の鍵の環境変数（画面に出さない）
+cast send 0x40E8F2cE0D6F6A882D5eAD7AdEbF36f761682cbF \
+  "setText(bytes,string,string)" \
+  0x05616c696365086665746368646f670365746800 \
+  "agent-endpoint[mcp]" \
+  "https://fetchdog-seller-mcp.avp-104-106-107-a78.workers.dev/mcp" \
+  --rpc-url "$SEPOLIA_RPC_URL" --private-key "$AUTHOR_PRIVATE_KEY"
+
+# 書いたあとも、名前が解決できること
+node scripts/register-seller.ts --name alice.fetchdog.eth --verify --rpc "$SEPOLIA_RPC_URL"
+```
+
+### 4-4. 収録の直前（T079）
+
+```bash
+# 公開 API・販売 MCP・Web の応答（読み取りのみ）
+curl -s https://fetchdog-api.avp-104-106-107-a78.workers.dev/health
+curl -s -o /dev/null -w "%{http_code}\n" https://web-one-orpin-42.vercel.app/
+
+# 署名の直前まで通ること（支出 0）
+node scripts/smoke-live.ts
+
+# 買い手の USDC 残高（10000 以上）
+curl -s "https://testnet.mirrornode.hedera.com/api/v1/accounts/$BUYER_ACCOUNT_ID/tokens?token.id=0.0.429274"
+```
+
+## 5. 収録の当日の手順
 
 1. **前日までに**：`pnpm check` が通ること、`node scripts/live-scenarios.ts consult all` と `stale-payee`（署名 0・支出 0）、収録用の買い手の USDC 残高（0.01 以上）、Blocky402 の応答、ライブデモが、ログインなしのクリーンなブラウザで動くこと（T079）。
 2. **環境**：収録用の `.env`（新しい買い手の ID と鍵）を読み込んだ**新しいシェル**で撮る。`echo "$BUYER_ACCOUNT_ID"` で、**ID だけ**確認する（鍵は出さない）。画面に、`.env` や鍵が映らないようにする。
@@ -59,7 +213,7 @@ ENS の審査員向け。**ENS が飾りではないこと**を見せる。D1 �
 4. **順番**：D1 の場面 2〜3 を撮る → 場面 4〜5（本番の購入、1 回だけ）→ 場面 6（見送り）→ 場面 1 と 7（図と URL）。購入は 1 回きりなので、**場面 4〜5 を最後まで通したテイクを、先に撮る。**
 5. **失敗したとき**：購入の途中で止まったら、`smoke-live.ts --redeem <取引 ID>` で払わずに読み直せる。取引が通っていれば、撮り直しで二重に払うことはない（同じ買い手は、同じ版を、もう買えない）。
 
-## 5. 提出前のチェック（動画）
+## 6. 提出前のチェック（動画）
 
 - [ ] 2〜4 分、720p 以上、本人の声、早送りなし
 - [ ] 画面に鍵・`.env`・RPC のキーが映っていない（映ったら、撮り直し、鍵は取り替える）
