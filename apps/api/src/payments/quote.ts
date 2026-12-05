@@ -6,6 +6,7 @@ import type { PaymentConfig } from "../config";
 import {
   createOrder,
   expireStaleOrders,
+  getOpenQuote,
   getSeller,
   getVersion,
   hasEntitlement,
@@ -96,18 +97,24 @@ export async function createQuote(
     input.version,
     new Date(now.getTime() - QUOTE_TTL_MS).toISOString(),
   );
-  const order = await createOrder(ctx.db, {
-    id: crypto.randomUUID(),
-    buyerAccountId,
-    articleId: input.articleId,
-    version: input.version,
-    bodySha256: version.bodySha256,
-    priceAtomic: version.priceAtomic,
-    asset: ctx.config.asset,
-    network: ctx.config.network,
-    payTo: seller.payToAccountId,
-    createdAt: now.toISOString(),
-  });
+  // A quote that was taken and not paid is offered again, not blocked for ten minutes: only a
+  // payment moves an order forward, so this cannot cause a second transfer.
+  const open = await getOpenQuote(ctx.db, buyerAccountId, input.articleId, input.version);
+  const order =
+    open ??
+    (await createOrder(ctx.db, {
+      id: crypto.randomUUID(),
+      buyerAccountId,
+      articleId: input.articleId,
+      version: input.version,
+      bodySha256: version.bodySha256,
+      priceAtomic: version.priceAtomic,
+      asset: ctx.config.asset,
+      network: ctx.config.network,
+      payTo: seller.payToAccountId,
+      createdAt: now.toISOString(),
+    })) ??
+    (await getOpenQuote(ctx.db, buyerAccountId, input.articleId, input.version));
   if (order === null) return { kind: "conflict", error: "order_in_progress" };
   return {
     kind: "quote",

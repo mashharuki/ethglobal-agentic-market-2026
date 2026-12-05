@@ -374,3 +374,23 @@ export async function expireStaleOrders(
     .bind(buyerAccountId, articleId, version, olderThan)
     .run();
 }
+
+/**
+ * The buyer's open quote for a version: an order that was quoted and not yet paid. Asking for a
+ * quote again returns this order instead of creating a second one.
+ */
+export async function getOpenQuote(
+  db: D1Database,
+  buyerAccountId: string,
+  articleId: string,
+  version: number,
+): Promise<OrderRow | null> {
+  const row = await db
+    .prepare(
+      `SELECT * FROM orders
+       WHERE buyer_account_id = ?1 AND article_id = ?2 AND version = ?3 AND state = 'quoted'`,
+    )
+    .bind(buyerAccountId, articleId, version)
+    .first<Row>();
+  return row ? toOrder(row) : null;
+}

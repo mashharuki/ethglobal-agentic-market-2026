@@ -190,11 +190,24 @@ describe("402 quote bound to an order", () => {
     expect(missing.status).toBe(404);
   });
 
-  it("frees a buyer who quoted and never paid after the quote goes stale", async () => {
+  it("offers the same order again to a buyer who quoted and never paid (no ten-minute block)", async () => {
     await seedVersion();
     const first = await quote();
     expect(first.status).toBe(402);
-    expect((await quote()).status).toBe(409); // still in flight
+    const second = await quote();
+    expect(second.status).toBe(402);
+    expect(((await second.json()) as { orderId: string }).orderId).toBe(
+      ((await first.json()) as { orderId: string }).orderId,
+    );
+    const count = await db.prepare("SELECT COUNT(*) AS n FROM orders").first<{ n: number }>();
+    expect(count?.n).toBe(1);
+  });
+
+  it("frees the slot of an order that was verified but never settled once it goes stale", async () => {
+    await seedVersion();
+    const { orderId } = (await (await quote()).json()) as { orderId: string };
+    await db.prepare("UPDATE orders SET state = 'verified' WHERE id = ?1").bind(orderId).run();
+    expect((await quote()).status).toBe(409); // in flight
     await db.prepare("UPDATE orders SET created_at = '2000-01-01T00:00:00.000Z'").run();
     expect((await quote()).status).toBe(402);
   });
@@ -295,10 +308,14 @@ describe("paying", () => {
 });
 
 describe("concurrency and recovery (SC-004)", () => {
-  it("lets two quotes for the same buyer and version through only once (409 for the other)", async () => {
+  it("gives two simultaneous quotes the same order, so only one payment can ever settle", async () => {
     await seedVersion();
     const [a, b] = await Promise.all([quote(), quote()]);
-    expect([a.status, b.status].sort()).toEqual([402, 409]);
+    expect([a.status, b.status]).toEqual([402, 402]);
+    const ids = await Promise.all(
+      [a, b].map(async (r) => ((await r.json()) as { orderId: string }).orderId),
+    );
+    expect(ids[0]).toBe(ids[1]);
   });
 
   it("settles once when the same signed payment is sent twice at the same time", async () => {
