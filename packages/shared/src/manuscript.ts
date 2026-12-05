@@ -1,16 +1,18 @@
+import { ExcerptSchema, excerptFromBody, type PublicExcerpt } from "./excerpt.ts";
 import type { VerificationConditions } from "./schemas.ts";
 
 // What an author submits for an article, and the check that every required item is there (FR-002).
 // The API and the author's form use the same check; the API's answer to a failing manuscript is a
 // 422 that lists every missing item.
 
-export interface Manuscript {
+interface ManuscriptBody {
   title: string;
   markdown: string;
   /** Atomic units of the test USDC (0.01 = "10000"). */
   priceAtomic: string;
-  conditions: VerificationConditions;
 }
+export type Manuscript = ManuscriptBody &
+  ({ conditions: VerificationConditions } | { publicPreview: PublicExcerpt });
 
 export type ManuscriptCheck =
   | { ok: true; manuscript: Manuscript }
@@ -39,6 +41,26 @@ export function validateManuscript(input: unknown): ManuscriptCheck {
     typeof body.priceAtomic === "string" && /^[1-9][0-9]*$/.test(body.priceAtomic),
     "priceAtomic",
   );
+  if ("publicPreview" in body) {
+    if ("conditions" in body) missing.push("conditions");
+    const preview = ExcerptSchema.safeParse(body.publicPreview);
+    if (!preview.success)
+      missing.push(...preview.error.issues.map((issue) => String(issue.path[0] ?? "excerpt")));
+    else if (
+      !excerptFromBody(preview.data.excerpt, typeof body.markdown === "string" ? body.markdown : "")
+    )
+      missing.push("excerpt");
+    if (!preview.success || missing.length) return { ok: false, missing };
+    return {
+      ok: true,
+      manuscript: {
+        title: body.title as string,
+        markdown: body.markdown as string,
+        priceAtomic: body.priceAtomic as string,
+        publicPreview: preview.data,
+      },
+    };
+  }
   need(text(c.sdk), "conditions.sdk");
   need(text(c.sdkVersion), "conditions.sdkVersion");
   need(text(c.environment), "conditions.environment");

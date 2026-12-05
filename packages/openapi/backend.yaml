@@ -8,11 +8,12 @@ paths:
       operationId: searchArticles
       summary: 公開プレビューの検索（コードは送らない）
       parameters:
+        - { in: query, name: format, schema: { enum: [all] }, description: Include articles with a public excerpt }
         - { in: query, name: q, schema: { type: string } }
       responses:
         '200':
           description: Public previews
-          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Preview' } } } }
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ArticlePreview' } } } }
     post:
       operationId: createArticle
       security: [{ Author: [] }]
@@ -39,9 +40,10 @@ paths:
     parameters: [{ $ref: '#/components/parameters/ArticleId' }]
     get:
       operationId: listArticleVersions
+      parameters: [{ in: query, name: format, schema: { enum: [all] } }]
       summary: 記事の販売中の全版の公開プレビュー（新しい版から）。本文は含めない
       responses:
-        '200': { description: Public previews of every sellable version, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Preview' } } } } }
+        '200': { description: Public previews of every sellable version, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ArticlePreview' } } } } }
         '404': { description: The article does not exist, is unlisted, or has no sellable version }
   /api/articles/{id}/versions/{version}:
     parameters: [{ $ref: '#/components/parameters/ArticleId' }, { $ref: '#/components/parameters/Version' }]
@@ -49,7 +51,7 @@ paths:
       operationId: getPreview
       summary: 版ごとの公開プレビュー（検証条件・価格・版の記録）。本文は含めない
       responses:
-        '200': { description: Public preview, content: { application/json: { schema: { $ref: '#/components/schemas/Preview' } } } }
+        '200': { description: Public preview, content: { application/json: { schema: { $ref: '#/components/schemas/ArticlePreview' } } } }
         '404': { description: The version does not exist or is not sellable yet }
   /api/articles/{id}/versions/{version}/hcs:
     parameters: [{ $ref: '#/components/parameters/ArticleId' }, { $ref: '#/components/parameters/Version' }]
@@ -61,7 +63,7 @@ paths:
         required: true
         content: { application/json: { schema: { $ref: '#/components/schemas/HcsRef' } } }
       responses:
-        '200': { description: Sellable, content: { application/json: { schema: { $ref: '#/components/schemas/Preview' } } } }
+        '200': { description: Sellable, content: { application/json: { schema: { $ref: '#/components/schemas/ArticlePreview' } } } }
         '409': { description: Hash or topic mismatch on Mirror Node }
   /api/articles/{id}/versions/{version}/content:
     parameters: [{ $ref: '#/components/parameters/ArticleId' }, { $ref: '#/components/parameters/Version' }]
@@ -117,6 +119,15 @@ paths:
       summary: 公開デモ用の過去の製品取引（日時・記事版・取引リンクのみ。本文・署名は含めない）
       responses:
         '200': { description: Public transactions, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/PublicTransaction' } } } } }
+  /api/articles/{id}/versions/{version}/publication:
+    parameters: [{ $ref: '#/components/parameters/ArticleId' }, { $ref: '#/components/parameters/Version' }]
+    get:
+      operationId: getPublicationMetadata
+      summary: 運営者が保存済みの版の本文ハッシュを確認する
+      security: [{ Author: [] }]
+      responses:
+        '200': { description: Stored version metadata, content: { application/json: { schema: {type: object, required: [id, version, bodySha256, state], properties: {id: {type: string}, version: {type: integer}, bodySha256: {type: string}, state: {type: string}}} } } }
+        '403': { description: Operator required }
 components:
   securitySchemes:
     Author: { type: http, scheme: bearer, bearerFormat: JWT, description: Privy access token }
@@ -146,6 +157,28 @@ components:
         priceAtomic: { type: string, pattern: '^[0-9]+$' }
         bodySha256: { type: string, pattern: '^[0-9a-f]{64}$' }
         hcs: { $ref: '#/components/schemas/HcsRef' }
+    ExcerptPreview:
+      type: object
+      required: [id, version, title, sellerEnsName, publicPreview, priceAtomic, bodySha256, hcs]
+      properties:
+        id: { type: string }
+        version: { type: integer }
+        title: { type: string }
+        sellerEnsName: { type: string }
+        publicPreview: { $ref: '#/components/schemas/PublicExcerpt' }
+        priceAtomic: { type: string, pattern: '^[0-9]+$' }
+        bodySha256: { type: string, pattern: '^[0-9a-f]{64}$' }
+        hcs: { $ref: '#/components/schemas/HcsRef' }
+    ArticlePreview:
+      oneOf:
+        - { $ref: '#/components/schemas/Preview' }
+        - { $ref: '#/components/schemas/ExcerptPreview' }
+    PublicExcerpt:
+      type: object
+      required: [topics, excerpt]
+      properties:
+        topics: { type: array, maxItems: 5, items: { type: string, minLength: 1, maxLength: 60 } }
+        excerpt: { type: string, minLength: 1, maxLength: 480 }
     HcsRef:
       type: object
       required: [topicId, sequence]
@@ -195,9 +228,13 @@ components:
         application/json:
           schema:
             type: object
-            required: [title, conditions, priceAtomic, markdown]
+            required: [title, priceAtomic, markdown]
+            oneOf:
+              - { required: [conditions] }
+              - { required: [publicPreview] }
             properties:
               title: { type: string }
+              publicPreview: { $ref: '#/components/schemas/PublicExcerpt' }
               conditions: { $ref: '#/components/schemas/VerificationConditions' }
               priceAtomic: { type: string, pattern: '^[0-9]+$' }
               markdown: { type: string }

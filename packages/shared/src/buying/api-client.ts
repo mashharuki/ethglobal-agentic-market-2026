@@ -1,13 +1,13 @@
 import { z } from "zod";
-import { type Preview, PreviewSchema } from "../schemas.ts";
+import { type ArticlePreview, ArticlePreviewSchema } from "../schemas.ts";
 
 // The buyer's view of the FetchDog API. Only searches and public information go out: never the
 // developer's code or error text (FR-008). A bare `fetch` is wrapped so it is never called as a
 // method of this object.
 
 export interface ApiClient {
-  searchArticles(query: string): Promise<Preview[]>;
-  getPreview(articleId: string, version: number): Promise<Preview | null>;
+  searchArticles(query: string): Promise<ArticlePreview[]>;
+  getPreview(articleId: string, version: number): Promise<ArticlePreview | null>;
   /** GET content without a payment: the API answers 402 with an order-bound quote. */
   requestQuote(articleId: string, version: number, buyer: string): Promise<Response>;
   /** Asks for a one-time challenge to redeem an earlier purchase of this version. */
@@ -46,9 +46,9 @@ export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch
       postJson("/api/redeem/challenge", { articleId, version, transactionId }),
     redeem: (body) => postJson("/api/redeem", body),
     async searchArticles(query) {
-      const response = await call(`/api/articles?q=${encodeURIComponent(query)}`);
+      const response = await call(`/api/articles?format=all&q=${encodeURIComponent(query)}`);
       if (!response.ok) throw new Error(`search failed (${response.status})`);
-      return z.array(PreviewSchema).parse(await response.json());
+      return z.array(ArticlePreviewSchema).parse(await response.json());
     },
     async getPreview(articleId, version) {
       const response = await call(
@@ -56,7 +56,7 @@ export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch
       );
       if (response.status === 404) return null;
       if (!response.ok) throw new Error(`preview failed (${response.status})`);
-      return PreviewSchema.parse(await response.json());
+      return ArticlePreviewSchema.parse(await response.json());
     },
     requestQuote: (articleId, version, buyer) =>
       call(contentPath(articleId, version), { "X-Buyer-Account": buyer }),

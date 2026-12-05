@@ -167,6 +167,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/articles/{id}/versions/{version}/publication": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["ArticleId"];
+                version: components["parameters"]["Version"];
+            };
+            cookie?: never;
+        };
+        /** 運営者が保存済みの版の本文ハッシュを確認する */
+        get: operations["getPublicationMetadata"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -190,6 +210,21 @@ export interface components {
             priceAtomic: string;
             bodySha256: string;
             hcs: components["schemas"]["HcsRef"];
+        };
+        ExcerptPreview: {
+            id: string;
+            version: number;
+            title: string;
+            sellerEnsName: string;
+            publicPreview: components["schemas"]["PublicExcerpt"];
+            priceAtomic: string;
+            bodySha256: string;
+            hcs: components["schemas"]["HcsRef"];
+        };
+        ArticlePreview: components["schemas"]["Preview"] | components["schemas"]["ExcerptPreview"];
+        PublicExcerpt: {
+            topics: string[];
+            excerpt: string;
         };
         HcsRef: {
             topicId: string;
@@ -271,10 +306,11 @@ export interface components {
             content: {
                 "application/json": {
                     title: string;
-                    conditions: components["schemas"]["VerificationConditions"];
+                    publicPreview?: components["schemas"]["PublicExcerpt"];
+                    conditions?: components["schemas"]["VerificationConditions"];
                     priceAtomic: string;
                     markdown: string;
-                };
+                } & (unknown | unknown);
             };
         };
     };
@@ -286,6 +322,8 @@ export interface operations {
     searchArticles: {
         parameters: {
             query?: {
+                /** @description Include articles with a public excerpt */
+                format?: "all";
                 q?: string;
             };
             header?: never;
@@ -300,7 +338,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Preview"][];
+                    "application/json": components["schemas"]["ArticlePreview"][];
                 };
             };
         };
@@ -362,7 +400,9 @@ export interface operations {
     };
     listArticleVersions: {
         parameters: {
-            query?: never;
+            query?: {
+                format?: "all";
+            };
             header?: never;
             path: {
                 id: components["parameters"]["ArticleId"];
@@ -377,7 +417,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Preview"][];
+                    "application/json": components["schemas"]["ArticlePreview"][];
                 };
             };
             /** @description The article does not exist */
@@ -407,7 +447,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Preview"];
+                    "application/json": components["schemas"]["ArticlePreview"];
                 };
             };
             /** @description The version does not exist or is not sellable yet */
@@ -441,7 +481,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Preview"];
+                    "application/json": components["schemas"]["ArticlePreview"];
                 };
             };
             /** @description Hash or topic mismatch on Mirror Node */
@@ -625,6 +665,41 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PublicTransaction"][];
                 };
+            };
+        };
+    };
+    getPublicationMetadata: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["ArticleId"];
+                version: components["parameters"]["Version"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Stored version metadata */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        version: number;
+                        bodySha256: string;
+                        state: string;
+                    };
+                };
+            };
+            /** @description Operator required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

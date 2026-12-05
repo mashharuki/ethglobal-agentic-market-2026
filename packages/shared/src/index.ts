@@ -7,6 +7,7 @@ export * from "./ecdsa.ts";
 export * from "./ens.ts";
 export * from "./erc7930.ts";
 export * from "./erc8004.ts";
+export * from "./excerpt.ts";
 export * from "./hash.ts";
 export * from "./hcs-record.ts";
 export * from "./manuscript.ts";

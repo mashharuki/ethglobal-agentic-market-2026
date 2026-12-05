@@ -7,7 +7,7 @@ x-mcp-tools:
   get_preview:
     owner: seller
     inputSchema: { type: object, required: [articleId], properties: { articleId: { type: string }, version: { type: integer } } }
-    outputSchema: { $ref: './backend.yaml#/components/schemas/Preview' }
+    outputSchema: { $ref: './backend.yaml#/components/schemas/ArticlePreview' }
   ask_scope:
     owner: seller
     description: 対象の版・操作・対象外についての質問に、検証条件の項目を根拠に答える。未検証は unverified
@@ -34,14 +34,24 @@ x-mcp-tools:
   search_articles:
     owner: buyer
     inputSchema: { type: object, required: [query], properties: { query: { type: string, description: Search terms only. No local source code } } }
-    outputSchema: { type: object, required: [articles], properties: { articles: { type: array, items: { $ref: './backend.yaml#/components/schemas/Preview' } } } }
+    outputSchema: { type: object, required: [articles], properties: { articles: { type: array, items: { $ref: './backend.yaml#/components/schemas/ArticlePreview' } } } }
   assess_article:
     owner: buyer
-    description: 事実と検証条件を決定的な規則で照合し、4 つの結果の 1 つを返す（research R-04）
+    description: 抜粋形式では買い手AIが読者の目的と公開文を照合し、原文と予算を検査する。旧形式では検証条件と事実を照合する
     inputSchema:
       type: object
-      required: [facts, articleId, version, budgetAtomic]
+      required: [articleId, version, budgetAtomic]
       properties:
+        review:
+          type: object
+          required: [goal, fit, evidence]
+          properties:
+            goal: { type: string }
+            fit: { enum: [supported, unsupported, clarify] }
+            evidence: { type: string }
+            freeAnswer: { type: string }
+            paidNeed: { type: string }
+            question: { type: string }
         facts: { $ref: '#/components/schemas/LocalFacts' }
         articleId: { type: string }
         version: { type: integer }
@@ -50,11 +60,21 @@ x-mcp-tools:
   buy_article:
     owner: buyer
     description: 名前・身元・402 の宛先が一致し、予算内のときだけ署名する。不一致は署名 0 回で理由を返す
-    inputSchema: { type: object, required: [articleId, version, maxAmountAtomic], properties: { articleId: { type: string }, version: { type: integer }, maxAmountAtomic: { type: string } } }
+    inputSchema: { type: object, required: [articleId, version, maxAmountAtomic, assessmentId], properties: { assessmentId: {type: string}, budgetAtomic: {type: string}, articleId: { type: string }, version: { type: integer }, maxAmountAtomic: { type: string } } }
     outputSchema:
       oneOf:
         - { $ref: './backend.yaml#/components/schemas/Purchase' }
         - { type: object, required: [stopped, reason], properties: { stopped: { const: true }, reason: { type: string } } }
+  cite_purchase:
+    owner: buyer
+    inputSchema: { type: object, required: [articleId, version, quote], properties: { articleId: {type: string}, version: {type: integer}, quote: {type: string} } }
+    outputSchema:
+      type: object
+      required: [verified]
+      properties:
+        verified: { type: boolean }
+        quote: { type: [string, 'null'] }
+        reason: { type: string }
   redeem_article:
     owner: buyer
     inputSchema: { type: object, required: [articleId, version, transactionId], properties: { articleId: { type: string }, version: { type: integer }, transactionId: { type: string } } }
@@ -78,6 +98,9 @@ components:
       properties:
         outcome: { enum: [answer_free, ask_one, buy, skip] }
         reasons: { type: array, items: { type: object, required: [field, result], properties: { field: { type: string }, result: { enum: [match, mismatch, excluded, unknown] } } } }
+        assessmentId: { type: string }
+        evidence: { type: string }
+        answer: { type: string }
         question: { type: string, description: Only for ask_one }
         purchaseReason: { type: string, description: Only for buy. What the body lets the buyer verify }
         unknowns: { type: array, items: { type: string } }

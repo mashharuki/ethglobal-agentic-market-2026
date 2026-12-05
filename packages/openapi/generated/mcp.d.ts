@@ -26,6 +26,9 @@ export interface components {
                 /** @enum {unknown} */
                 result: "match" | "mismatch" | "excluded" | "unknown";
             }[];
+            assessmentId?: string;
+            evidence?: string;
+            answer?: string;
             /** @description Only for ask_one */
             question?: string;
             /** @description Only for buy. What the body lets the buyer verify */

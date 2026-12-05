@@ -6,6 +6,8 @@ import { z } from "zod";
 // truth (constitution III); each schema below is checked against its generated type at
 // compile time, so the two cannot drift apart.
 
+import { ExcerptSchema } from "./excerpt.ts";
+
 const atomicAmount = z.string().regex(/^[0-9]+$/);
 const sha256Hex = z.string().regex(/^[0-9a-f]{64}$/);
 
@@ -34,6 +36,12 @@ export const PreviewSchema = z.object({
   bodySha256: sha256Hex,
   hcs: HcsRefSchema,
 });
+
+export const ArticlePreviewSchema = z.union([
+  PreviewSchema,
+  PreviewSchema.omit({ conditions: true }).extend({ publicPreview: ExcerptSchema }),
+]);
+export type ArticlePreview = z.infer<typeof ArticlePreviewSchema>;
 
 export const QuoteSchema = z.object({
   orderId: z.string(),
@@ -74,6 +82,8 @@ export const DecisionSchema = z.object({
     }),
   ),
   question: z.string().optional(),
+  answer: z.string().optional(),
+  evidence: z.string().optional(),
   purchaseReason: z.string().optional(),
   unknowns: z.array(z.string()).optional(),
   priceAtomic: z.string().optional(),
@@ -107,6 +117,7 @@ type Assert<T extends true> = T;
 
 export type SchemaMatchesContract = [
   Assert<Mutual<VerificationConditions, BackendComponents["schemas"]["VerificationConditions"]>>,
+  Assert<Mutual<ArticlePreview, BackendComponents["schemas"]["ArticlePreview"]>>,
   Assert<Mutual<Preview, BackendComponents["schemas"]["Preview"]>>,
   Assert<Mutual<Quote, BackendComponents["schemas"]["Quote"]>>,
   Assert<Mutual<Purchase, BackendComponents["schemas"]["Purchase"]>>,

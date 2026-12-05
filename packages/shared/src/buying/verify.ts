@@ -1,3 +1,4 @@
+import { sha256Hex } from "../hash.ts";
 import { parseVersionRecord } from "../hcs-record.ts";
 import { getHcsMessage, type MirrorClient } from "../mirror.ts";
 import type { Purchase } from "../schemas.ts";
@@ -33,9 +34,19 @@ export async function verifyPurchase(
   mirror: MirrorClient,
   purchase: Purchase,
   expectedSha256: string = purchase.bodySha256,
+  selectedQuote?: string,
 ): Promise<CitationResult> {
-  const quote = extractQuotableLine(purchase.markdown);
-  if (quote === null) return { quote: null, verified: false, reason: "no_quotable_line" };
+  const quote = selectedQuote ?? extractQuotableLine(purchase.markdown);
+  if (quote === null) {
+    const reason =
+      (await sha256Hex(purchase.markdown)) !== expectedSha256 ||
+      purchase.bodySha256 !== expectedSha256
+        ? "hash_mismatch"
+        : (await hcsRecordMatches(mirror, purchase))
+          ? "no_quotable_line"
+          : "hcs_record_mismatch";
+    return { quote, verified: false, reason };
+  }
   const cited = await checkCitation({ markdown: purchase.markdown, expectedSha256, quote });
   const recorded =
     purchase.bodySha256 === expectedSha256 && (await hcsRecordMatches(mirror, purchase));

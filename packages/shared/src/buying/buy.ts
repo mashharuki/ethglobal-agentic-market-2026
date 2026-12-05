@@ -52,7 +52,7 @@ export interface BuyInput {
 }
 
 export type BuyResult =
-  | (Purchase & { citation: CitationResult })
+  | (Purchase & { citation: CitationResult; previewSha256: string })
   | { stopped: true; reason: string; checks?: { check: string; detail: string }[] };
 
 const stop = (reason: string, checks?: { check: string; detail: string }[]): BuyResult => ({
@@ -131,5 +131,9 @@ export async function buyArticle(deps: BuyDeps, input: BuyInput): Promise<BuyRes
     at: deps.now().toISOString(),
   });
 
-  return { ...purchase, citation: await verifyPurchase(deps.mirror, purchase, preview.bodySha256) };
+  return {
+    ...purchase,
+    previewSha256: preview.bodySha256,
+    citation: await verifyPurchase(deps.mirror, purchase, preview.bodySha256),
+  };
 }
