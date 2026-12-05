@@ -201,8 +201,8 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 ### Implementation for User Story 4
 
 - [x] T070 [US4] （承認済みの依存 `@hiero-ledger/sdk` 2.90.1（API） をこのタスクで入れる）nonce の発行と読み直し（Mirror Node で成功・資産・送金元・送金先・額を照合し、nonce を一度だけ消費）。**実装の注記**：`@hiero-ledger/sdk` は API に入れていない。Hedera の ECDSA 署名（keccak256 に対する 64 バイトの r||s）の検証は、すでに共有パッケージが使っている viem で行う（実際の Hedera SDK で作った署名の見本でテスト。R-19）。精算を記録できなかった支払いの復旧は、精算の前に保存した注文（`settling`）が見つかる場合だけ、Mirror Node で成功・受け取り先・額・送金元を照合して行う：`apps/api/src/receipts/challenge.ts`、`apps/api/src/receipts/redeem.ts`
-- [ ] T071 [US4] 買い手の `redeem_article`：`apps/buyer-mcp/src/tools/redeem.ts`
-- [ ] T072 [P] [US4] 購入者の版別の閲覧画面：`apps/web/src/receipt/VersionHistory.tsx`
+- [x] T071 [US4] 買い手の `redeem_article`：`apps/buyer-mcp/src/tools/redeem.ts`
+- [x] T072 [P] [US4] 購入者の版別の閲覧画面。**実装の注記**：ブラウザには買い手の署名鍵を置かないので、画面は記事の版の履歴（各版の価格・ハッシュ・HCS の記録、`GET /api/articles/{id}/versions`）と、買った版は新しい版が出ても買った版のまま、`redeem_article` で払わずに読み直せるという案内を出す（購入記録の画面にも同じ案内）。ブラウザでの実表示は未確認：`apps/web/src/receipt/VersionHistory.tsx`
 
 **Checkpoint**: quickstart S5 が通る
 

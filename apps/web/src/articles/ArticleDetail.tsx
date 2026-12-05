@@ -2,6 +2,7 @@ import { Heading, Stack, Text, Wrapper } from "lism-css/react";
 import { useEffect, useState } from "react";
 import { config } from "../config.ts";
 import { formatUsdc } from "../receipt/receipt.ts";
+import { VersionHistory } from "../receipt/VersionHistory.tsx";
 
 // One article version, as a buyer's AI sees it before paying: the verification conditions, the price,
 // the version and the HCS record that fixes it. The paid body (arguments, before and after, logs,
@@ -52,6 +53,7 @@ export function ArticleDetail({ articleId, version }: { articleId: string; versi
           <Text>この版は見つかりません（販売中でない、または記録の確認がまだです）。</Text>
         )}
         {state.kind === "done" && <Detail preview={state.preview} />}
+        {state.kind === "done" && <VersionHistory articleId={articleId} current={version} />}
       </Stack>
     </Wrapper>
   );

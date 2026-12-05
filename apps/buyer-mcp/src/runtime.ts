@@ -7,7 +7,8 @@ import { createSepoliaEnsReader } from "./discovery/ensClient.ts";
 import type { createSpendLedger } from "./ledger/spend.ts";
 import { assessArticle } from "./tools/assess.ts";
 import { type BuyDeps, type BuyInput, buyArticle } from "./tools/buy.ts";
-import { loadSigner, type SignerLoad } from "./wallet/signer.ts";
+import { type RedeemInput, redeemArticle } from "./tools/redeem.ts";
+import { loadSigner, type SignerLoad, signMessage } from "./wallet/signer.ts";
 
 // Wires the buyer's parts to the real services: ENS on Sepolia, the Mirror Node, the FetchDog API
 // and the buyer's own key. The stdio MCP server and the live smoke test both use this, so what the
@@ -54,6 +55,25 @@ export function createBuyerRuntime(config: BuyerConfig, ledger: SpendLedger) {
         },
         input,
       ),
+    /** Gets a purchased version again without paying: signs a one-time challenge with the buyer's key. */
+    redeem(input: RedeemInput) {
+      const account = config.account;
+      if (account === null) {
+        return Promise.resolve({
+          stopped: true as const,
+          reason: "BUYER_ACCOUNT_ID and BUYER_PRIVATE_KEY are not set",
+        });
+      }
+      return redeemArticle(
+        {
+          api,
+          mirror,
+          apiOrigin: new URL(config.apiBaseUrl).origin,
+          sign: (message) => signMessage(account.privateKey, message),
+        },
+        input,
+      );
+    },
     /**
      * Buys one version. `signPayment` can be replaced (the smoke test's plan mode stops there);
      * by default it signs with the buyer's key.

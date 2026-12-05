@@ -616,3 +616,24 @@ export async function getSettlingOrder(
     .all<Row>();
   return rows.results.map(toOrder);
 }
+
+/** Every sellable version of one article, newest first, with the author's name. */
+export async function listArticleVersions(
+  db: D1Database,
+  articleId: string,
+): Promise<SellableRow[]> {
+  const rows = await db
+    .prepare(
+      `SELECT v.*, a.seller_ens_name FROM article_versions v
+         JOIN articles r ON r.id = v.article_id
+         JOIN authors a ON a.id = r.author_id
+       WHERE v.article_id = ?1 AND v.state = 'sellable' AND r.status = 'published'
+       ORDER BY v.version DESC`,
+    )
+    .bind(articleId)
+    .all<Row>();
+  return rows.results.map((r) => ({
+    version: toVersion(r),
+    sellerEnsName: r.seller_ens_name as string,
+  }));
+}

@@ -10,7 +10,7 @@ import { createBuyerRuntime } from "./runtime.ts";
 
 // FetchDog buyer MCP (stdio, runs on the developer's PC). The developer's code and error text stay
 // here: the tools take structured facts, and only searches and public lookups go out (FR-008).
-// Tools: resolve_seller, search_articles, assess_article, buy_article. redeem_article follows (US4).
+// Tools: resolve_seller, search_articles, assess_article, buy_article, redeem_article.
 
 const config = loadConfig(process.env);
 const server = new McpServer({ name: "fetchdog-buyer", version: "0.0.0" });
@@ -76,6 +76,20 @@ server.registerTool(
     },
   },
   async (input) => text(await buyer.buy(input)),
+);
+
+server.registerTool(
+  "redeem_article",
+  {
+    description:
+      "Get an article version you already bought again, without paying: proves the purchase with the transaction and a signature from your own key. Use it when a purchase was cut off before the body arrived. Nothing is spent.",
+    inputSchema: {
+      articleId: z.string(),
+      version: z.number().int().min(1),
+      transactionId: z.string(),
+    },
+  },
+  async (input) => text(await buyer.redeem(input)),
 );
 
 await server.connect(new StdioServerTransport());

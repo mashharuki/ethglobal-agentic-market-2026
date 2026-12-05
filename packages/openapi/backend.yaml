@@ -35,6 +35,14 @@ paths:
       security: [{ Author: [] }]
       responses:
         '204': { description: Removed from listings. Purchased versions remain. }
+  /api/articles/{id}/versions:
+    parameters: [{ $ref: '#/components/parameters/ArticleId' }]
+    get:
+      operationId: listArticleVersions
+      summary: 記事の販売中の全版の公開プレビュー（新しい版から）。本文は含めない
+      responses:
+        '200': { description: Public previews of every sellable version, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Preview' } } } } }
+        '404': { description: The article does not exist, is unlisted, or has no sellable version }
   /api/articles/{id}/versions/{version}:
     parameters: [{ $ref: '#/components/parameters/ArticleId' }, { $ref: '#/components/parameters/Version' }]
     get:

@@ -38,6 +38,10 @@ export function ReceiptView({ receipt }: { receipt: Receipt }) {
         <Text c="text-2">版の記録（HCS）のハッシュ</Text>
         <Lism as="code">{receipt.bodySha256}</Lism>
       </Stack>
+      <Text c="text-2" fz="s">
+        この版は、あなたのものです。新しい版が出ても、同じ版を払わずに読み直せます。買い手のツール
+        <code>redeem_article</code> に、この取引 ID（{receipt.transactionId}）を渡してください。
+      </Text>
       <Cluster g="20" fz="s">
         <a
           href={`${HASHSCAN}/transaction/${receipt.transactionId}`}

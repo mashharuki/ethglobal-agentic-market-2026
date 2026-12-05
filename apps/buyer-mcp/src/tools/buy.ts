@@ -1,10 +1,7 @@
 import {
-  getHcsMessage,
   type MirrorClient,
-  type Preview,
   type Purchase,
   PurchaseSchema,
-  parseVersionRecord,
   type SellerResolution,
   toMirrorTransactionId,
 } from "@fetchdog/shared";
@@ -12,7 +9,7 @@ import type { PaymentPayload, PaymentRequired } from "@x402/fetch";
 import type { ApiClient } from "../api/client.ts";
 import type { SpendEntry } from "../ledger/spend.ts";
 import { preflight } from "../wallet/preflight.ts";
-import { checkCitation, extractQuotableLine } from "./citation.ts";
+import { type CitationResult, verifyPurchase } from "./verify.ts";
 
 // `buy_article`: name -> identity -> quote -> preflight -> sign -> pay -> check what came back.
 // Nothing is signed unless every check passes (FR-016); the quote is the order the API fixed
@@ -51,7 +48,7 @@ export interface BuyInput {
 }
 
 export type BuyResult =
-  | (Purchase & { citation: { quote: string | null; verified: boolean; reason?: string } })
+  | (Purchase & { citation: CitationResult })
   | { stopped: true; reason: string; checks?: { check: string; detail: string }[] };
 
 const stop = (reason: string, checks?: { check: string; detail: string }[]): BuyResult => ({
@@ -59,22 +56,6 @@ const stop = (reason: string, checks?: { check: string; detail: string }[]): Buy
   reason,
   ...(checks && { checks }),
 });
-
-/** The recorded hash on HCS for this version, or null if it cannot be read or does not match. */
-async function hcsHashMatches(mirror: MirrorClient, preview: Preview, purchase: Purchase) {
-  try {
-    const message = await getHcsMessage(mirror, purchase.hcs.topicId, purchase.hcs.sequence);
-    const record = message === null ? null : parseVersionRecord(message.message);
-    return (
-      record !== null &&
-      record.articleId === preview.id &&
-      record.version === preview.version &&
-      record.bodySha256 === purchase.bodySha256
-    );
-  } catch {
-    return false;
-  }
-}
 
 export async function buyArticle(deps: BuyDeps, input: BuyInput): Promise<BuyResult> {
   const preview = await deps.api.getPreview(input.articleId, input.version);
@@ -146,25 +127,5 @@ export async function buyArticle(deps: BuyDeps, input: BuyInput): Promise<BuyRes
     at: deps.now().toISOString(),
   });
 
-  const quoteLine = extractQuotableLine(purchase.markdown);
-  const hashOk =
-    purchase.bodySha256 === preview.bodySha256 &&
-    (await hcsHashMatches(deps.mirror, preview, purchase));
-  if (quoteLine === null) {
-    return { ...purchase, citation: { quote: null, verified: false, reason: "no_quotable_line" } };
-  }
-  const cited = await checkCitation({
-    markdown: purchase.markdown,
-    expectedSha256: preview.bodySha256,
-    quote: quoteLine,
-  });
-  const verified = cited.ok && hashOk;
-  return {
-    ...purchase,
-    citation: {
-      quote: quoteLine,
-      verified,
-      ...(!verified && { reason: cited.ok ? "hcs_record_mismatch" : cited.reason }),
-    },
-  };
+  return { ...purchase, citation: await verifyPurchase(deps.mirror, purchase, preview.bodySha256) };
 }

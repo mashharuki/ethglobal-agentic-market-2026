@@ -10,6 +10,15 @@ export interface ApiClient {
   getPreview(articleId: string, version: number): Promise<Preview | null>;
   /** GET content without a payment: the API answers 402 with an order-bound quote. */
   requestQuote(articleId: string, version: number, buyer: string): Promise<Response>;
+  /** Asks for a one-time challenge to redeem an earlier purchase of this version. */
+  requestChallenge(articleId: string, version: number, transactionId: string): Promise<Response>;
+  /** Redeems a purchase: the transaction, the key and a signature over the challenge text. */
+  redeem(body: {
+    nonce: string;
+    transactionId: string;
+    publicKey: string;
+    signature: string;
+  }): Promise<Response>;
   /** GET content with a signed payment for an order. */
   pay(
     articleId: string,
@@ -26,7 +35,16 @@ export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch
     fetchImpl(`${base}${path}`, { headers });
   const contentPath = (id: string, version: number) =>
     `/api/articles/${encodeURIComponent(id)}/versions/${version}/content`;
+  const postJson = (path: string, body: unknown) =>
+    fetchImpl(`${base}${path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
   return {
+    requestChallenge: (articleId, version, transactionId) =>
+      postJson("/api/redeem/challenge", { articleId, version, transactionId }),
+    redeem: (body) => postJson("/api/redeem", body),
     async searchArticles(query) {
       const response = await call(`/api/articles?q=${encodeURIComponent(query)}`);
       if (!response.ok) throw new Error(`search failed (${response.status})`);

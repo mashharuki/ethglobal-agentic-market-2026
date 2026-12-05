@@ -429,6 +429,58 @@ describe("free preview of one version", () => {
   });
 });
 
+describe("all versions of one article", () => {
+  it("lists every sellable version, newest first, with only public information", async () => {
+    await seedVersion();
+    const bodyTwo = await putBody(bucket, ARTICLE, 2, "# 版 2\n");
+    await insertVersion(db, {
+      articleId: ARTICLE,
+      version: 2,
+      title: "v2",
+      previewJson: JSON.stringify({
+        sdk: "s",
+        sdkVersion: "1",
+        environment: "e",
+        operation: "o",
+        evidenceKinds: ["k"],
+        exclusions: [],
+      }),
+      priceAtomic: "20000",
+      bodySha256: bodyTwo.sha256,
+      bodyR2Key: bodyTwo.key,
+    });
+    await insertVersion(db, {
+      articleId: ARTICLE,
+      version: 3,
+      title: "not confirmed yet",
+      previewJson: "{}",
+      priceAtomic: "1",
+      bodySha256: "c".repeat(64),
+      bodyR2Key: "k",
+    });
+    await markSellable(db, ARTICLE, 2, {
+      topicId: "0.0.1002",
+      sequence: 2,
+      consensusTimestamp: "1796400001.000000001",
+    });
+    const response = await app.request(`/api/articles/${ARTICLE}/versions`, {}, env());
+    expect(response.status).toBe(200);
+    const list = (await response.json()) as { version: number; priceAtomic: string }[];
+    expect(list.map((v) => [v.version, v.priceAtomic])).toEqual([
+      [2, "20000"],
+      [1, PRICE],
+    ]);
+    expect(JSON.stringify(list)).not.toContain("版 2");
+  });
+
+  it("is 404 for an article with nothing for sale, or one that is unlisted", async () => {
+    expect((await app.request("/api/articles/nope/versions", {}, env())).status).toBe(404);
+    await seedVersion();
+    await db.prepare("UPDATE articles SET status = 'unlisted'").run();
+    expect((await app.request(`/api/articles/${ARTICLE}/versions`, {}, env())).status).toBe(404);
+  });
+});
+
 describe("free search", () => {
   it("lists previews of sellable versions only, and finds by title or conditions", async () => {
     await seedVersion("stored");

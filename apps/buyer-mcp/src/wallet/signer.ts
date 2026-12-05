@@ -30,3 +30,24 @@ export async function loadSigner(
   }
   return { ok: true, signer: createClientHederaSigner(input.accountId, privateKey) };
 }
+
+/**
+ * Signs a message with the buyer's ECDSA key the way Hedera does (keccak256 of the message, a
+ * 64-byte r||s signature) and returns the compressed public key that checks it. Used to redeem a
+ * purchase (research R-08). The key stays in this process; neither it nor an error carries it.
+ */
+export function signMessage(
+  privateKey: string,
+  message: string,
+): { signature: string; publicKey: string } | null {
+  try {
+    const key = PrivateKey.fromStringECDSA(privateKey.trim().replace(/^0x/i, ""));
+    const signature = key.sign(new TextEncoder().encode(message));
+    return {
+      signature: Array.from(signature, (b) => b.toString(16).padStart(2, "0")).join(""),
+      publicKey: key.publicKey.toStringRaw().toLowerCase(),
+    };
+  } catch {
+    return null;
+  }
+}

@@ -8,7 +8,13 @@ import type { AppConfig } from "../config";
 import { createQuote } from "../payments/quote";
 import type { PaymentServers } from "../payments/server";
 import { type PayOutcome, payForOrder } from "../payments/settle";
-import { getSeller, getVersion, listSellable, type SellableRow } from "../storage/d1";
+import {
+  getSeller,
+  getVersion,
+  listArticleVersions,
+  listSellable,
+  type SellableRow,
+} from "../storage/d1";
 import { confirmHcsRecord } from "./hcsConfirm";
 import { createArticle, createRevision, unlistArticle, type WriteOutcome } from "./write";
 
@@ -77,6 +83,12 @@ export function articleRoutes({ servers, verifyAuthor, now = () => new Date() }:
     const rows = await listSellable(c.env.DB, q === undefined || q === "" ? null : q);
     const previews = rows.flatMap((row) => toPreview(row) ?? []);
     return c.json(previews);
+  });
+
+  routes.get("/:id/versions", async (c) => {
+    const rows = await listArticleVersions(c.env.DB, c.req.param("id"));
+    const previews = rows.flatMap((row) => toPreview(row) ?? []);
+    return previews.length === 0 ? c.json({ error: "not_found" }, 404) : c.json(previews);
   });
 
   routes.get("/:id/versions/:version", async (c) => {
