@@ -1,3 +1,0 @@
-# Marp CLI settings for this deck: allow inline HTML/SVG (the animated overview) and local images.
-html: true
-allowLocalFiles: true
