@@ -16,8 +16,8 @@
     "HEDERA_MIRROR_NODE_URL": "https://testnet.mirrornode.hedera.com",
     // HCS topic that holds article version records (created for this submission, T042).
     "HCS_TOPIC_ID": "0.0.11737434",
-    // Browser origins allowed by CORS. T067 adds the deployed web app's origin.
-    "ALLOWED_ORIGINS": ""
+    // Browser origins allowed by CORS: the deployed web app (Vercel).
+    "ALLOWED_ORIGINS": "https://web-one-orpin-42.vercel.app"
   },
   "d1_databases": [
     {
