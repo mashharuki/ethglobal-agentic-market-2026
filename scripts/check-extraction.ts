@@ -161,10 +161,6 @@ function main(): void {
     console.log("plan only: no model was called (use --execute)");
     return;
   }
-  const selected = CONSULTATIONS.filter(
-    (c) => ONLY === null || c.name.toLowerCase().includes(ONLY),
-  );
-  if (selected.length === 0) throw new Error(`--only matches no consultation: ${ONLY}`);
   const work = mkdtempSync(join(tmpdir(), "check-extraction-"));
   const rows: string[] = [];
   let allStable = true;
