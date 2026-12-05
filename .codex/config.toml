@@ -1,3 +1,5 @@
 [mcp_servers.motion]
-type = "http"
 url = "https://mcp.motion.dev"
+
+[mcp_servers.fetchdog-seller]
+url = "https://fetchdog-seller-mcp.avp-104-106-107-a78.workers.dev/mcp"
