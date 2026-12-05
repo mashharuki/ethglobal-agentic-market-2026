@@ -26,6 +26,9 @@ const runsAt = args.indexOf("--runs");
 const RUNS = runsAt === -1 ? 5 : Number(args[runsAt + 1]);
 if (!Number.isInteger(RUNS) || RUNS < 1) throw new Error("--runs must be a positive integer");
 
+/** One model call should take well under this; a hung call is reported, not waited for. */
+const RUN_TIMEOUT_MS = 180_000;
+
 const inputs = join(root, "docs/demo/inputs");
 const read = (...parts: string[]) => readFileSync(join(inputs, ...parts), "utf8").trimEnd();
 const QUESTION =
@@ -117,9 +120,22 @@ function main(): void {
     const results: string[] = [];
     const errors: string[] = [];
     for (let i = 0; i < RUNS; i += 1) {
-      const run = spawnSync("claude", ["-p"], { cwd: work, encoding: "utf8", input: promptFor(c) });
+      const started = Date.now();
+      console.log(`  ${c.name}: run ${i + 1}/${RUNS} ...`);
+      const run = spawnSync("claude", ["-p"], {
+        cwd: work,
+        encoding: "utf8",
+        input: promptFor(c),
+        timeout: RUN_TIMEOUT_MS,
+      });
+      console.log(
+        `  ${c.name}: run ${i + 1}/${RUNS} finished in ${Math.round((Date.now() - started) / 1000)}s`,
+      );
       if (run.status !== 0) {
-        errors.push(`run ${i + 1}: claude exited with ${run.status}`);
+        // status is null when the run timed out or the command was not found
+        errors.push(
+          `run ${i + 1}: claude ${run.status === null ? "did not finish (timeout or not found)" : `exited with ${run.status}`}${run.stderr.trim() === "" ? "" : `: ${run.stderr.trim().split("\n")[0]}`}`,
+        );
         continue;
       }
       try {
