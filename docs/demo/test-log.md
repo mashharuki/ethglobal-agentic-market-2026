@@ -51,3 +51,20 @@ URL: https://web-one-orpin-42.vercel.app/ (no login). Reported by the operator a
 - article-1-cancel-nopermission v1 returned again for transaction 0.0.7162784-1796434537-772146580 with a signature from the buyer's key and a one-time challenge; no payment, no spend.
 - Body sha256 5e1922e63b81cdb18b5b38f3ad64d3eea0e4fe1cbc9e35fb256fd245ad373ff5; citation verified against the body and the HCS record: true
 - Time: 896 ms
+
+## Quickstart status 2026-12-05 (T076, partial)
+
+Commit `327f944`. API `https://fetchdog-api.avp-104-106-107-a78.workers.dev`, seller MCP `https://fetchdog-seller-mcp.avp-104-106-107-a78.workers.dev/mcp`, web `https://web-one-orpin-42.vercel.app/`. Articles `article-1-cancel-nopermission` v1 and `article-2-approve-beforereleasetime` v1, recorded on HCS topic `0.0.11737434` (#1, #2). S1 transaction `0.0.7162784-1796434537-772146580`.
+
+| Step | How it was checked | Result |
+|---|---|---|
+| G quality gates | `pnpm check` (9 items) at this commit | pass: 316 tests, 57 Newman assertions, 0 clones |
+| S1 buy | live: `scripts/smoke-live.ts --execute` | pass: paid once, body, citation verified against the HCS record, second attempt refused (6.4 s) |
+| S2 skip (build error) | `tests/integration/no-spend.test.ts` (no signature, no spend, no order, no facilitator call); extraction of the build-error consultation identical 5/5 | pass in tests. **Not run live with Claude Code end to end** |
+| S3 ask one / answer free | same test; inputs A and B extracted identically 5/5 each | pass in tests. **Not run live with Claude Code end to end** |
+| S3b extraction reproducibility (SC-009) | `scripts/check-extraction.ts --execute`, 4 consultations x 5 runs | pass (see the SC-009 entries above) |
+| S4 posting and versions | API + Newman against a real local Worker (422 with missing items, version 2, owner only, HCS confirm, unlist); login page shown on the public site | API pass. **Posting from the public page not run**; HCS publication of an authored article is not wired to `publish-version` (it handles the demo articles) |
+| S5 redeem | live: `scripts/smoke-live.ts --redeem` | pass (0.9 s, citation verified); the five refusals are covered by integration tests and Newman |
+| S6 live demo | clean browser on the public site | pass (resolution 0.6-1.3 s, question, transaction list). **EAC step (author changes own endpoint, others refused) not run**: `scripts/grant-eac.ts` is ready, the grant is not done |
+| S7 failure handling | integration tests and Newman (stale payee: zero signatures; two simultaneous purchases: one transfer; response lost after settlement: one transfer and redeem recovers; facilitator down: 503 with search and redeem working) | pass in tests. **Not reproduced on the public network** |
+
