@@ -23,7 +23,7 @@ function Hero() {
             <br />
             <em>{t("hero.h1b")}</em>
           </h1>
-          <Text fz="l" lh="l" style={{ opacity: 0.92 }}>
+          <Text fz="m" lh="l" style={{ opacity: 0.92 }}>
             {t("hero.lead")}
           </Text>
           <Cluster g="15">

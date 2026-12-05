@@ -1,4 +1,4 @@
-import { Cluster, Flex, Stack, Text, Wrapper } from "lism-css/react";
+import { Flex, Text, Wrapper } from "lism-css/react";
 import type { ReactNode } from "react";
 import { LangSwitch, useI18n } from "../i18n/I18n.tsx";
 import type { MessageKey } from "../i18n/ja.ts";
@@ -51,33 +51,18 @@ export function SiteShell({ active = "other", children }: { active?: Page; child
       </Wrapper>
 
       <footer className="c--siteFooter">
-        <Wrapper contentSize="l" px="20" py="40">
-          <Flex g="40" fxw="wrap" jc="between">
-            <Stack g="10">
-              <b>FetchDog</b>
-              <Text fz="s">{t("footer.tagline")}</Text>
-            </Stack>
-            <Stack g="10" fz="s">
-              <Cluster g="15">
-                <span className="b--chip b--chip--ens">ENSv2 · Sepolia</span>
-                <span className="b--chip b--chip--gold">x402 · Hedera Testnet</span>
-                <span className="b--chip">MCP</span>
-              </Cluster>
-              <Cluster g="15" fz="s">
-                <a href="./#articles">{t("nav.articles")}</a>
-                <a href="./#resolve">{t("nav.resolve")}</a>
-                <a href="?author">{t("footer.author")}</a>
-              </Cluster>
-              <Text fz="xs">
-                {rich("footer.testnet", undefined, {
-                  hs: (children) => (
-                    <a href="https://hashscan.io/testnet" target="_blank" rel="noreferrer noopener">
-                      {children}
-                    </a>
-                  ),
-                })}
-              </Text>
-            </Stack>
+        <Wrapper contentSize="l" px="20" py="25">
+          <Flex g="20" fxw="wrap" jc="between" ai="center">
+            <b>FetchDog</b>
+            <Text fz="xs">
+              {rich("footer.testnet", undefined, {
+                hs: (children) => (
+                  <a href="https://hashscan.io/testnet" target="_blank" rel="noreferrer noopener">
+                    {children}
+                  </a>
+                ),
+              })}
+            </Text>
           </Flex>
         </Wrapper>
       </footer>

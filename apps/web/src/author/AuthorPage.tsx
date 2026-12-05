@@ -4,6 +4,7 @@ import { Cluster, Flex, Stack, Text, Wrapper } from "lism-css/react";
 import { useCallback, useEffect, useState } from "react";
 import { config } from "../config.ts";
 import { useI18n } from "../i18n/I18n.tsx";
+import { Markdown } from "../markdown/Markdown.tsx";
 import { formatUsdc } from "../receipt/receipt.ts";
 import { Avatar } from "../ui/parts.tsx";
 import { SiteShell } from "../ui/Shell.tsx";
@@ -181,7 +182,7 @@ function AuthorApp() {
 
   return (
     <SiteShell active="author">
-      <Wrapper contentSize="m">
+      <Wrapper contentSize="l">
         <Stack g="35">
           <Stack g="10">
             <div className="c--crumb">
@@ -367,7 +368,35 @@ function AuthorApp() {
                         </div>
                       </Flex>
                       {field("price", t("form.price"))}
-                      {field("markdown", t("form.markdown"), true)}
+                      <div className="c--field c--editor">
+                        <div className="c--editor_pane">
+                          <div className="c--editor_label">
+                            <label htmlFor="field-markdown">{t("form.markdown")}</label>
+                            <span>Markdown</span>
+                          </div>
+                          <textarea
+                            id="field-markdown"
+                            value={form.markdown}
+                            onChange={(e) => setForm({ ...form, markdown: e.target.value })}
+                            spellCheck={false}
+                          />
+                        </div>
+                        <div className="c--editor_pane">
+                          <div className="c--editor_label">
+                            {t("editor.preview")}
+                            <span>{t("editor.live")}</span>
+                          </div>
+                          <div className="c--editor_preview">
+                            {form.markdown.trim() === "" ? (
+                              <Text c="text-2" fz="s">
+                                {t("editor.empty")}
+                              </Text>
+                            ) : (
+                              <Markdown source={form.markdown} />
+                            )}
+                          </div>
+                        </div>
+                      </div>
                       {missing.length > 0 && (
                         <div className="c--notice">
                           {t("author.missing", {

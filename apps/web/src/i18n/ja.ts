@@ -5,7 +5,7 @@
 export const ja = {
   "meta.title": "FetchDog — その一行を確かめた人に、AI が払う",
   "meta.description":
-    "その一行を確かめた人に、AI が払う。エラーで手が止まった開発者の AI が、記事の検証条件と手元のコードを照合して、買う・聞き返す・見送るを決めます。",
+    "技術ブログの「安売り」をやめたい。AI が記事を買う前に、自分のコードに当てはまるかを確かめて、当てはまるときだけ、試した人に払います。",
   "list.sep": "、",
 
   "nav.articles": "記事",
@@ -15,16 +15,14 @@ export const ja = {
   "nav.label": "ページ内の移動",
   "brand.aria": "FetchDog のトップへ",
   "lang.label": "言語",
-  "footer.tagline": "その一行を確かめた人に、AI が払う。",
   "footer.testnet":
-    "すべてテストネットで動いています。お金は動きません（テスト USDC）。取引は <hs>HashScan</hs> で、誰でも確かめられます。",
-  "footer.author": "著者のページ（投稿・改訂）",
+    "テストネットで動いています（お金は動きません）。取引は <hs>HashScan</hs> で確認できます。",
 
   "hero.badge": "テストネットで動作",
-  "hero.h1a": "その一行を確かめた人に、",
-  "hero.h1b": "AI が払う。",
+  "hero.h1a": "技術ブログの",
+  "hero.h1b": "「安売り」を、やめにしたい。",
   "hero.lead":
-    "エラーで手が止まったとき、買い手の AI は記事の著者が書いた「検証条件」と手元のコードを照合し、買う・聞き返す・見送るを決めます。買うときは、実験をした著者へ直接、0.01 テスト USDC。",
+    "生成 AI のおかげで、技術ブログは誰でもすぐ書けるようになりました。でも、似たような記事があふれて、AI に無料で読まれて、他の人の成果物に使われていく。何時間もかけて実機で確かめた人には、何も残りません。だから、AI が記事を買う前に「自分のコードに当てはまるか」を確かめて、当てはまるときだけ、試した本人に払う仕組みを作りました。",
   "hero.cta.articles": "記事を見る →",
   "hero.cta.resolve": "自分で確かめる",
   "hero.cta.post": "✎ 記事を投稿する",
@@ -107,7 +105,7 @@ export const ja = {
   "tx.title": "これまでの取引",
   "tx.chip": "本文・買い手・鍵は載りません",
   "tx.error": "取引の一覧を読み込めませんでした（接続先：{url}）。",
-  "tx.empty": "まだ取引はありません。最初の 1 件を、あなたの AI が作れます。",
+  "tx.empty": "まだ取引はありません。",
   "tx.open": "取引を HashScan で見る ↗",
 
   "detail.crumbLabel": "パンくず",
@@ -129,8 +127,8 @@ export const ja = {
   "buy.aria": "この記事の買い方",
   "buy.unit": "テスト USDC",
   "buy.via": "Hedera Testnet · x402 で著者へ直接",
-  "buy.head": "買うのは、あなたの AI です",
-  "buy.s1": "AI が、検証条件と手元のコードを照合します",
+  "buy.head": "買い方",
+  "buy.s1": "AI が、検証条件と手元のコードを見比べます",
   "buy.s2": "買う・聞き返す・見送るを決めます",
   "buy.s3": "買うときだけ、署名の前に払い先を 3 項目で確かめます",
   "buy.s4": "引用できる一行が、版・取引とともに返ります",
@@ -151,7 +149,7 @@ export const ja = {
   "author.notConfigured": "著者のログインは、まだ設定されていません（VITE_PRIVY_APP_ID）。",
   "author.crumb": "著者のページ",
   "author.lead":
-    "記事と、その記事が確かめたこと（検証条件）を書くと、買い手の AI が、条件と手元のコードを照合して選びます。",
+    "記事と、その記事で何を確かめたか（検証条件）を書いて投稿します。買い手の AI は、この条件を自分のコードと見比べて、買うかどうかを決めます。",
   "author.loginHead": "メールでログインして、記事を投稿しましょう",
   "author.loginNote": "ログインは Privy を使います。鍵は、あなたの手元だけにあります。",
   "author.login": "ログイン",
@@ -198,6 +196,9 @@ export const ja = {
   "form.exclusions": "対象外（1 行に 1 つ。例：ビルドの失敗）",
   "form.price": "価格（テスト USDC。例：0.01）",
   "form.markdown": "本文（購入者だけに見える。Markdown）",
+  "editor.preview": "プレビュー",
+  "editor.live": "リアルタイム",
+  "editor.empty": "ここに、書いた本文の見え方が出ます。",
   "missing.title": "題名",
   "missing.markdown": "本文",
   "missing.priceAtomic": "価格",

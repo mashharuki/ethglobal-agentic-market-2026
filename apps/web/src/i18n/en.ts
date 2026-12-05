@@ -5,7 +5,7 @@ import type { MessageKey } from "./ja.ts";
 export const en: Record<MessageKey, string> = {
   "meta.title": "FetchDog — the AI pays the developer who tested it",
   "meta.description":
-    "The AI pays the developer who tested it. When an error stops you, your AI compares an article's verification conditions with your code and decides: buy, ask one question, or skip.",
+    "Stop selling tech knowledge for nothing. Before it buys an article, an AI checks whether it fits your code, and pays the person who tested it only when it does.",
   "list.sep": ", ",
 
   "nav.articles": "Articles",
@@ -15,16 +15,14 @@ export const en: Record<MessageKey, string> = {
   "nav.label": "Page sections",
   "brand.aria": "FetchDog home",
   "lang.label": "Language",
-  "footer.tagline": "The AI pays the one who verified the line.",
   "footer.testnet":
-    "Everything runs on testnets; no real money moves (test USDC). Anyone can check the transactions on <hs>HashScan</hs>.",
-  "footer.author": "Author page (post and revise)",
+    "Runs on testnets, so no real money moves. Transactions can be checked on <hs>HashScan</hs>.",
 
   "hero.badge": "Runs on testnets",
-  "hero.h1a": "Pay the developer",
-  "hero.h1b": "who tested it.",
+  "hero.h1a": "Stop selling tech",
+  "hero.h1b": "knowledge for nothing.",
   "hero.lead":
-    "When an error stops you, your AI compares the author's verification conditions with your code and decides: buy, ask one question, or skip. When it buys, 0.01 test USDC goes straight to the person who ran the experiment.",
+    "Generative AI made it easy for anyone to write a tech blog. Now look-alike articles pile up, AI agents read them for free, and reuse them in other people's work. The person who spent hours testing it on a real chain gets nothing. So we built a place where an AI checks whether an article fits your code before it buys, and pays the person who tested it only when it does.",
   "hero.cta.articles": "See the articles →",
   "hero.cta.resolve": "Check it yourself",
   "hero.cta.post": "✎ Post an article",
@@ -107,7 +105,7 @@ export const en: Record<MessageKey, string> = {
   "tx.title": "Transactions so far",
   "tx.chip": "No body, buyer or key is shown",
   "tx.error": "Could not load the transactions (API: {url}).",
-  "tx.empty": "No transactions yet. Your AI can make the first one.",
+  "tx.empty": "No transactions yet.",
   "tx.open": "View on HashScan ↗",
 
   "detail.crumbLabel": "Breadcrumb",
@@ -130,7 +128,7 @@ export const en: Record<MessageKey, string> = {
   "buy.aria": "How to buy this article",
   "buy.unit": "test USDC",
   "buy.via": "Hedera Testnet · paid to the author via x402",
-  "buy.head": "Your AI is the buyer",
+  "buy.head": "How buying works",
   "buy.s1": "The AI compares the verification conditions with your code",
   "buy.s2": "It decides: buy, ask one question, or skip",
   "buy.s3": "Only when it buys, it checks where to pay in 3 items before signing",
@@ -152,7 +150,7 @@ export const en: Record<MessageKey, string> = {
   "author.notConfigured": "Author login is not set up yet (VITE_PRIVY_APP_ID).",
   "author.crumb": "Author page",
   "author.lead":
-    "Write an article and what it verified (its verification conditions). A buyer's AI compares them with its own code and chooses.",
+    "Post an article and what you verified in it (the verification conditions). A buyer's AI compares them with its own code and decides whether to buy.",
   "author.loginHead": "Log in with your email and post an article",
   "author.loginNote": "Login uses Privy. Your key stays only with you.",
   "author.login": "Log in",
@@ -198,6 +196,9 @@ export const en: Record<MessageKey, string> = {
   "form.exclusions": "Out of scope (one per line, e.g. build failures)",
   "form.price": "Price (test USDC, e.g. 0.01)",
   "form.markdown": "Body (visible only to buyers, Markdown)",
+  "editor.preview": "Preview",
+  "editor.live": "Live",
+  "editor.empty": "A preview of what you write appears here.",
   "missing.title": "Title",
   "missing.markdown": "Body",
   "missing.priceAtomic": "Price",

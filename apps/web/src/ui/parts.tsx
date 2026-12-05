@@ -3,8 +3,8 @@ import type { CSSProperties } from "react";
 // Small shared pieces for the screens: a colour derived from a name, the avatar, a short word for an
 // article's thumbnail, and a helper for passing a CSS custom property from React.
 
-// Hues that sit well with FetchDog's teal (no yellow-greens, which turn muddy next to it).
-const HUES = [172, 188, 205, 222, 250, 275, 305, 335, 8];
+// Hues that sit well with the Christmas green: greens and reds (a gold turns muddy next to the green).
+const HUES = [150, 160, 172, 140, 355, 345, 8, 165];
 
 /** One of a few hues, the same for the same text (for the thumbnail and the avatar colours). */
 export function hueOf(text: string): number {

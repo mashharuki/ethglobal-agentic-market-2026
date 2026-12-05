@@ -13,22 +13,24 @@
   :root {
     color-scheme: light;
 
-    --base: hsl(44 58% 96%);
-    --base-2: hsl(44 42% 91%);
-    --text: hsl(172 45% 11%);
-    --text-2: hsl(172 14% 36%);
-    --divider: hsl(44 28% 82%);
-    --brand: hsl(173 94% 20%);
-    --link: hsl(173 90% 24%);
-    --accent: hsl(41 92% 54%);
-    --shadow: hsl(173 60% 12% / 11%);
+    /* Christmas: snow white, pine green, Christmas red, and gold for the coin */
+    --base: hsl(40 45% 97%);
+    --base-2: hsl(40 30% 92%);
+    --text: hsl(152 40% 10%);
+    --text-2: hsl(150 10% 34%);
+    --divider: hsl(40 22% 84%);
+    --brand: hsl(152 62% 21%);
+    --link: hsl(152 62% 24%);
+    --accent: hsl(355 72% 48%);
+    --shadow: hsl(152 50% 10% / 11%);
 
     /* FetchDog's own colors */
+    --gold: hsl(42 92% 55%);
     --ens: hsl(222 66% 58%);
-    --ok: hsl(158 62% 34%);
+    --ok: hsl(152 58% 30%);
     --ng: hsl(300 22% 42%);
     --warn: hsl(8 66% 52%);
-    --deep: hsl(173 94% 11%);
+    --deep: hsl(152 68% 9%);
 
     --ff--base:
       "Avenir Next", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui,
@@ -50,7 +52,7 @@
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--accent) 55%, transparent);
+    background: color-mix(in srgb, var(--gold) 55%, transparent);
   }
 
   a {
@@ -75,7 +77,7 @@
   }
 
   :focus-visible {
-    outline: 0.18em solid color-mix(in srgb, var(--accent) 80%, transparent);
+    outline: 0.18em solid color-mix(in srgb, var(--accent) 70%, transparent);
     outline-offset: 0.18em;
   }
 }
@@ -129,7 +131,7 @@
   }
   .b--btn.b--btn--gold {
     --bgc: var(--accent);
-    --c: var(--text);
+    --c: var(--base);
     --bdc: var(--accent);
   }
   .b--btn.b--btn--ghost {
@@ -160,7 +162,7 @@
     --tone: var(--ens);
   }
   .b--chip.b--chip--gold {
-    --tone: var(--accent);
+    --tone: var(--gold);
   }
   .b--chip.b--chip--ok {
     --tone: var(--ok);
@@ -218,11 +220,7 @@
     rotate: -8deg;
   }
   .c--siteHeader_brand b {
-    background: linear-gradient(
-      100deg,
-      var(--brand),
-      color-mix(in srgb, var(--brand), var(--accent) 60%)
-    );
+    background: linear-gradient(100deg, var(--brand) 55%, var(--accent));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -266,7 +264,7 @@
       ),
       radial-gradient(
         50% 70% at 8% 100%,
-        color-mix(in srgb, var(--ens) 38%, transparent),
+        color-mix(in srgb, var(--accent) 34%, transparent),
         transparent 70%
       ),
       linear-gradient(135deg, var(--brand), var(--deep));
@@ -293,10 +291,7 @@
   }
   .c--hero h1 em {
     font-style: normal;
-    background: linear-gradient(
-      transparent 70%,
-      color-mix(in srgb, var(--accent) 60%, transparent) 70%
-    );
+    background: linear-gradient(transparent 80%, var(--accent) 80%);
   }
   .c--hero_art {
     position: relative;
@@ -358,7 +353,7 @@
     font-family: var(--ff--accent);
     font-size: var(--fz--2xl);
     line-height: 1;
-    color: var(--accent);
+    color: var(--gold);
   }
   .c--stat span {
     font-size: var(--fz--xs);
@@ -481,7 +476,7 @@
     background:
       radial-gradient(
         70% 90% at 85% 10%,
-        color-mix(in srgb, var(--accent) 40%, transparent),
+        color-mix(in srgb, var(--gold) 40%, transparent),
         transparent 70%
       ),
       linear-gradient(
@@ -552,8 +547,8 @@
     gap: var(--s10);
     padding: 0.2em 0.9em 0.2em 0.25em;
     border-radius: var(--bdrs--99);
-    background: color-mix(in srgb, var(--accent) 16%, var(--base));
-    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    background: color-mix(in srgb, var(--gold) 16%, var(--base));
+    border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
     font-size: var(--fz--s);
     font-weight: var(--fw--bold);
     white-space: nowrap;
@@ -567,11 +562,11 @@
     border-radius: 50%;
     background: radial-gradient(
       circle at 30% 30%,
-      color-mix(in srgb, var(--accent), white 45%),
-      var(--accent)
+      color-mix(in srgb, var(--gold), white 45%),
+      var(--gold)
     );
-    box-shadow: inset 0 0 0 0.12em color-mix(in srgb, var(--accent), black 25%);
-    color: color-mix(in srgb, var(--accent), black 62%);
+    box-shadow: inset 0 0 0 0.12em color-mix(in srgb, var(--gold), black 25%);
+    color: color-mix(in srgb, var(--gold), black 62%);
     font-size: 0.85em;
   }
 
@@ -585,7 +580,7 @@
     background:
       radial-gradient(
         60% 80% at 100% 0%,
-        color-mix(in srgb, var(--ens) 40%, transparent),
+        color-mix(in srgb, var(--accent) 30%, transparent),
         transparent 70%
       ),
       linear-gradient(150deg, var(--deep), color-mix(in srgb, var(--deep), black 30%));
@@ -608,7 +603,7 @@
     color: var(--base);
   }
   .c--console a {
-    color: color-mix(in srgb, var(--accent), white 25%);
+    color: color-mix(in srgb, var(--gold), white 25%);
   }
   .c--console label {
     font-size: var(--fz--xs);
@@ -641,8 +636,8 @@
     outline: none;
   }
   .c--console_input:focus-within {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 0.2em color-mix(in srgb, var(--accent) 22%, transparent);
+    border-color: var(--gold);
+    box-shadow: 0 0 0 0.2em color-mix(in srgb, var(--gold) 22%, transparent);
   }
   .c--console .b--btn--ghost {
     --c: var(--base);
@@ -806,7 +801,7 @@
     block-size: var(--s25);
     border-radius: 50%;
     background: var(--accent);
-    color: var(--text);
+    color: var(--base);
     font-size: var(--fz--xs);
     font-weight: var(--fw--bold);
   }
@@ -845,7 +840,7 @@
     background: var(--accent);
     box-shadow:
       0 0 0 0.22em var(--base),
-      0 0 0 0.34em color-mix(in srgb, var(--accent) 55%, transparent);
+      0 0 0 0.34em color-mix(in srgb, var(--gold) 55%, transparent);
   }
   .c--timeline_item--now::before {
     background: var(--brand);
@@ -897,7 +892,7 @@
     inset-block-start: -0.1em;
     font-size: 3em;
     line-height: 1;
-    color: var(--accent);
+    color: var(--gold);
   }
   .c--ticket_cut {
     position: relative;
@@ -971,9 +966,9 @@
   }
   .c--notice {
     padding: var(--s15) var(--s20);
-    border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+    border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent);
     border-radius: var(--bdrs--40);
-    background: color-mix(in srgb, var(--accent) 14%, var(--base));
+    background: color-mix(in srgb, var(--gold) 14%, var(--base));
     font-size: var(--fz--s);
   }
   .c--notice--soft {
@@ -989,7 +984,7 @@
     color: color-mix(in srgb, var(--base) 82%, transparent);
   }
   .c--siteFooter a {
-    color: color-mix(in srgb, var(--accent), white 25%);
+    color: color-mix(in srgb, var(--gold), white 25%);
   }
   .c--siteFooter b {
     color: var(--base);
@@ -1130,5 +1125,216 @@
   .c--lang button[aria-pressed="true"] {
     background: var(--brand);
     color: var(--base);
+  }
+}
+
+@layer lism-custom {
+  /* ---------- Christmas touches ---------- */
+
+  /* candy-cane stripe under the header */
+  .c--siteHeader::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -1px;
+    block-size: 0.28em;
+    background: repeating-linear-gradient(135deg, var(--accent) 0 0.6em, var(--base) 0.6em 1.2em);
+    opacity: 0.9;
+  }
+
+  /* snow falling in the hero: three layers of dots at different sizes and speeds */
+  .c--hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.7;
+    background-image:
+      radial-gradient(circle, white 0.13em, transparent 0.14em),
+      radial-gradient(circle, white 0.09em, transparent 0.1em),
+      radial-gradient(circle, white 0.06em, transparent 0.07em);
+    background-size:
+      17em 17em,
+      11em 11em,
+      7em 7em;
+    background-position:
+      6em 5em,
+      3em 2em,
+      0 0;
+    animation: c-snow 16s linear infinite;
+  }
+  @keyframes c-snow {
+    to {
+      background-position:
+        6em 22em,
+        3em 13em,
+        0 7em;
+    }
+  }
+
+  /* ---------- the editor: Markdown on the left, the preview on the right ---------- */
+  .c--editor {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sz--xs) * 1.05), 1fr));
+    gap: var(--s20);
+  }
+  .c--editor_pane {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+  .c--editor_label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-end: var(--s5);
+    font-size: var(--fz--xs);
+    font-weight: var(--fw--bold);
+    color: var(--text-2);
+  }
+  .c--editor_label span {
+    padding: 0.05em 0.7em;
+    border-radius: var(--bdrs--99);
+    background: color-mix(in srgb, var(--brand) 10%, var(--base));
+    color: var(--brand);
+  }
+  .c--editor textarea {
+    flex: 1;
+    min-block-size: var(--s70);
+    block-size: 100%;
+    font-family: var(--ff--mono);
+    font-size: var(--fz--s);
+    line-height: 1.7;
+    tab-size: 2;
+  }
+  .c--editor_preview {
+    flex: 1;
+    min-block-size: var(--s70);
+    max-block-size: 48rem;
+    overflow: auto;
+    padding: var(--s25);
+    border: 1px solid var(--divider);
+    border-radius: var(--bdrs--40);
+    background: color-mix(in srgb, var(--base) 30%, white);
+  }
+
+  /* ---------- rendered Markdown (a Qiita-like reading style) ---------- */
+  .c--md {
+    font-size: var(--fz--s);
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+  }
+  .c--md > * + * {
+    margin-block-start: var(--s20);
+  }
+  .c--md h1,
+  .c--md h2,
+  .c--md h3,
+  .c--md h4 {
+    line-height: 1.4;
+    margin-block-start: var(--s35);
+  }
+  .c--md h1 {
+    font-size: var(--fz--2xl);
+  }
+  .c--md h2 {
+    font-size: var(--fz--xl);
+    padding-block-end: var(--s5);
+    border-block-end: 2px solid color-mix(in srgb, var(--brand) 25%, transparent);
+  }
+  .c--md h3 {
+    font-size: var(--fz--l);
+    padding-inline-start: var(--s15);
+    border-inline-start: 0.3em solid var(--accent);
+  }
+  .c--md h4 {
+    font-size: var(--fz--m);
+  }
+  .c--md ul,
+  .c--md ol {
+    padding-inline-start: 1.6em;
+  }
+  .c--md li + li {
+    margin-block-start: var(--s5);
+  }
+  .c--md blockquote {
+    margin-inline: 0;
+    padding: var(--s10) var(--s20);
+    border-inline-start: 0.3em solid var(--divider);
+    background: color-mix(in srgb, var(--base-2) 60%, transparent);
+    color: var(--text-2);
+  }
+  .c--md pre {
+    margin: 0;
+    padding: var(--s20);
+    border-radius: var(--bdrs--40);
+    background: var(--deep);
+    color: color-mix(in srgb, var(--base) 92%, transparent);
+    font-family: var(--ff--mono);
+    font-size: var(--fz--xs);
+    line-height: 1.65;
+    overflow: auto;
+    white-space: pre;
+  }
+  .c--md pre code {
+    padding: 0;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+    word-break: normal;
+  }
+  .c--md_lang {
+    display: block;
+    margin-block-end: var(--s10);
+    color: color-mix(in srgb, var(--gold), white 20%);
+    font-size: var(--fz--2xs);
+    letter-spacing: var(--lts--l);
+    text-transform: uppercase;
+  }
+  .c--md table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--fz--xs);
+  }
+  .c--md th,
+  .c--md td {
+    padding: var(--s10) var(--s15);
+    border: 1px solid var(--divider);
+    text-align: start;
+  }
+  .c--md th {
+    background: color-mix(in srgb, var(--brand) 8%, var(--base));
+  }
+  .c--md hr {
+    border: 0;
+    border-block-start: 2px dashed var(--divider);
+  }
+  .c--md img {
+    max-inline-size: 100%;
+    border-radius: var(--bdrs--30);
+  }
+  .c--md_note {
+    padding: var(--s15) var(--s20);
+    border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+    border-radius: var(--bdrs--40);
+    background: color-mix(in srgb, var(--gold) 14%, var(--base));
+  }
+  .c--md_note > * + * {
+    margin-block-start: var(--s10);
+  }
+  .c--md_diagram {
+    padding: var(--s15);
+    border: 2px dashed var(--divider);
+    border-radius: var(--bdrs--40);
+    color: var(--text-2);
+    font-size: var(--fz--xs);
+  }
+}
+
+@layer lism-custom {
+  .c--editor_label label {
+    margin: 0;
+    font-size: inherit;
   }
 }
