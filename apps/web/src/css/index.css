@@ -305,6 +305,8 @@
     min-block-size: var(--s70);
   }
   .c--hero_logo {
+    position: relative;
+    z-index: 1;
     inline-size: min(100%, var(--sz--xs) * 0.62);
     border-radius: var(--bdrs--50);
     box-shadow:
@@ -313,6 +315,7 @@
     animation: c-bob 5s ease-in-out infinite;
   }
   .c--hero_float {
+    z-index: 2;
     position: absolute;
     display: inline-flex;
     align-items: center;
