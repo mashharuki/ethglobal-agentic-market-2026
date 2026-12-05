@@ -1,6 +1,7 @@
-import { Heading, Stack, Text } from "lism-css/react";
+import { Flex, Stack, Text } from "lism-css/react";
 import { useEffect, useState } from "react";
 import { config } from "../config.ts";
+import { vars } from "../ui/parts.tsx";
 import { formatUsdc } from "./receipt.ts";
 
 // The versions of one article, newest first, each with its price, the hash of its body and the HCS
@@ -29,30 +30,48 @@ export function VersionHistory({ articleId, current }: { articleId: string; curr
 
   if (versions === null || versions.length < 2) return null;
   return (
-    <Stack as="section" aria-labelledby="versions-title" g="10">
-      <Heading id="versions-title" level="2" fz="m">
-        版の履歴
-      </Heading>
+    <Stack as="section" aria-labelledby="versions-title" g="25">
+      <div className="c--sectionHead">
+        <h2 id="versions-title">版の履歴</h2>
+      </div>
       <Text c="text-2" fz="s">
         すでに買った版は、新しい版が出ても、その版のまま読み直せます（支払いは要りません）。読み直すときは、買い手のツール
         <code>redeem_article</code> に、購入記録の取引 ID を渡してください。
       </Text>
-      <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-        {versions.map((v) => (
-          <li key={v.version} style={{ padding: "6px 0", borderBottom: "1px solid #e5e4e7" }}>
-            <a href={`?article=${encodeURIComponent(articleId)}&version=${v.version}`}>
-              <strong>版 {v.version}</strong>
-            </a>
-            {v.version === current ? "（表示中）" : ""}　{formatUsdc(v.priceAtomic)} テスト USDC　
-            <a href={`${HASHSCAN}/${v.hcs.topicId}`} target="_blank" rel="noreferrer noopener">
-              記録 #{v.hcs.sequence}
-            </a>
-            <div style={{ fontSize: "0.8em", opacity: 0.7, wordBreak: "break-all" }}>
-              {v.bodySha256}
+      <ol className="c--timeline">
+        {versions.map((v, i) => (
+          <li
+            key={v.version}
+            className={`c--timeline_item${v.version === current ? " c--timeline_item--now" : ""}`}
+            style={vars({ "--i": i })}
+          >
+            <div className="b--card" style={{ padding: "var(--s20) var(--s25)" }}>
+              <Stack g="10">
+                <Flex g="15" ai="center" jc="between" fxw="wrap">
+                  <Flex g="10" ai="center">
+                    <a href={`?article=${encodeURIComponent(articleId)}&version=${v.version}`}>
+                      <strong>版 {v.version}</strong>
+                    </a>
+                    {v.version === current && <span className="b--chip b--chip--ok">表示中</span>}
+                  </Flex>
+                  <Flex g="10" ai="center">
+                    <span className="c--price">{formatUsdc(v.priceAtomic)} USDC</span>
+                    <a
+                      className="b--chip b--chip--ens"
+                      href={`${HASHSCAN}/${v.hcs.topicId}`}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                    >
+                      HCS #{v.hcs.sequence} ↗
+                    </a>
+                  </Flex>
+                </Flex>
+                <code>{v.bodySha256}</code>
+              </Stack>
             </div>
           </li>
         ))}
-      </ul>
+      </ol>
     </Stack>
   );
 }

@@ -1,4 +1,5 @@
-import { Cluster, Heading, Lism, Stack, Text } from "lism-css/react";
+import { Cluster, Flex, Stack, Text } from "lism-css/react";
+import { Avatar } from "../ui/parts.tsx";
 import { formatUsdc, HASHSCAN, type Receipt } from "./receipt.ts";
 
 // One screen that puts together what a purchase produced: the quoted line, the article version,
@@ -7,57 +8,64 @@ import { formatUsdc, HASHSCAN, type Receipt } from "./receipt.ts";
 
 export function ReceiptView({ receipt }: { receipt: Receipt }) {
   return (
-    <Stack
-      as="section"
-      aria-labelledby="receipt-title"
-      g="20"
-      p={["20", "30"]}
-      bdrs="20"
-      bgc="base"
-      c="text"
-      bd
-      bdc="line"
-    >
-      <Heading id="receipt-title" level="2" fz="s" c="text-2">
-        購入記録
-      </Heading>
-      <Text as="blockquote" fz="l" lh="1.75">
-        「{receipt.quote}」
-      </Text>
-      <Stack g="5">
-        <Text fw="bold">{receipt.title}</Text>
-        <Text>
-          {receipt.author} · 版 {receipt.version}
-        </Text>
+    <section className="c--ticket" aria-labelledby="receipt-title">
+      <div className="c--ticket_top">
+        <Stack g="25">
+          <Flex g="15" ai="center" jc="between">
+            <h2 id="receipt-title" style={{ fontSize: "var(--fz--m)", opacity: 0.85 }}>
+              購入記録
+            </h2>
+            <span className="c--stamp" aria-hidden="true">
+              ✓
+            </span>
+          </Flex>
+          <blockquote className="c--ticket_quote">{receipt.quote}</blockquote>
+        </Stack>
+      </div>
+      <div className="c--ticket_cut" />
+      <Stack g="25" p="35">
+        <Stack g="10">
+          <Text fw="bold" fz="l">
+            {receipt.title}
+          </Text>
+          <Flex g="10" ai="center">
+            <Avatar name={receipt.author} />
+            <Text c="text-2">{receipt.author}</Text>
+            <span className="b--chip b--chip--mono">版 {receipt.version}</span>
+          </Flex>
+        </Stack>
+        <Cluster g="15">
+          <span className="c--price">{formatUsdc(receipt.priceAtomic)} USDC</span>
+          <span className="b--chip b--chip--gold">Hedera Testnet</span>
+        </Cluster>
+        <Stack g="5" fz="s">
+          <Text c="text-2">版の記録（HCS）のハッシュ</Text>
+          <code>{receipt.bodySha256}</code>
+        </Stack>
+        <div className="c--notice c--notice--soft">
+          この版は、あなたのものです。新しい版が出ても、同じ版を払わずに読み直せます。買い手のツール
+          <code>redeem_article</code> に、この取引 ID（<code>{receipt.transactionId}</code>
+          ）を渡してください。
+        </div>
+        <Cluster g="15">
+          <a
+            className="b--btn b--btn--primary"
+            href={`${HASHSCAN}/transaction/${receipt.transactionId}`}
+            target="_blank"
+            rel="noreferrer noopener"
+          >
+            著者への取引を見る ↗
+          </a>
+          <a
+            className="b--btn"
+            href={`${HASHSCAN}/topic/${receipt.hcs.topicId}`}
+            target="_blank"
+            rel="noreferrer noopener"
+          >
+            版の記録 #{receipt.hcs.sequence} ↗
+          </a>
+        </Cluster>
       </Stack>
-      <Cluster g="20">
-        <Text>支出 {formatUsdc(receipt.priceAtomic)} テスト USDC</Text>
-        <Text c="text-2">Hedera Testnet</Text>
-      </Cluster>
-      <Stack g="5" fz="s">
-        <Text c="text-2">版の記録（HCS）のハッシュ</Text>
-        <Lism as="code">{receipt.bodySha256}</Lism>
-      </Stack>
-      <Text c="text-2" fz="s">
-        この版は、あなたのものです。新しい版が出ても、同じ版を払わずに読み直せます。買い手のツール
-        <code>redeem_article</code> に、この取引 ID（{receipt.transactionId}）を渡してください。
-      </Text>
-      <Cluster g="20" fz="s">
-        <a
-          href={`${HASHSCAN}/transaction/${receipt.transactionId}`}
-          target="_blank"
-          rel="noreferrer noopener"
-        >
-          著者への取引（HashScan）
-        </a>
-        <a
-          href={`${HASHSCAN}/topic/${receipt.hcs.topicId}`}
-          target="_blank"
-          rel="noreferrer noopener"
-        >
-          版の記録 #{receipt.hcs.sequence}（HashScan）
-        </a>
-      </Cluster>
-    </Stack>
+    </section>
   );
 }

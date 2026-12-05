@@ -1,10 +1,12 @@
-import { Heading, Stack, Text } from "lism-css/react";
-import { useEffect, useState } from "react";
+import { AutoColumns, Cluster, Flex, Stack, Text } from "lism-css/react";
+import { useEffect, useMemo, useState } from "react";
 import { config } from "../config.ts";
 import { formatUsdc } from "../receipt/receipt.ts";
+import { Avatar, hueOf, thumbWord, vars } from "../ui/parts.tsx";
 
-// The public list of articles for sale: the title, who wrote it, what it was verified against and
-// the price. Each links to the detail page. No body is ever sent here (FR-003).
+// The public list of articles for sale, as cards: what it was verified against, who wrote it and the
+// price. A search box and one chip per SDK narrow the list. Each card links to the detail page. No
+// body is ever sent here (FR-003).
 
 interface Preview {
   id: string;
@@ -19,6 +21,8 @@ export function ArticleList() {
   const [state, setState] = useState<
     { kind: "loading" } | { kind: "done"; list: Preview[] } | { kind: "error" }
   >({ kind: "loading" });
+  const [query, setQuery] = useState("");
+  const [sdk, setSdk] = useState<string | null>(null);
 
   useEffect(() => {
     fetch(`${config.apiBaseUrl}/api/articles`)
@@ -29,35 +33,111 @@ export function ArticleList() {
       .catch(() => setState({ kind: "error" }));
   }, []);
 
+  const list = state.kind === "done" ? state.list : [];
+  const sdks = useMemo(() => [...new Set(list.map((a) => a.conditions.sdk))], [list]);
+  const shown = list.filter((a) => {
+    const text =
+      `${a.title} ${a.sellerEnsName} ${a.conditions.sdk} ${a.conditions.operation}`.toLowerCase();
+    return (sdk === null || a.conditions.sdk === sdk) && text.includes(query.trim().toLowerCase());
+  });
+
   return (
-    <Stack as="section" aria-labelledby="articles-title" g="15">
-      <Heading id="articles-title" level="2" fz="m">
-        販売中の記事
-      </Heading>
-      {state.kind === "loading" && <Text>読み込み中…</Text>}
-      {state.kind === "error" && (
-        <Text>記事の一覧を読み込めませんでした（接続先：{config.apiBaseUrl}）。</Text>
-      )}
-      {state.kind === "done" && state.list.length === 0 && (
-        <Text>販売中の記事はまだありません。</Text>
-      )}
-      {state.kind === "done" && (
-        <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-          {state.list.map((a) => (
-            <li
-              key={`${a.id}-${a.version}`}
-              style={{ padding: "10px 0", borderBottom: "1px solid #e5e4e7" }}
+    <Stack g="30">
+      <div className="c--sectionHead">
+        <h2 id="articles-title">販売中の記事</h2>
+        <label className="c--search">
+          <span style={{ position: "absolute", clip: "rect(0 0 0 0)" }}>記事を検索</span>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="題名・SDK・著者で探す"
+          />
+        </label>
+      </div>
+
+      {sdks.length > 1 && (
+        <Cluster g="10">
+          <button
+            type="button"
+            className="c--tagBtn b--chip"
+            aria-pressed={sdk === null}
+            onClick={() => setSdk(null)}
+          >
+            すべて
+          </button>
+          {sdks.map((name) => (
+            <button
+              key={name}
+              type="button"
+              className="c--tagBtn b--chip b--chip--mono"
+              aria-pressed={sdk === name}
+              onClick={() => setSdk(sdk === name ? null : name)}
             >
-              <a href={`?article=${encodeURIComponent(a.id)}&version=${a.version}`}>
-                <strong>{a.title}</strong>
-              </a>
-              <div style={{ fontSize: "0.85em", opacity: 0.75 }}>
-                {a.sellerEnsName} · 版 {a.version} · {a.conditions.sdk} {a.conditions.sdkVersion} ·{" "}
-                {formatUsdc(a.priceAtomic)} テスト USDC
-              </div>
-            </li>
+              {name}
+            </button>
           ))}
-        </ul>
+        </Cluster>
+      )}
+
+      {state.kind === "loading" && (
+        <AutoColumns cols="20rem" g="30">
+          <div className="c--skeleton" />
+          <div className="c--skeleton" />
+        </AutoColumns>
+      )}
+      {state.kind === "error" && (
+        <div className="c--empty">
+          記事の一覧を読み込めませんでした（接続先：{config.apiBaseUrl}）。
+        </div>
+      )}
+      {state.kind === "done" && shown.length === 0 && (
+        <div className="c--empty">
+          {list.length === 0
+            ? "販売中の記事はまだありません。"
+            : "条件に合う記事がありません。検索語や SDK の絞り込みを変えてみてください。"}
+        </div>
+      )}
+      {state.kind === "done" && shown.length > 0 && (
+        <AutoColumns cols="20rem" g="30">
+          {shown.map((a, i) => (
+            <article
+              key={`${a.id}-${a.version}`}
+              className="c--articleCard b--card"
+              style={vars({ "--i": i })}
+            >
+              <div className="c--thumb" style={vars({ "--hue": hueOf(a.id) })}>
+                <span className="c--thumb_badge b--chip b--chip--ok">✓ 検証済み</span>
+                <span className="c--thumb_word">{thumbWord(a.conditions.sdk)}</span>
+                <span className="c--thumb_ver b--chip b--chip--mono">版 {a.version}</span>
+              </div>
+              <Stack g="15" p="25" style={{ flex: 1 }}>
+                <h3 className="c--articleCard_title">
+                  <a href={`?article=${encodeURIComponent(a.id)}&version=${a.version}`}>
+                    {a.title}
+                  </a>
+                </h3>
+                <Text fz="s" c="text-2" className="c--articleCard_desc">
+                  {a.conditions.operation}
+                </Text>
+                <Cluster g="10">
+                  <span className="b--chip b--chip--mono">
+                    {a.conditions.sdk} {a.conditions.sdkVersion}
+                  </span>
+                </Cluster>
+                <Flex g="15" ai="center" jc="between" style={{ marginBlockStart: "auto" }}>
+                  <Flex g="10" ai="center" style={{ minInlineSize: 0 }}>
+                    <Avatar name={a.sellerEnsName} />
+                    <Text fz="xs" fw="bold" c="text-2" style={{ overflowWrap: "anywhere" }}>
+                      {a.sellerEnsName}
+                    </Text>
+                  </Flex>
+                  <span className="c--price">{formatUsdc(a.priceAtomic)} USDC</span>
+                </Flex>
+              </Stack>
+            </article>
+          ))}
+        </AutoColumns>
       )}
     </Stack>
   );

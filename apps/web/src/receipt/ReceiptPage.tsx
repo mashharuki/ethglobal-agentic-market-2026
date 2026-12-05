@@ -1,4 +1,5 @@
 import { Wrapper } from "lism-css/react";
+import { SiteShell } from "../ui/Shell.tsx";
 import { ReceiptView } from "./ReceiptView.tsx";
 import { isValidReceipt, type Receipt } from "./receipt.ts";
 
@@ -23,12 +24,16 @@ function fromQuery(search: string): Receipt | null {
 export function ReceiptPage({ search }: { search: string }) {
   const receipt = fromQuery(search);
   return (
-    <Wrapper contentSize="s" p="30">
-      {receipt ? (
-        <ReceiptView receipt={receipt} />
-      ) : (
-        <p>購入記録を表示できません（値が足りないか、形が正しくありません）。</p>
-      )}
-    </Wrapper>
+    <SiteShell>
+      <Wrapper contentSize="s">
+        {receipt ? (
+          <ReceiptView receipt={receipt} />
+        ) : (
+          <div className="c--empty">
+            購入記録を表示できません（値が足りないか、形が正しくありません）。
+          </div>
+        )}
+      </Wrapper>
+    </SiteShell>
   );
 }

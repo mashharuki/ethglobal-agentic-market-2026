@@ -12,21 +12,22 @@ import "./css/index.css";
 const root = document.getElementById("root");
 if (root === null) throw new Error("#root is missing from index.html");
 
-// ?author opens the author's page, ?tx=... shows a purchase receipt, ?article=...&version=... an article, everything else the live demo.
+// ?tx=... shows a purchase receipt, ?author opens the author's page, ?article=...&version=... an article, everything else the live demo.
 const search = window.location.search;
 const query = new URLSearchParams(search);
 const articleId = query.get("article");
 const version = Number(query.get("version") ?? "1");
 
 function page() {
+  // A receipt link carries the author's name as `author=...`, so ?tx is checked before ?author.
+  if (query.has("tx")) return <ReceiptPage search={search} />;
   if (query.has("author")) {
     return (
-      <Suspense fallback={<p>読み込み中…</p>}>
+      <Suspense fallback={<div className="c--skeleton" style={{ margin: "var(--s50)" }} />}>
         <AuthorPage />
       </Suspense>
     );
   }
-  if (query.has("tx")) return <ReceiptPage search={search} />;
   if (articleId !== null && Number.isInteger(version) && version >= 1) {
     return <ArticleDetail articleId={articleId} version={version} />;
   }

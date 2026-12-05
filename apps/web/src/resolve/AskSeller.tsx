@@ -1,4 +1,4 @@
-import { Heading, Stack, Text } from "lism-css/react";
+import { Cluster, Stack, Text } from "lism-css/react";
 import { useEffect, useState } from "react";
 import { config } from "../config.ts";
 import { askScope, type ScopeAnswer } from "./mcp.ts";
@@ -61,76 +61,93 @@ export function AskSeller({ endpoint }: { endpoint: string }) {
   };
 
   return (
-    <Stack as="section" aria-labelledby="ask-title" g="15">
-      <Heading id="ask-title" level="2" fz="m">
-        販売エージェントに質問する
-      </Heading>
-      <Text c="text-2" fz="s">
-        上で見つけた窓口（{endpoint}
-        ）へ、ブラウザから直接つなぎます。答えは、公開された検証条件だけが根拠です。
-      </Text>
-      {articles.length === 0 ? (
-        <Text>質問できる記事を読み込めませんでした（接続先：{config.apiBaseUrl}）。</Text>
-      ) : (
-        <>
-          <label>
-            記事　
-            <select value={selected} onChange={(e) => setSelected(Number(e.target.value))}>
-              {articles.map((a, i) => (
-                <option key={`${a.id}-${a.version}`} value={i}>
-                  {a.title}（版 {a.version}）
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            質問
-            <textarea
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              rows={2}
-              maxLength={500}
-              style={{ width: "100%" }}
-            />
-          </label>
-          <div>
-            {EXAMPLES.map((example) => (
-              <button
-                key={example}
-                type="button"
-                onClick={() => setQuestion(example)}
-                style={{ marginRight: 8, marginBottom: 8 }}
+    <section className="c--field b--card" aria-labelledby="ask-title">
+      <Stack g="20" p="40">
+        <div className="c--sectionHead">
+          <h2 id="ask-title">販売エージェントに質問する</h2>
+          <span className="b--chip b--chip--ens">MCP · ブラウザから直接</span>
+        </div>
+        <Text c="text-2" fz="s">
+          上で見つけた窓口（<code>{endpoint}</code>
+          ）へ、ブラウザから直接つなぎます。答えは、公開された検証条件だけが根拠です。
+        </Text>
+        {articles.length === 0 ? (
+          <div className="c--empty">
+            質問できる記事を読み込めませんでした（接続先：{config.apiBaseUrl}）。
+          </div>
+        ) : (
+          <>
+            <div>
+              <label htmlFor="ask-article">記事</label>
+              <select
+                id="ask-article"
+                value={selected}
+                onChange={(e) => setSelected(Number(e.target.value))}
               >
-                {example}
+                {articles.map((a, i) => (
+                  <option key={`${a.id}-${a.version}`} value={i}>
+                    {a.title}（版 {a.version}）
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="ask-question">質問</label>
+              <textarea
+                id="ask-question"
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
+                rows={2}
+                maxLength={500}
+              />
+            </div>
+            <Cluster g="10">
+              {EXAMPLES.map((example) => (
+                <button
+                  key={example}
+                  type="button"
+                  className="c--tagBtn b--chip"
+                  onClick={() => setQuestion(example)}
+                >
+                  {example}
+                </button>
+              ))}
+            </Cluster>
+            <div>
+              <button
+                type="button"
+                className="b--btn b--btn--primary"
+                onClick={ask}
+                disabled={state.kind === "asking" || question.trim() === ""}
+              >
+                {state.kind === "asking" ? <span className="c--spin" /> : null}
+                {state.kind === "asking" ? "質問中" : "質問する"}
               </button>
-            ))}
-          </div>
-          <div>
-            <button
-              type="button"
-              onClick={ask}
-              disabled={state.kind === "asking" || question.trim() === ""}
-            >
-              {state.kind === "asking" ? "質問中…" : "質問する"}
-            </button>
-          </div>
-        </>
-      )}
-      <div aria-live="polite">
-        {state.kind === "answer" && (
-          <Stack g="5">
-            <Text fw="bold">{STATUS_LABEL[state.answer.status]}</Text>
-            <Text>{state.answer.answer}</Text>
-            <Text c="text-2" fz="s">
-              根拠の項目：
-              {state.answer.sourceFields.length === 0
-                ? "なし"
-                : state.answer.sourceFields.join("、")}
-            </Text>
-          </Stack>
+            </div>
+          </>
         )}
-        {state.kind === "error" && <Text>質問できませんでした：{state.message}</Text>}
-      </div>
-    </Stack>
+        <div aria-live="polite">
+          {state.kind === "answer" && (
+            <div className="c--notice">
+              <Stack g="10">
+                <Cluster g="10">
+                  <span className="b--chip b--chip--gold">{STATUS_LABEL[state.answer.status]}</span>
+                </Cluster>
+                <Text>{state.answer.answer}</Text>
+                <Text c="text-2" fz="xs">
+                  根拠の項目：
+                  {state.answer.sourceFields.length === 0
+                    ? "なし"
+                    : state.answer.sourceFields.join("、")}
+                </Text>
+              </Stack>
+            </div>
+          )}
+          {state.kind === "error" && (
+            <div className="c--notice">質問できませんでした：{state.message}</div>
+          )}
+        </div>
+      </Stack>
+    </section>
   );
 }
