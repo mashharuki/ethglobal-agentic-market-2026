@@ -34,3 +34,14 @@
 ## SC-009 extraction check 2026-12-05T03:55:52.721Z
 
 - input B (S3): stable (5/5 parsed, 1 distinct); matches the expected facts: true
+
+## S6 live demo (Vercel) 2026-12-05
+
+URL: https://web-one-orpin-42.vercel.app/ (no login). Reported by the operator after setting the VITE_* variables and redeploying.
+
+- Name resolution of `alice.fetchdog.eth` in the browser: all six rows matched (endpoint, payee `0.0.11723619`, test USDC `0.0.429274`, ENS -> registry, registry -> ENS, wallet match). Time shown by the page: 1.3 s on the first run, 0.6 s on the second (SC-006 target: 3 minutes to see the result).
+- Question to the seller agent from the browser (`ask_scope` through the MCP endpoint found via ENS): answered "検証済みの範囲" for `cancelTimeLockExecution`, with the source fields `operation` and `evidenceKinds`.
+- Public transactions list: shows the S1 purchase of 2026-12-05 with a HashScan link; no body, buyer or key.
+- First attempt: the transaction list and the article list failed with the API address `127.0.0.1:8787` because `VITE_API_BASE_URL` was not set on Vercel (Vite embeds it at build time). Set and redeployed; fixed.
+- Not covered yet: S6 step 4 (an author changes their own endpoint through EAC, and other changes are refused). The script `scripts/grant-eac.ts` is ready; the grant itself is not done.
+

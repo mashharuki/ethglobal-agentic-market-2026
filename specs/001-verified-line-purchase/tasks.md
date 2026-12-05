@@ -181,8 +181,8 @@ plan.md の構成どおり：`apps/{web,api,seller-mcp,buyer-mcp}/`、`packages/
 - [x] T064 [US5] 販売エージェントへの質問（ブラウザから `/mcp` の `ask_scope`）。**実装の注記**：販売 MCP に CORS（設定した origin だけ）を足し、ブラウザ用の最小の MCP クライアント（initialize → tools/call、SSE の読み取り）を書いた：`apps/web/src/resolve/AskSeller.tsx`
 - [x] T065 [US5] 公開取引の一覧 `GET /api/transactions` と画面：`apps/api/src/transactions/list.ts`、`apps/web/src/receipt/PublicTransactions.tsx`
 - [ ] T066 [US5] ⚠️公開 EAC で著者に窓口と価格の記録だけの書き込み権を渡すスクリプト。別の著者・受け取り先の変更が拒否されることも確かめる。**進捗（2026-12-05）**：`scripts/grant-eac.ts` を実装（既定は計画、`--check` は著者のアドレスからの書き込みを eth_call で試して許可・拒否を表にする、`--execute` で付与）。実機で、権限のないアドレスは窓口・価格を含めすべて拒否、運営は許可と判定できることを確認。この版のリゾルバーは `grantSetterRoles` で特定のテキスト記録だけを委任できる。委任するのは `agent-endpoint[mcp]` と `com.fetchdog.price` の 2 つだけ（`contracts/ens-records.md` の価格のキー名は `com.fetchdog.price` に決めた）。**未実施**：実際の付与（著者のアドレスの指定と `--execute`）：`scripts/grant-eac.ts`
-- [ ] T067 [US5] ⚠️公開 Web を Vercel にデプロイし、環境変数を設定。API の CORS に本番の origin を足す：`apps/web/`、`apps/api/src/worker.ts`
-- [ ] T068 [US5] クリーンなブラウザで S6 を通し、かかった時間を記録：`docs/demo/test-log.md`
+- [x] T067 [US5] ⚠️公開 Web を Vercel にデプロイし、環境変数を設定。API の CORS に本番の origin を足す。**実施済み（2026-12-05）**：Web は `https://web-one-orpin-42.vercel.app`（GitHub 連携、`VITE_*` を設定して再デプロイ）。API と販売 MCP の `ALLOWED_ORIGINS` にこの origin を設定済み：`apps/web/`、`apps/api/src/worker.ts`
+- [x] T068 [US5] クリーンなブラウザで S6 を通し、かかった時間を記録。**記録済み**：名前の解決は 0.6〜1.3 秒、質問と取引の一覧も動作。S6 の手順 4（EAC で著者が窓口を変える）は T066 の付与が未実施のため未確認：`docs/demo/test-log.md`
 
 **Checkpoint**: ENS の賞の必須条件（ライブデモのリンク、値の決め打ちなし）を満たす
 
