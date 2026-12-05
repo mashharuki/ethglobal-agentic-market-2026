@@ -32,6 +32,7 @@ export const ja = {
   "nav.resolve": "著者確認",
   "nav.transactions": "取引",
   "nav.post": "投稿",
+  "nav.menu": "メニュー",
   "nav.label": "ページ内の移動",
   "brand.aria": "FetchDog のトップへ",
   "lang.label": "言語",

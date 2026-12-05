@@ -32,6 +32,7 @@ export const en: Record<MessageKey, string> = {
   "nav.resolve": "Verify author",
   "nav.transactions": "Transactions",
   "nav.post": "Write",
+  "nav.menu": "Menu",
   "nav.label": "Page sections",
   "brand.aria": "FetchDog home",
   "lang.label": "Language",

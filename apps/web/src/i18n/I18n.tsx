@@ -81,6 +81,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const setLocale = useCallback((next: Locale) => {
     setLocaleState(next);
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("lang")) {
+      url.searchParams.set("lang", next);
+      window.history.replaceState(window.history.state, "", url);
+    }
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {
@@ -119,18 +124,23 @@ export function useI18n(): I18nValue {
 export function LangSwitch() {
   const { locale, setLocale, t } = useI18n();
   return (
-    <fieldset className="c--lang">
-      <legend>{t("lang.label")}</legend>
-      {(["ja", "en"] as const).map((code) => (
-        <button
-          key={code}
-          type="button"
-          aria-pressed={locale === code}
-          onClick={() => setLocale(code)}
-        >
-          {code === "ja" ? "日本語" : "EN"}
-        </button>
-      ))}
-    </fieldset>
+    <div className="c--lang" data-locale={locale}>
+      <span lang="ja" aria-hidden="true">
+        日本語
+      </span>
+      <span lang="en" aria-hidden="true">
+        EN
+      </span>
+      <input
+        type="range"
+        min={0}
+        max={1}
+        step={1}
+        value={locale === "ja" ? 0 : 1}
+        aria-label={t("lang.label")}
+        aria-valuetext={locale === "ja" ? "日本語" : "English"}
+        onChange={(event) => setLocale(event.target.valueAsNumber === 0 ? "ja" : "en")}
+      />
+    </div>
   );
 }

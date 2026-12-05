@@ -1,10 +1,7 @@
 import { Flex, Text, Wrapper } from "lism-css/react";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { LangSwitch, useI18n } from "../i18n/I18n.tsx";
 import type { MessageKey } from "../i18n/ja.ts";
-
-// The frame every screen shares: a sticky header (logo, sections, a link to the author page) and a
-// footer. The look is a tech blog in the spirit of Zenn and Qiita.
 
 type Page = "home" | "author" | "other";
 
@@ -13,6 +10,78 @@ const NAV: { href: string; label: MessageKey }[] = [
   { href: "./#resolve", label: "nav.resolve" },
   { href: "./#transactions", label: "nav.transactions" },
 ];
+
+function SiteMenu({ active }: { active: Page }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const dismissOutside = (event: Event) => {
+      if (event.target instanceof Node && !menu.current?.contains(event.target)) setOpen(false);
+    };
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        trigger.current?.focus({ preventScroll: true });
+      }
+    };
+    document.addEventListener("pointerdown", dismissOutside);
+    document.addEventListener("focusin", dismissOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("pointerdown", dismissOutside);
+      document.removeEventListener("focusin", dismissOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [open]);
+
+  return (
+    <div ref={menu} className="c--siteMenu">
+      <button
+        ref={trigger}
+        type="button"
+        className="c--menuTrigger"
+        aria-label={t("nav.menu")}
+        aria-controls="site-menu-panel"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+        >
+          <path d={open ? "m6 6 12 12M18 6 6 18" : "M3 6h18M3 12h18M3 18h18"} />
+        </svg>
+      </button>
+      <div className="c--menuPanel" id="site-menu-panel" hidden={!open}>
+        <nav className="c--siteHeader_nav" aria-label={t("nav.label")}>
+          {NAV.map((item) => (
+            <a key={item.href} href={item.href} onClick={() => setOpen(false)}>
+              {t(item.label)}
+            </a>
+          ))}
+          <a
+            href="?author=new"
+            aria-current={active === "author" ? "page" : undefined}
+            onClick={() => setOpen(false)}
+          >
+            {t("nav.post")}
+          </a>
+        </nav>
+        <LangSwitch />
+      </div>
+    </div>
+  );
+}
 
 export function SiteShell({ active = "other", children }: { active?: Page; children: ReactNode }) {
   const { t, rich } = useI18n();
@@ -25,34 +94,7 @@ export function SiteShell({ active = "other", children }: { active?: Page; child
               <img src="/fetchdog-logo.png" alt="" width="40" height="40" />
               <b>FetchDog</b>
             </a>
-            <nav className="c--siteHeader_nav" aria-label={t("nav.label")}>
-              {NAV.map((item) => (
-                <a key={item.href} href={item.href}>
-                  {t(item.label)}
-                </a>
-              ))}
-            </nav>
-            <Flex ai="center" g="15">
-              <LangSwitch />
-              <a
-                className="b--btn b--btn--sm"
-                href="?author=new"
-                aria-current={active === "author" ? "page" : undefined}
-              >
-                <svg
-                  aria-hidden="true"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path d="m4 20 4-1 12-12-3-3L5 16zM14 7l3 3" />
-                </svg>
-                {t("nav.post")}
-              </a>
-            </Flex>
+            <SiteMenu active={active} />
           </div>
         </Wrapper>
       </header>

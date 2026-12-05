@@ -173,14 +173,11 @@
     background: rgb(248 244 237 / 85%);
   }
   .c--masthead {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 24px;
+    display: flex;
     align-items: center;
-    padding-block: 12px;
-  }
-  .c--masthead nav {
-    justify-self: center;
+    justify-content: space-between;
+    padding-block: 10px;
+    min-height: 58px;
   }
   .c--siteHeader_brand {
     display: flex;
@@ -195,46 +192,106 @@
     height: 34px;
     border-radius: 5px;
   }
-  .c--siteHeader_nav,
-  .c--lang {
-    display: flex;
-    gap: 16px;
-    align-items: center;
+  .c--siteMenu {
+    position: relative;
+    z-index: 5;
+  }
+  .c--menuTrigger {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid var(--divider);
+    cursor: pointer;
+    background: var(--panel);
+    color: var(--text);
+  }
+  .c--menuTrigger[aria-expanded="true"] {
+    background: var(--text);
+    color: var(--panel);
+  }
+  .c--menuPanel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: min(15rem, 88vw);
+    padding: 10px;
+    border: 1px solid var(--divider);
+    border-radius: 16px;
+    background: var(--panel);
+    box-shadow: 0 10px 34px rgb(42 34 21 / 16%);
+    overflow-y: auto;
+    max-height: calc(100dvh - 82px);
+  }
+  .c--siteHeader_nav {
+    display: grid;
+    padding-bottom: 8px;
   }
   .c--siteHeader_nav a {
-    color: var(--text-2);
-    text-decoration: none;
-    font-size: 0.875rem;
-  }
-  .c--siteHeader_nav a:hover,
-  .c--story:hover h3 {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 14px;
     color: var(--text);
+    border-radius: 8px;
+    text-decoration: none;
+  }
+  .c--siteHeader_nav a:is(:hover, :focus-visible, [aria-current="page"]) {
+    background: var(--base-2);
+  }
+  .c--story:hover h3 {
     text-decoration: underline;
   }
   .c--lang {
-    gap: 0;
-    border: 0;
-    padding: 0;
-    margin: 0;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 44px;
+    align-items: center;
+    margin: 4px;
+    padding: 3px;
+    border-radius: 22px;
+    background: var(--base);
+    text-align: center;
+    font: 600 0.875rem / 1 var(--ff--base);
   }
-  .c--lang legend {
+  .c--lang::before {
+    content: "";
     position: absolute;
-    clip: rect(0 0 0 0);
+    z-index: -1;
+    inset: 3px auto 3px 3px;
+    width: calc(50% - 3px);
+    border-radius: inherit;
+    background: var(--text);
   }
-  .c--lang button {
-    background: transparent;
-    border: 0;
-    padding: 8px;
-    color: var(--text-2);
+  .c--lang[data-locale="en"]::before {
+    transform: translateX(100%);
+  }
+  .c--lang[data-locale="ja"] [lang="ja"],
+  .c--lang[data-locale="en"] [lang="en"] {
+    color: var(--panel);
+  }
+  .c--lang input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
     cursor: pointer;
-    font: inherit;
-    font-size: 0.875rem;
+    direction: ltr;
+    touch-action: pan-y;
   }
-  .c--lang button[aria-pressed="true"] {
-    color: var(--text);
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 5px;
+  .c--lang:has(input:focus-visible) {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .c--lang::before {
+      transition: transform 180ms ease-out;
+    }
   }
   .c--index {
     display: grid;
@@ -594,22 +651,25 @@
     color: var(--text-2);
   }
   @media (max-width: 700px) {
-    .c--masthead {
-      grid-template-columns: auto 1fr;
-      gap: 8px;
+    .c--siteMenu {
+      position: fixed;
+      right: max(16px, env(safe-area-inset-right));
+      bottom: calc(16px + env(safe-area-inset-bottom));
     }
-    .c--masthead > :last-child {
-      justify-self: end;
+    .c--menuTrigger {
+      width: 54px;
+      height: 54px;
+      background: var(--text);
+      color: var(--panel);
+      box-shadow: 0 4px 14px rgb(30 24 16 / 18%);
     }
-    .c--siteHeader_nav {
-      grid-row: 2;
-      grid-column: 1 / -1;
+    .c--menuPanel {
+      top: auto;
+      bottom: calc(100% + 10px);
+      max-height: calc(100dvh - 100px - env(safe-area-inset-bottom));
     }
-
-    .c--siteHeader_nav {
-      order: 3;
-      flex-basis: 100%;
-      padding-top: 4px;
+    .c--siteFooter {
+      padding-bottom: calc(70px + env(safe-area-inset-bottom));
     }
     .c--lead {
       grid-template-columns: minmax(0, 1fr) 27%;
@@ -873,14 +933,6 @@
   }
   .c--preflight th {
     width: 35%;
-  }
-}
-
-@layer lism-custom {
-  @media (max-width: 700px) {
-    .c--masthead nav {
-      justify-self: start;
-    }
   }
 }
 
