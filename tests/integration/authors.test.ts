@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../../apps/api/src/worker";
+import { sha256Hex } from "../../packages/shared/src/index";
 import { createFakeD1 } from "../unit/api/d1-fake";
 
 // The author's own view (US3): who am I, my articles with the state of each version, and whether my
@@ -166,5 +167,82 @@ describe("POST /api/me/check (FR-006)", () => {
   it("is for a registered author", async () => {
     expect((await call("POST", "/api/me/check", null)).status).toBe(401);
     expect((await call("POST", "/api/me/check", "author-zzz")).status).toBe(403);
+  });
+});
+
+describe("GET /api/me/articles/:articleId", () => {
+  const markdown = "## 概要\n\n本文です。";
+  const conditions = {
+    sdk: "@bloxchain/sdk",
+    sdkVersion: "2.0.2",
+    environment: "Ethereum Sepolia",
+    operation: "cancelTimeLockExecution(txId)",
+    evidenceKinds: ["試算の失敗理由"],
+    exclusions: ["ビルドの失敗"],
+  };
+  const bucket = (stored: Record<string, string>) =>
+    ({
+      get: async (key: string) =>
+        key in stored ? { text: async () => stored[key] as string } : null,
+    }) as unknown as R2Bucket;
+  const callWith = (bodies: R2Bucket, path: string, token: string | null) =>
+    app.request(path, { headers: token === null ? {} : { Authorization: `Bearer ${token}` } }, {
+      ...(env() as unknown as Record<string, unknown>),
+      BODIES: bodies,
+    } as unknown as CloudflareBindings);
+
+  beforeEach(async () => {
+    await db.prepare("INSERT INTO articles VALUES ('c1', 'u1', 'published')").run();
+    for (const [version, title, key] of [
+      [1, "古い題名", "c1/1"],
+      [2, "最新の題名", "c1/2"],
+    ] as const) {
+      await db
+        .prepare(
+          "INSERT INTO article_versions (article_id, version, title, preview_json, price_atomic, body_sha256, body_r2_key) VALUES ('c1', ?1, ?2, ?3, '20000', ?4, ?5)",
+        )
+        .bind(version, title, JSON.stringify(conditions), await sha256Hex(markdown), key)
+        .run();
+    }
+  });
+
+  it("gives the latest version's manuscript back to its author", async () => {
+    const response = await callWith(
+      bucket({ "c1/1": "x", "c1/2": markdown }),
+      "/api/me/articles/c1",
+      "author-u1",
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      articleId: "c1",
+      version: 2,
+      title: "最新の題名",
+      priceAtomic: "20000",
+      conditions,
+      markdown,
+    });
+  });
+
+  it("needs a login", async () => {
+    expect((await callWith(bucket({}), "/api/me/articles/c1", null)).status).toBe(401);
+  });
+
+  it("answers 404 for someone else's article and for one that does not exist", async () => {
+    await db
+      .prepare("INSERT INTO authors VALUES ('u2', 'bob.fetchdog.eth', '0.0.2002', 0, NULL)")
+      .run();
+    const stored = bucket({ "c1/2": markdown });
+    expect((await callWith(stored, "/api/me/articles/c1", "author-u2")).status).toBe(404);
+    expect((await callWith(stored, "/api/me/articles/nope", "author-u1")).status).toBe(404);
+  });
+
+  it("does not return a body whose stored hash no longer matches", async () => {
+    const response = await callWith(
+      bucket({ "c1/2": "書き換えられた本文" }),
+      "/api/me/articles/c1",
+      "author-u1",
+    );
+    expect(response.status).toBe(500);
+    expect(JSON.stringify(await response.json())).not.toContain("書き換えられた");
   });
 });

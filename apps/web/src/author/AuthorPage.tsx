@@ -8,7 +8,13 @@ import { Markdown } from "../markdown/Markdown.tsx";
 import { formatUsdc } from "../receipt/receipt.ts";
 import { Avatar } from "../ui/parts.tsx";
 import { SiteShell } from "../ui/Shell.tsx";
-import { buildManuscript, type ManuscriptForm, missingLabel } from "./form.ts";
+import {
+  buildManuscript,
+  formFromSaved,
+  type ManuscriptForm,
+  missingLabel,
+  type SavedManuscript,
+} from "./form.ts";
 
 // The author's screens (US3): log in with Privy, see who you are, check that your payee account can
 // receive the payment asset, post an article with its verification conditions, revise it into a new
@@ -160,6 +166,21 @@ function AuthorApp() {
     await reload();
   };
 
+  // Revising starts from the latest saved version: the form is filled, then brought into view.
+  const startRevision = async (v: OwnVersion) => {
+    setReviseId(v.articleId);
+    setMissing([]);
+    setMessage(t("author.msg.revising", { title: v.title }));
+    // The form is below the list: bring it into view, or nothing seems to happen.
+    requestAnimationFrame(() => {
+      document.getElementById("post-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("field-title")?.focus({ preventScroll: true });
+    });
+    const response = await call(`/api/me/articles/${encodeURIComponent(v.articleId)}`);
+    if (response.ok) setForm(formFromSaved((await response.json()) as SavedManuscript));
+    else setMessage(t("author.msg.draftFailed"));
+  };
+
   const field = (key: keyof ManuscriptForm, label: string, multiline = false) => {
     const id = `field-${key}`;
     const set = (value: string) => setForm({ ...form, [key]: value });
@@ -307,19 +328,7 @@ function AuthorApp() {
                               <button
                                 type="button"
                                 className="b--btn b--btn--sm"
-                                onClick={() => {
-                                  setReviseId(v.articleId);
-                                  setMessage(t("author.msg.revising", { title: v.title }));
-                                  // The form is below the list: bring it into view, or nothing seems to happen.
-                                  requestAnimationFrame(() => {
-                                    document
-                                      .getElementById("post-title")
-                                      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                                    document
-                                      .getElementById("field-title")
-                                      ?.focus({ preventScroll: true });
-                                  });
-                                }}
+                                onClick={() => void startRevision(v)}
                               >
                                 {t("author.revise")}
                               </button>

@@ -186,7 +186,7 @@ export const en: Record<MessageKey, string> = {
   "author.formNew": "Post an article",
   "author.formRevise": "Write a new version",
   "author.reviseNote":
-    "This is saved as a new version. The previous version's content is not shown, so enter the title, conditions, price and body again.",
+    "This is saved as a new version. The previous version's content is filled in; change only what you want to change.",
   "author.missing": "Missing items: {list}",
   "author.save": "Save",
   "author.saveRevision": "Save as a new version",
@@ -202,6 +202,8 @@ export const en: Record<MessageKey, string> = {
   "author.msg.unlistFailed": "Could not unlist it.",
   "author.msg.checkFailed": "Could not check the payee account. Please try again in a moment.",
   "author.msg.revising": "Writing a new version of {title}.",
+  "author.msg.draftFailed":
+    "Could not load the previous version. Please enter the title, conditions, price and body again.",
 
   "form.title": "Title",
   "form.sdk": "SDK (e.g. @bloxchain/sdk)",

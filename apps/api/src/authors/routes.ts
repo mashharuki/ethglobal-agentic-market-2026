@@ -2,11 +2,19 @@ import { type Context, Hono } from "hono";
 import type { AuthorVerifier } from "../auth/author";
 import { authenticate } from "../auth/session";
 import type { AppConfig } from "../config";
-import { getAuthor, listOwnVersions } from "../storage/d1";
+import {
+  getArticleOwner,
+  getAuthor,
+  getVersion,
+  latestVersionNumber,
+  listOwnVersions,
+} from "../storage/d1";
+import { getBody } from "../storage/r2";
 import { checkAuthorAssociation } from "./check";
 
 // The logged-in author's own view: who they are, their articles with the state of each version, and
-// whether their payee account can receive the payment asset.
+// whether their payee account can receive the payment asset. The author can also read back their
+// own latest manuscript, so that revising an article starts from what is already there.
 
 type Env = { Bindings: CloudflareBindings; Variables: { config: AppConfig; requestId: string } };
 
@@ -42,6 +50,38 @@ export function authorRoutes({ verifyAuthor }: { verifyAuthor?: AuthorVerifier |
     const who = await session(c);
     if (who === null) return c.json({ error: "unauthorized" }, 401);
     return c.json(await listOwnVersions(c.env.DB, who.authorId));
+  });
+
+  // The latest version of one of my articles as a manuscript (title, price, conditions, body), to fill
+  // the revise form. Someone else's article answers 404, the same as one that does not exist.
+  routes.get("/articles/:articleId", async (c) => {
+    const who = await session(c);
+    if (who === null) return c.json({ error: "unauthorized" }, 401);
+    const articleId = c.req.param("articleId");
+    const owner = await getArticleOwner(c.env.DB, articleId);
+    if (owner === null || owner.authorId !== who.authorId)
+      return c.json({ error: "not_found" }, 404);
+    const version = await getVersion(
+      c.env.DB,
+      articleId,
+      await latestVersionNumber(c.env.DB, articleId),
+    );
+    if (version === null) return c.json({ error: "not_found" }, 404);
+    let markdown: string | null;
+    try {
+      markdown = await getBody(c.env.BODIES, version.bodyR2Key, version.bodySha256);
+    } catch {
+      return c.json({ error: "body_unavailable" }, 500);
+    }
+    if (markdown === null) return c.json({ error: "body_unavailable" }, 500);
+    return c.json({
+      articleId,
+      version: version.version,
+      title: version.title,
+      priceAtomic: version.priceAtomic,
+      conditions: JSON.parse(version.previewJson) as unknown,
+      markdown,
+    });
   });
 
   routes.post("/check", async (c) => {

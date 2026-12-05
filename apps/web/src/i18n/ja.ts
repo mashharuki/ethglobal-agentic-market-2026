@@ -185,7 +185,7 @@ export const ja = {
   "author.formNew": "記事を投稿する",
   "author.formRevise": "新しい版を書く",
   "author.reviseNote":
-    "新しい版として保存します。前の版の内容は表示されないので、題名・条件・価格・本文をすべて入れ直してください。",
+    "新しい版として保存します。前の版の内容を入れてあります。直したいところだけ書き換えてください。",
   "author.missing": "足りない項目：{list}",
   "author.save": "保存する",
   "author.saveRevision": "新しい版として保存する",
@@ -202,6 +202,8 @@ export const ja = {
   "author.msg.checkFailed":
     "受け取り口座を確認できませんでした。しばらくしてから、もう一度お試しください。",
   "author.msg.revising": "{title} の新しい版を書きます。",
+  "author.msg.draftFailed":
+    "前の版の内容を読み込めませんでした。題名・条件・価格・本文を入れ直してください。",
 
   "form.title": "題名",
   "form.sdk": "対象 SDK（例：@bloxchain/sdk）",

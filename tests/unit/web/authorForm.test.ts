@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildManuscript,
+  formFromSaved,
   missingLabel,
   parseLines,
   toAtomic,
@@ -66,5 +67,39 @@ describe("missingLabel", () => {
   });
   it("falls back to the item's own name", () => {
     expect(missingLabel("something.else")).toBe("something.else");
+  });
+});
+
+describe("revising starts from what is saved", () => {
+  const saved = {
+    title: "題名",
+    markdown: "## 本文",
+    priceAtomic: "20000",
+    conditions: {
+      sdk: "@bloxchain/sdk",
+      sdkVersion: "2.0.2",
+      environment: "Ethereum Sepolia",
+      operation: "cancelTimeLockExecution(txId)",
+      evidenceKinds: ["試算の失敗理由", "成功した取引"],
+      exclusions: ["ビルドの失敗"],
+    },
+  };
+
+  it("fills every field, with the price in test USDC and one list item per line", () => {
+    expect(formFromSaved(saved)).toEqual({
+      title: "題名",
+      markdown: "## 本文",
+      price: "0.02",
+      sdk: "@bloxchain/sdk",
+      sdkVersion: "2.0.2",
+      environment: "Ethereum Sepolia",
+      operation: "cancelTimeLockExecution(txId)",
+      evidenceKinds: "試算の失敗理由\n成功した取引",
+      exclusions: "ビルドの失敗",
+    });
+  });
+
+  it("gives back the same manuscript when it is saved again unchanged", () => {
+    expect(buildManuscript(formFromSaved(saved))).toEqual(saved);
   });
 });
