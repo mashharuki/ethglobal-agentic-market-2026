@@ -141,3 +141,17 @@ After the fix in `b9553da` (the revise button now scrolls to the form and focuse
 
 Still not run: leaving one required field empty (the 422 that names the missing item), unlisting, and recording an authored article's version on HCS (out of scope, see the README).
 
+## S4: missing required item and unlisting 2026-12-05
+
+The author reported, on the public author page: saving with a required item left empty was refused (the 422 for a missing item), and "公開を停止する" worked. The screen text was not pasted, so the exact messages are not recorded. With this, S4 is checked for posting, saving, revising, the missing-item refusal and unlisting. Recording an authored article's version on HCS is out of scope (see the README).
+
+## T076 closed 2026-12-05: what is and is not verified
+
+Verified on the public environment or by hand: G (all nine gates), S1, S2, S3, S3b (extraction 5/5), S4, S5, S6 (including the EAC grant and `--check`), and S7's stale payee (zero signatures) and simultaneous purchase (one transfer).
+
+Not verified, stated here on purpose:
+
+- S7's facilitator outage (503) and a response lost right after settlement: covered by integration tests and Newman only; they cannot be reproduced on the public network.
+- The buyer MCP used from an interactive Claude Code or Codex session (the same code is checked by `smoke-live.ts` and `live-scenarios.ts`). A rehearsal with the build-error consultation (spend 0) is still to be done before recording; T079 covers the pre-recording checks.
+- A posted article becoming sellable from the author page (not wired; out of scope).
+
