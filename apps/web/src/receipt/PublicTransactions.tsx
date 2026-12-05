@@ -45,7 +45,6 @@ export function PublicTransactions() {
     <Stack g="30">
       <div className="c--sectionHead">
         <h2 id="tx-title">{t("tx.title")}</h2>
-        <span className="b--chip b--chip--gold">{t("tx.chip")}</span>
       </div>
       {state.kind === "loading" && <div className="c--skeleton" />}
       {state.kind === "error" && (

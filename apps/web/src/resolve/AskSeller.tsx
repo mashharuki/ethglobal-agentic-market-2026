@@ -23,7 +23,7 @@ const STATUS_KEY = {
 } as const;
 
 export function AskSeller({ endpoint }: { endpoint: string }) {
-  const { t, rich } = useI18n();
+  const { t } = useI18n();
   const [articles, setArticles] = useState<ArticleOption[]>([]);
   const [selected, setSelected] = useState(0);
   const [question, setQuestion] = useState(t(EXAMPLE_KEYS[0]));
@@ -62,11 +62,7 @@ export function AskSeller({ endpoint }: { endpoint: string }) {
       <Stack g="20" p="40">
         <div className="c--sectionHead">
           <h2 id="ask-title">{t("ask.title")}</h2>
-          <span className="b--chip b--chip--ens">{t("ask.chip")}</span>
         </div>
-        <Text c="text-2" fz="s">
-          {rich("ask.lead", { endpoint })}
-        </Text>
         {articles.length === 0 ? (
           <div className="c--empty">{t("ask.noArticles", { url: config.apiBaseUrl })}</div>
         ) : (
@@ -95,18 +91,21 @@ export function AskSeller({ endpoint }: { endpoint: string }) {
                 maxLength={500}
               />
             </div>
-            <Cluster g="10">
-              {EXAMPLE_KEYS.map((key) => t(key)).map((example) => (
-                <button
-                  key={example}
-                  type="button"
-                  className="c--tagBtn b--chip"
-                  onClick={() => setQuestion(example)}
-                >
-                  {example}
-                </button>
-              ))}
-            </Cluster>
+            <details className="c--disclosure">
+              <summary>{t("ask.examples")}</summary>
+              <Cluster g="10">
+                {EXAMPLE_KEYS.map((key) => t(key)).map((example) => (
+                  <button
+                    key={example}
+                    type="button"
+                    className="c--tagBtn b--chip"
+                    onClick={() => setQuestion(example)}
+                  >
+                    {example}
+                  </button>
+                ))}
+              </Cluster>
+            </details>
             <div>
               <button
                 type="button"

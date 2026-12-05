@@ -4,7 +4,7 @@ import {
   type ResolveOutcome,
   resolveSeller,
 } from "@fetchdog/shared";
-import { Stack, Text } from "lism-css/react";
+import { Stack } from "lism-css/react";
 import { useState } from "react";
 import { createPublicClient, http } from "viem";
 import { sepolia } from "viem/chains";
@@ -65,11 +65,7 @@ export function ResolvePage() {
         <Stack g="25" p="40">
           <div className="c--sectionHead">
             <h2 id="resolve-title">{t("resolve.title")}</h2>
-            <span className="b--chip b--chip--ens">{t("resolve.chip")}</span>
           </div>
-          <Text fz="s" style={{ opacity: 0.85 }}>
-            {t("resolve.lead")}
-          </Text>
           <form
             className="c--console_input"
             onSubmit={(e) => {
@@ -98,6 +94,7 @@ export function ResolvePage() {
             </button>
             <button
               type="button"
+              disabled={state.kind === "loading"}
               className="b--btn b--btn--ghost"
               onClick={() => {
                 setName(EXAMPLE);

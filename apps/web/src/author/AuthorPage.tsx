@@ -243,24 +243,12 @@ function AuthorApp() {
       <Wrapper contentSize="l">
         <Stack g="35">
           <Stack g="10">
-            <div className="c--crumb">
-              <a href="./">FetchDog</a>
-              <span>/</span>
-              <span>{t("author.crumb")}</span>
-            </div>
             <h1 style={{ fontSize: "var(--fz--3xl)" }}>{t("author.crumb")}</h1>
-            <Text c="text-2">{t("author.lead")}</Text>
           </Stack>
 
           {!authenticated ? (
             <div className="b--card">
               <Stack g="20" p="40" ai="start">
-                <Text fw="bold" fz="l">
-                  {t("author.loginHead")}
-                </Text>
-                <Text c="text-2" fz="s">
-                  {t("author.loginNote")}
-                </Text>
                 <button type="button" className="b--btn b--btn--primary" onClick={login}>
                   {t("author.login")}
                 </button>
@@ -424,7 +412,6 @@ function AuthorApp() {
                           <h2 id="post-title">
                             {view === "new" ? t("author.formNew") : t("author.formRevise")}
                           </h2>
-                          <span className="b--chip">Markdown</span>
                         </div>
                         {view === "revision" && (
                           <div className="c--notice">{t("author.reviseNote")}</div>
@@ -473,7 +460,6 @@ function AuthorApp() {
                               <label htmlFor="field-markdown">
                                 {form.topics === undefined ? t("form.markdown") : t("form.body")}
                               </label>
-                              <span>Markdown</span>
                             </div>
                             <textarea
                               ref={bodyEditor}
@@ -484,18 +470,9 @@ function AuthorApp() {
                             />
                           </div>
                           <div className="c--editor_pane">
-                            <div className="c--editor_label">
-                              {t("editor.preview")}
-                              <span>{t("editor.live")}</span>
-                            </div>
+                            <div className="c--editor_label">{t("editor.preview")}</div>
                             <div className="c--editor_preview">
-                              {form.markdown.trim() === "" ? (
-                                <Text c="text-2" fz="s">
-                                  {t("editor.empty")}
-                                </Text>
-                              ) : (
-                                <Markdown source={form.markdown} />
-                              )}
+                              {form.markdown.trim() && <Markdown source={form.markdown} />}
                             </div>
                           </div>
                         </div>

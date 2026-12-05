@@ -12,36 +12,16 @@ function Hero() {
   return (
     <section className="c--lead" aria-labelledby="lead-title">
       <div className="c--lead_copy">
-        <div className="c--edition">
-          ETHGlobal <span> / </span> Agentic Markets 2026
-        </div>
         <h1 id="lead-title">
           {t("hero.h1a")}
           <br />
           <em>{t("hero.h1b")}</em>
         </h1>
-        <p>{t("hero.lead")}</p>
         <a className="b--btn b--btn--gold" href="#articles">
           {t("hero.cta.articles")} <span aria-hidden="true">→</span>
         </a>
       </div>
       <img className="c--lead_art" src="/verification-slip.webp" width="1066" height="735" alt="" />
-      <dl className="c--metrics">
-        <div>
-          <dt>{t("hero.metric.price")}</dt>
-          <dd>
-            0.01 <small>USDC</small>
-          </dd>
-        </div>
-        <div>
-          <dt>{t("hero.metric.decline")}</dt>
-          <dd>0</dd>
-        </div>
-        <div>
-          <dt>{t("hero.metric.checks")}</dt>
-          <dd>3</dd>
-        </div>
-      </dl>
     </section>
   );
 }

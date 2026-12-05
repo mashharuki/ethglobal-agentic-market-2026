@@ -206,9 +206,6 @@ function WalletBuyInner(props: WalletBuyProps) {
   if (!authenticated) {
     return (
       <Stack g="15" ai="start">
-        <Text fz="s" c="text-2">
-          {t("wallet.lead")}
-        </Text>
         <button type="button" className="b--btn b--btn--primary" onClick={login}>
           {t("wallet.login")}
         </button>

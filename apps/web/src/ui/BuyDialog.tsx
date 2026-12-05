@@ -52,9 +52,21 @@ export function BuyDialog({
   return (
     <dialog ref={dialog} className="c--dialog" onClose={onClose} aria-labelledby="buy-title">
       <Stack g="25" p="35">
-        <h2 id="buy-title" style={{ fontSize: "var(--fz--xl)" }}>
-          {t("wallet.title")}
-        </h2>
+        <div className="c--sectionHead">
+          <h2 id="buy-title">{t("wallet.title")}</h2>
+          <button
+            type="button"
+            className="b--btn c--close"
+            aria-label={t("buy.dialog.close")}
+            title={t("buy.dialog.close")}
+            onClick={onClose}
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+        <strong>
+          {price} {t("buy.unit")}
+        </strong>
         {open && (
           <Suspense fallback={<Text>{t("wallet.loading")}</Text>}>
             <WalletBuy
@@ -85,12 +97,6 @@ export function BuyDialog({
             </div>
           </Stack>
         </details>
-
-        <div className="c--dialog_actions">
-          <button type="button" className="b--btn b--btn--ghost" onClick={onClose}>
-            {t("buy.dialog.close")}
-          </button>
-        </div>
       </Stack>
     </dialog>
   );

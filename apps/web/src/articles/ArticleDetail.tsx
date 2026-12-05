@@ -79,7 +79,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 }
 
 function Detail({ preview: p }: { preview: Preview }) {
-  const { t, rich } = useI18n();
+  const { t } = useI18n();
   const [buying, setBuying] = useState(false);
   return (
     <WithSide sideW="21rem" mainW="55%" g="40" ai="start">
@@ -103,14 +103,8 @@ function Detail({ preview: p }: { preview: Preview }) {
             <Avatar name={p.sellerEnsName} />
             <Stack g="5">
               <Text fw="bold">{p.sellerEnsName}</Text>
-              <Text fz="xs" c="text-2">
-                {t("detail.authorNote")}
-              </Text>
             </Stack>
           </Flex>
-          {"conditions" in p && (
-            <div className="c--notice c--notice--soft">{rich("detail.free")}</div>
-          )}
         </Stack>
 
         {"publicPreview" in p ? (
@@ -160,35 +154,28 @@ function Detail({ preview: p }: { preview: Preview }) {
           </div>
         )}
 
-        <Stack g="15" className="c--fact b--card">
-          <div className="c--fact_label">
-            <i aria-hidden="true">#</i>
-            {t("detail.hcs")}
-          </div>
-          <Text fz="s" c="text-2">
-            {t("detail.hcsNote")}
-          </Text>
-          <code>{p.bodySha256}</code>
-          <div>
-            <a
-              className="b--btn b--btn--sm"
-              href={`${HASHSCAN}/topic/${p.hcs.topicId}`}
-              target="_blank"
-              rel="noreferrer noopener"
-            >
-              {t("detail.hcsLink", { n: p.hcs.sequence })}
-            </a>
-          </div>
-        </Stack>
+        <details className="c--disclosure b--card">
+          <summary>{t("detail.hcs")}</summary>
+          <Stack g="15">
+            <code>{p.bodySha256}</code>
+            <div>
+              <a
+                className="b--btn b--btn--sm"
+                href={`${HASHSCAN}/topic/${p.hcs.topicId}`}
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                {t("detail.hcsLink", { n: p.hcs.sequence })}
+              </a>
+            </div>
+          </Stack>
+        </details>
       </Stack>
 
       <Box isSide>
         <aside className="c--buyBox b--card" aria-label={t("buy.aria")}>
           <div className="c--buyBox_top">
             <Stack g="10">
-              <Text fz="xs" fw="bold" style={{ opacity: 0.8, letterSpacing: "0.1em" }}>
-                PRICE
-              </Text>
               <div className="c--buyBox_big">
                 {formatUsdc(p.priceAtomic)}
                 <small
@@ -207,13 +194,6 @@ function Detail({ preview: p }: { preview: Preview }) {
             </Stack>
           </div>
           <Stack g="20" p="30">
-            <Text fw="bold">{t("buy.head")}</Text>
-            <ol className="c--steps">
-              <li>{t("buy.s1")}</li>
-              <li>{t("buy.s2")}</li>
-              <li>{t("buy.s3")}</li>
-              <li>{t("buy.s4")}</li>
-            </ol>
             <button type="button" className="b--btn b--btn--gold" onClick={() => setBuying(true)}>
               {t("buy.button")}
             </button>

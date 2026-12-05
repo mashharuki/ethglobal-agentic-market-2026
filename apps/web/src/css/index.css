@@ -219,15 +219,6 @@
     justify-items: start;
     gap: 20px;
   }
-  .c--edition {
-    color: #d1cec7;
-    font: 600 0.75rem / 1.4 var(--ff--mono);
-    letter-spacing: 0.04em;
-  }
-  .c--edition span {
-    color: #ff914d;
-    padding-inline: 0.3em;
-  }
   .c--lead h1 {
     font-size: clamp(2rem, 4.5vw, 3.4rem);
     line-height: 1.16;
@@ -236,11 +227,6 @@
   .c--lead h1 em {
     font-style: normal;
     color: #ff914d;
-  }
-  .c--lead p {
-    color: #d1cec7;
-    max-width: 47ch;
-    text-wrap: pretty;
   }
   .c--lead .b--btn {
     background: #f7f4ef;
@@ -280,29 +266,6 @@
       transform: none;
     }
   }
-  .c--metrics {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-top: 1px solid #48494a;
-    padding-top: 20px;
-  }
-  .c--metrics div {
-    display: flex;
-    flex-direction: column-reverse;
-    justify-content: flex-end;
-    gap: 6px;
-  }
-  .c--metrics div + div {
-    border-inline-start: 1px solid #48494a;
-    padding-inline-start: clamp(8px, 2vw, 24px);
-  }
-  .c--metrics dt {
-    font-size: 0.875rem;
-    line-height: 1.45;
-    color: #cbc8c2;
-  }
-  .c--metrics dd,
   .c--buyBox_big,
   .c--decline b {
     font-size: 2rem;
@@ -312,7 +275,6 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  .c--metrics small,
   .c--story_price small {
     font-size: 0.875rem;
     letter-spacing: 0;
@@ -342,11 +304,21 @@
     color: var(--text);
     font: inherit;
   }
+  .c--search svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--text-2);
+  }
   .c--search input {
+    padding-inline-start: 38px;
     font-size: 0.875rem;
     min-height: 44px;
   }
   .c--search {
+    position: relative;
     max-width: 100%;
     width: 16rem;
   }
@@ -605,23 +577,15 @@
     .c--lead_copy {
       display: contents;
     }
-    .c--edition,
-    .c--lead p,
     .c--lead .b--btn {
       grid-column: 1 / -1;
     }
     .c--lead_art {
       grid-column: 2;
-      grid-row: 2;
+      grid-row: 1;
     }
     .c--lead .b--btn {
       justify-self: start;
-    }
-    .c--metrics dt {
-      font-size: 0.75rem;
-    }
-    .c--metrics small {
-      font-size: 0.7rem;
     }
     .c--index {
       gap: 48px;
@@ -631,9 +595,6 @@
       align-items: start;
       gap: 16px;
     }
-    .c--story_price i {
-      display: none;
-    }
   }
   @media (max-width: 480px) {
     .c--search {
@@ -641,7 +602,11 @@
     }
     .c--story {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 8px;
+    }
+    .c--story_price i {
+      float: right;
     }
     .c--console_input input {
       flex-basis: 100%;
@@ -883,9 +848,6 @@
     .c--masthead nav {
       justify-self: start;
     }
-    .c--metrics dd {
-      font-size: 1.25rem;
-    }
   }
 }
 
@@ -900,5 +862,19 @@
     color: inherit;
     background: none;
     padding: 0;
+  }
+}
+
+@layer lism-custom {
+  .c--close {
+    width: 44px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 1.5rem;
+  }
+  .c--disclosure summary {
+    padding-block: 12px;
+    cursor: pointer;
+    font-weight: 600;
   }
 }

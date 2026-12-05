@@ -39,6 +39,17 @@ export function SiteShell({ active = "other", children }: { active?: Page; child
                 href="?author=new"
                 aria-current={active === "author" ? "page" : undefined}
               >
+                <svg
+                  aria-hidden="true"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path d="m4 20 4-1 12-12-3-3L5 16zM14 7l3 3" />
+                </svg>
                 {t("nav.post")}
               </a>
             </Flex>
