@@ -106,3 +106,20 @@ The run reported UNEXPECTED only because its Mirror Node lookup ran right after 
 
 A separate buyer account for the recording is `0.0.11740848` (EVM `0xD1D1…388e`), so that S1 can be shown again (the first buyer already owns both articles). Before use: the key must be revealed by its first signed transaction (the USDC association), and it needs the test USDC. Not yet checked.
 
+
+## S1 live run 2026-12-05T06:36:28.406Z (commit 24a3afb)
+
+- ENS name: alice.fetchdog.eth (endpoint https://fetchdog-seller-mcp.avp-104-106-107-a78.workers.dev/mcp)
+- Article: article-1-cancel-nopermission v1, price 10000 atomic (0.01 test USDC)
+- Transaction: https://hashscan.io/testnet/transaction/0.0.7162784-1796452578-142158873
+- HCS record: 0.0.11737434#1, body sha256 5e1922e63b81cdb18b5b38f3ad64d3eea0e4fe1cbc9e35fb256fd245ad373ff5
+- Citation verified against the body and the HCS record: true
+- Second attempt refused, no second spend: true
+- Timings (ms): resolve the ENS name 680; seller MCP initialize 577; assess 317; buy (402, preflight, pay, body) 5070; second purchase attempt 768; total 7415
+
+## Recording buyer: S1 passed 2026-12-05
+
+With the recording buyer `0.0.11740848` (key revealed by the USDC association, 0.0.429274 associated, funded from the faucet), `scripts/smoke-live.ts --execute` paid once: [0.0.7162784-1796452578-142158873](https://hashscan.io/testnet/transaction/0.0.7162784-1796452578-142158873) for `article-1-cancel-nopermission` v1 (HCS 0.0.11737434#1, sha256 `5e1922e6…3ff5`), the citation was verified against the HCS record, and a second attempt was refused without spending (7.4 s). The earlier 409 came from the shell still holding the first buyer, who already owns the article (`already_purchased`).
+
+The first buyer `0.0.10236053` owns article-1 and article-2; the recording buyer owns article-1 only, so S1 can be recorded once more with article-2 (or with a new buyer).
+
