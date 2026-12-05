@@ -1,146 +1,123 @@
 ---
 marp: true
 theme: default
-paginate: true
 size: 16:9
+paginate: false
 style: |
-  section { font-family: "Helvetica Neue", Arial, "Hiragino Sans", sans-serif; background: #faf6ee; color: #1b1b1b; padding: 48px 64px; }
-  h1 { font-size: 54px; line-height: 1.12; margin-bottom: 12px; }
-  h2 { font-size: 40px; border-bottom: 4px solid #3f9b80; padding-bottom: 6px; }
-  li { font-size: 28px; line-height: 1.4; }
-  table { font-size: 22px; }
-  th { background: #e6f2ec; }
-  code { background: #ece6d8; padding: 0 4px; }
-  .small { font-size: 20px; color: #555; }
-  .buy { color: #2c7a63; font-weight: 700; }
-  .skip { color: #8a4b8a; font-weight: 700; }
-  footer { font-size: 16px; color: #777; }
-footer: "FetchDog — ETHGlobal Agentic Markets 2026 (testnets only)"
+  section { font-family: "Helvetica Neue", Arial, "Hiragino Sans", sans-serif; background: #faf6ee; color: #1b1b1b; padding: 40px 64px; }
+  h1 { font-size: 60px; }
+  h2 { font-size: 44px; margin: 0 0 8px; }
+  svg.flow { width: 100%; height: auto; display: block; }
+  svg.flow text { font-family: "Helvetica Neue", Arial, sans-serif; text-anchor: middle; fill: #1b1b1b; }
+  .chip rect { fill: #fff; stroke: #1b1b1b; stroke-width: 3; }
+  .chip text { font-size: 28px; font-weight: 700; }
+  .ai rect { fill: #e6f2ec; stroke: #2f8f73; stroke-width: 4; }
+  .ai .l1 { font-size: 34px; font-weight: 800; }
+  .ai .l2 { font-size: 24px; }
+  .ln { fill: none; stroke: #c9c2b0; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+  .arrow { fill: none; stroke: #1b1b1b; stroke-width: 4; stroke-linecap: round; marker-end: url(#head); }
+  .box rect { fill: #fff; stroke-width: 5; }
+  .box .t1 { font-size: 46px; font-weight: 800; }
+  .box .t2 { font-size: 26px; }
+  .buy rect { stroke: #2f8f73; }
+  .skip rect { stroke: #8a4b8a; }
+  .coin { fill: #f2b01e; stroke: #b07a00; stroke-width: 3; }
+  .verdict { font-size: 30px; font-weight: 800; }
+  .vA { fill: #2f8f73 !important; }
+  .vB { fill: #8a4b8a !important; }
+  .cap { font-size: 34px; font-weight: 800; }
+  /* animated mode (a 16 s loop: runtime error first, then the build error) */
+  .chipA { animation: chipA 16s infinite; }
+  .chipB { animation: chipB 16s infinite; }
+  .vA, .vB, .coin, .capA, .capB { opacity: 0; }
+  .vA { animation: showA 16s infinite; }
+  .vB { animation: showB 16s infinite; }
+  .capA { animation: showA 16s infinite; }
+  .capB { animation: showB 16s infinite; }
+  .coin { animation: coin 16s infinite; }
+  .lnBuy { animation: lnBuy 16s infinite; }
+  .lnSkip { animation: lnSkip 16s infinite; }
+  .buy rect { animation: boxBuy 16s infinite; }
+  .skip rect { animation: boxSkip 16s infinite; }
+  .capS { opacity: 0; }
+  @keyframes chipA { 0% { opacity: 0; transform: translateX(-30px); } 5%, 12% { opacity: 1; transform: none; } 20% { opacity: 1; transform: translateX(70px); } 24%, 100% { opacity: 0; transform: translateX(90px); } }
+  @keyframes chipB { 0%, 50% { opacity: 0; transform: translateX(-30px); } 55%, 62% { opacity: 1; transform: none; } 70% { opacity: 1; transform: translateX(70px); } 74%, 100% { opacity: 0; transform: translateX(90px); } }
+  @keyframes showA { 0%, 22% { opacity: 0; } 26%, 46% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @keyframes showB { 0%, 72% { opacity: 0; } 76%, 96% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes coin { 0%, 27% { opacity: 0; transform: translate(700px, 230px); } 28% { opacity: 1; transform: translate(700px, 230px); } 31% { transform: translate(790px, 230px); } 34% { transform: translate(790px, 95px); } 39% { opacity: 1; transform: translate(880px, 95px); } 40%, 100% { opacity: 0; transform: translate(880px, 95px); } }
+  @keyframes lnBuy { 0%, 24% { stroke: #c9c2b0; } 28%, 46% { stroke: #2f8f73; } 50%, 100% { stroke: #c9c2b0; } }
+  @keyframes lnSkip { 0%, 74% { stroke: #c9c2b0; } 78%, 96% { stroke: #8a4b8a; } 100% { stroke: #c9c2b0; } }
+  @keyframes boxBuy { 0%, 38% { fill: #fff; } 42%, 48% { fill: #cfe8dd; } 52%, 100% { fill: #fff; } }
+  @keyframes boxSkip { 0%, 80% { fill: #fff; } 84%, 96% { fill: #ecd9ec; } 100% { fill: #fff; } }
+  /* PDF / print / reduced motion: a still picture that shows both cases */
+  @media print, (prefers-reduced-motion: reduce) {
+    .chipA, .chipB, .vA, .vB, .coin, .lnBuy, .lnSkip, .buy rect, .skip rect, .capA, .capB { animation: none !important; }
+    .chipA, .chipB, .vA, .vB { opacity: 1 !important; }
+    .coin, .capA, .capB { opacity: 0 !important; }
+    .capS { opacity: 1 !important; }
+    .lnBuy { stroke: #2f8f73; } .lnSkip { stroke: #8a4b8a; }
+    .buy rect { fill: #cfe8dd; } .skip rect { fill: #ecd9ec; }
+  }
 ---
 
-<!-- _paginate: false -->
+<!-- Slide 1: title and logo; the origin in one line -->
 
-# Pay the developer who verified your exact line.
+![bg](../branding/icon-wide.png)
 
-An AI agent compares the author's **verification conditions** with your code, then **buys, asks, or skips**. When it buys, the money goes to the person who ran the experiment.
+<div style="position:absolute; left:0; right:0; bottom:0; background:rgba(0,48,42,.92); color:#faf6ee; padding:22px 64px 26px; font-size:30px; line-height:1.35;">
+<b>Why we built it:</b> AI agents read technical blogs for free and reuse them. The person who spent hours verifying the line earns nothing.
+</div>
 
-- Author found by an **ENSv2** name (`alice.fetchdog.eth`, Sepolia)
-- Paid with **x402 on Hedera Testnet** (0.01 test USDC)
+---
+
+<!-- Slide 2: the product in one animation -->
+
+## Same article. Same price. Only the error changes.
+
+<svg class="flow" viewBox="-14 -10 1180 490" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b1b1b"/></marker>
+  </defs>
+  <path class="ln lnBuy" d="M 700 230 H 790 V 95 H 880"/>
+  <path class="ln lnSkip" d="M 700 230 H 790 V 375 H 880"/>
+  <path class="arrow" d="M 330 181 H 395"/>
+  <path class="arrow" d="M 330 281 H 395"/>
+  <g class="ai">
+    <rect x="400" y="130" width="300" height="200" rx="26"/>
+    <image href="../branding/icon-square.png" x="505" y="142" width="90" height="90"/>
+    <text class="l1" x="550" y="268">AI buyer</text>
+    <text class="l2" x="550" y="304">Does it apply to my code?</text>
+  </g>
+  <g class="chip chipA"><rect x="20" y="150" width="310" height="62" rx="16"/><text x="175" y="192">Runtime error</text></g>
+  <g class="chip chipB"><rect x="20" y="250" width="310" height="62" rx="16"/><text x="175" y="292">Build error</text></g>
+  <g class="box buy"><rect x="880" y="35" width="272" height="120" rx="22"/><text class="t1" x="1016" y="92">BUY</text><text class="t2" x="1016" y="130">0.01 USDC → author</text></g>
+  <g class="box skip"><rect x="880" y="315" width="272" height="120" rx="22"/><text class="t1" x="1016" y="372">SKIP</text><text class="t2" x="1016" y="410">0 signed · 0 spent</text></g>
+  <circle class="coin" r="14"/>
+  <text class="verdict vA" x="550" y="372">✓ the article applies</text>
+  <text class="verdict vB" x="550" y="412">✗ out of scope</text>
+  <text class="cap capA" x="576" y="466">Runtime error → the author gets paid</text>
+  <text class="cap capB" x="576" y="466">Build error → no payment at all</text>
+  <text class="cap capS" x="576" y="466">The AI decides before it pays</text>
+</svg>
+
+---
+
+![bg fit](../system-architecture.png)
+
+---
+
+![bg fit](../ens-discovery.png)
+
+---
+
+<!-- Slide 5 -->
+
+![bg left:34%](../branding/icon-square.png)
+
+# Thank you
+
+**FetchDog** — pay the developer who tested it.
+
 - Live demo: https://web-one-orpin-42.vercel.app/
-
-<!-- ノート：冒頭 20 秒以内。自己紹介のあと、この一枚を見せる。 -->
-
----
-
-## Why: knowledge is being sold for nothing
-
-- Generative AI floods blogs with look-alike articles; good ones get buried
-- AI agents read them for free and reuse them in other people's output
-- "Hours of experiments to find why this call fails" earns the author nothing
-- So: pay for **the line someone verified**, not for the volume of text
-
-<!-- ノート：66 の 0 章（きっかけ）。Haruki の言葉を短くしたもの。 -->
-
----
-
-## The promise
-
-- A developer is stuck on an error and gives the AI a budget
-- Before paying, the AI shows **what the article would let it check in this code** — and what it still cannot know
-- It buys one article, then quotes the one line that separated failure from success
-- It **skips** when the article does not apply, even for the same SDK
-
----
-
-## Same article, same price, same SDK — different error
-
-| | Error you have | Decision |
-|---|---|---|
-| S1 | Runtime `NoPermission` on `cancelTimeLockExecution` | <span class="buy">Buy</span> — 0.01 test USDC to the author |
-| S2 | Build error (compiler type mismatch) around the same call | <span class="skip">Skip</span> — article verified runtime failures only; 0 signatures, 0 spend |
-
-<span class="small">The decision is made by fixed rules over facts extracted from your error and code. Same input, same decision.</span>
-
----
-
-## Four outcomes, not two
-
-| Outcome | When |
-|---|---|
-| `buy` | Conditions match; reason, unknowns and price are shown first |
-| `skip` | Out of scope (e.g. build error vs. a runtime-only article) |
-| `answer_free` | The attached permission list already answers it |
-| `ask_one` | Evidence is missing: ask **one** question before paying |
-
-<span class="small">Verified live with Claude Code on the public API (no signature, no spend). Extraction was identical 5/5 for all four demo consultations.</span>
-
----
-
-## ENS: how the AI finds and trusts the author
-
-- One parent name, one **subname per author**, each with its own resolver
-- From the name alone: endpoint `agent-endpoint[mcp]`, payee `addr` (coin type `0x80000128`), asset `payment-preference` (ENSIP-31)
-- ERC-8004 identity #234 linked **both ways** (ENSIP-25); wallet = payee
-- Mismatch before signing → **stop, 0 signatures** (tested on the public network)
-
-<span class="small">Nothing hardcoded: every value is read from ENS at the moment of use.</span>
-
----
-
-## EAC: authors edit their own listing, nothing more
-
-- Author may write **endpoint** and **price** records only
-- Payee, asset and identity stay with the operator → an author cannot redirect payments
-- Checked on Sepolia: 2 writes allowed, 4 refused (identity ×2, payee, another name's resolver)
-
-<span class="small">Not yet shown: the author writing a record with their own key.</span>
-
----
-
-## Hedera: payment, versions, and re-reading
-
-- **x402** order fixes buyer, version, hash, price, asset, payee *before* signing
-- Verify → check stored body hash → save recovery facts → settle → record entitlement; only then the body
-- Each version's body hash is on **HCS**, read back from the Mirror Node before it can be sold
-- Paid once, re-read **without paying** by signing a one-time challenge
-
----
-
-## What exists already (and what we did not find)
-
-| Area | Existing products | Gap we aim at |
-|---|---|---|
-| One-time article payment | Crowded | Not a differentiator |
-| AI picks from a catalog and buys | x402 Bazaar-style agents and others | Which endpoint to call |
-| **Is this evidence valid for *my* code, before paying?** | Not found (2 searches, not exhaustive) | **Match conditions to local code; buy, ask, or skip** |
-
----
-
-## Verified on the public testnets (2026-12-05)
-
-- Live buy → body → quote verified against HCS → second attempt refused: [HashScan](https://hashscan.io/testnet/transaction/0.0.7162784-1796452578-142158873) (7.4 s)
-- Two simultaneous buys: **one paid, one refused, one transfer** ([tx](https://hashscan.io/testnet/transaction/0.0.7162784-1796450528-019831808))
-- Stale payee: **0 signatures**; re-read without paying: 0.9 s
-- Gates: 322 tests, 57 Newman assertions, 9 quality gates in CI
-
-<span class="small">HCS topic 0.0.11737434 · ENS parent tx 0x7d97…d503 · full log: docs/demo/test-log.md</span>
-
----
-
-## Not verified yet
-
-- Other ENSIP-31 apps may not read "Hedera" from our chain-296 representation
-- Sepolia's ENSv2 is older than the main branch; newer features are unused
-- Buyer MCP inside an interactive Claude Code / Codex session: rehearsal pending
-- Outside developers' first-read questions: not collected (demo examples are labelled)
-
----
-
-<!-- _paginate: false -->
-
-## Try it
-
-- **Live demo (no login):** https://web-one-orpin-42.vercel.app/
-- **Name:** `alice.fetchdog.eth` (Sepolia, ENSv2)
-- **Run it with your own AI:** README → "Try it with your own AI" (Claude Code / Codex)
-- **Spec, plan, tasks, prompts:** `specs/`, `.specify/`, `docs/demo/buyer-prompt.md`
+- Author name: `alice.fetchdog.eth` (ENSv2, Sepolia)
+- Payment: x402 on Hedera Testnet
