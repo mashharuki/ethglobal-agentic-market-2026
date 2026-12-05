@@ -41,7 +41,9 @@ interface Consultation {
   expected: LocalFacts;
 }
 
+const packageJson = read("package.json");
 const runtimeAttachments: [string, string][] = [
+  ["package.json", packageJson],
   ["call.ts", read("runtime", "call.ts")],
   ["runtime-error.txt", read("runtime", "runtime-error.txt")],
 ];
@@ -59,6 +61,7 @@ const CONSULTATIONS: Consultation[] = [
   {
     name: "build error (S2)",
     attachments: [
+      ["package.json", packageJson],
       ["call.ts", read("build-error", "call.ts")],
       ["compiler-output.txt", read("build-error", "compiler-output.txt")],
     ],
@@ -100,7 +103,17 @@ function promptFor(c: Consultation): string {
 function parseFacts(output: string): LocalFacts {
   const match = /\{[\s\S]*\}/.exec(output);
   if (match === null) throw new Error("no JSON object in the model output");
-  return normalizeFacts(JSON.parse(match[0]));
+  try {
+    return normalizeFacts(JSON.parse(match[0]));
+  } catch (error) {
+    const issues = (error as { issues?: { path: (string | number)[] }[] }).issues;
+    if (Array.isArray(issues)) {
+      throw new Error(
+        `facts are not in the agreed shape (problem fields: ${issues.map((i) => i.path.join(".")).join(", ")})`,
+      );
+    }
+    throw error;
+  }
 }
 
 const canonical = (facts: LocalFacts): string => JSON.stringify(facts, Object.keys(facts).sort());

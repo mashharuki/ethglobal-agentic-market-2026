@@ -35,7 +35,7 @@
    - method: 失敗した呼び出しのメソッド名（例: cancelTimeLockExecution）。分からなければ省く
    - argumentShape: 引数の型名の並び（例: bigint）。分からなければ省く
    - errorName: エラーの名前（例: NoPermission）。分からなければ省く
-   - sdk / sdkVersion: 使っている SDK とその版
+   - sdk / sdkVersion: 使っている SDK とその版。`package.json` の依存と、コードの import から読む。どちらにも無ければ、推測せず、開発者に聞く
    - attachedPermissionInfo: 権限の一覧が添付されていれば present、他の権限だけが添付され対象が欠けていれば absent、何も添付されていなければ not_applicable
    推測で埋めないでください。分からない項目は省きます。同じ入力には毎回同じ値を出してください。
 

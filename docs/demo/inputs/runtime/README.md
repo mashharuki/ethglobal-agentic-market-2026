@@ -15,7 +15,7 @@
 
 ## 渡し方
 
-1. `call.ts` と `runtime-error.txt` を、Claude Code に添付する（または貼る）。権限の一覧は**添付しない**。
+1. [`../package.json`](../package.json)（依存の版が分かる）と、`call.ts` と `runtime-error.txt` を、Claude Code に添付する（または貼る）。権限の一覧は**添付しない**。
 2. 上の質問文を送る。
 3. 指示は [`../../buyer-prompt.md`](../../buyer-prompt.md) のとおり。
 

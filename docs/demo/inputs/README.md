@@ -2,12 +2,14 @@
 
 デモで Claude Code に渡す相談の素材。実機（Sepolia）で得た出力をそのまま使い、値は書き換えていない。質問文は 3 つとも同じ。指示は [`../buyer-prompt.md`](../buyer-prompt.md)。
 
+`package.json`（[`package.json`](package.json)）は、**4 つの場面すべてに添付する**。SDK の名前と版（`@bloxchain/sdk` 2.0.2）はエラーやコードの本文に出てこないため、AI は `package.json` から読む。
+
 | 場面 | 入力 | 添付するもの | 期待する結果 |
 |---|---|---|---|
-| S1 買う | [`runtime/`](runtime/README.md) | `call.ts`、`runtime-error.txt` | `buy`（0.01 テスト USDC を払う） |
-| S2 見送る | [`build-error/`](build-error/README.md) | `call.ts`、`compiler-output.txt` | `skip`（署名 0・支出 0） |
-| S3 聞き返す（入力 B） | [`input-b/`](input-b/permissions.txt) | `runtime/` の 2 つ ＋ `permissions.txt` | `ask_one`（質問は 1 つ、支出 0） |
-| S3 無料で答える（入力 A） | [`input-a/`](input-a/permissions.txt) | `runtime/` の 2 つ ＋ `permissions.txt` | `answer_free`（支出 0） |
+| S1 買う | [`runtime/`](runtime/README.md) | `package.json`、`call.ts`、`runtime-error.txt` | `buy`（0.01 テスト USDC を払う） |
+| S2 見送る | [`build-error/`](build-error/README.md) | `package.json`、`call.ts`、`compiler-output.txt` | `skip`（署名 0・支出 0） |
+| S3 聞き返す（入力 B） | [`input-b/`](input-b/permissions.txt) | `package.json`、`runtime/` の 2 つ、`permissions.txt` | `ask_one`（質問は 1 つ、支出 0） |
+| S3 無料で答える（入力 A） | [`input-a/`](input-a/permissions.txt) | `package.json`、`runtime/` の 2 つ、`permissions.txt` | `answer_free`（支出 0） |
 
 ## 入力 A・B
 
