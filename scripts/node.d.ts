@@ -23,7 +23,11 @@ declare module "node:path" {
 declare module "node:url" {
   export function fileURLToPath(url: URL): string;
 }
-declare const process: { argv: string[]; exitCode: number | undefined };
+declare const process: {
+  argv: string[];
+  exitCode: number | undefined;
+  env: Record<string, string | undefined>;
+};
 interface ImportMeta {
   url: string;
 }
