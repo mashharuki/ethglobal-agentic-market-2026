@@ -29,15 +29,11 @@ import {
   createMirrorClient,
   toMirrorTransactionId,
 } from "../packages/shared/src/index.ts";
+import { args, flag } from "./lib/args.ts";
 import { loadArticles, root } from "./lib/articles.ts";
 import { type PublishState, publishVersion } from "./lib/publish.ts";
 import { safeErrorText } from "./lib/safe-error.ts";
 
-const args = process.argv.slice(2);
-const flag = (name: string): string | undefined => {
-  const at = args.indexOf(`--${name}`);
-  return at === -1 ? undefined : args[at + 1];
-};
 const execute = args.includes("--execute");
 
 function need(value: string | undefined, name: string): string {

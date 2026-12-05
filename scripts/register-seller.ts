@@ -37,6 +37,8 @@ import {
   HEDERA_TESTNET_ERC8004_REGISTRY,
   resolveSeller,
 } from "../packages/shared/src/index.ts";
+import { flag, has } from "./lib/args.ts";
+import { createSender } from "./lib/chain.ts";
 import {
   ENSV2_SEPOLIA,
   ethRegistryAbi,
@@ -49,13 +51,6 @@ import {
   verifiableFactoryAbi,
 } from "./lib/ensv2.ts";
 import { safeErrorText } from "./lib/safe-error.ts";
-
-const args = process.argv.slice(2);
-const flag = (name: string): string | undefined => {
-  const at = args.indexOf(`--${name}`);
-  return at === -1 ? undefined : args[at + 1];
-};
-const has = (name: string) => args.includes(`--${name}`);
 
 function fail(message: string): never {
   throw new Error(message);
@@ -134,22 +129,7 @@ async function main(): Promise<void> {
   const wallet =
     account === null ? null : createWalletClient({ account, chain: sepolia, transport: http(rpc) });
 
-  /** Simulates, then (only with --execute) sends and waits. Returns the receipt, or null if only planned. */
-  async function send(step: string, request: Parameters<typeof client.simulateContract>[0]) {
-    const simulated = await client.simulateContract({ ...request, account: sender } as never);
-    if (wallet === null) {
-      console.log(`  [plan] ${step}: simulation succeeds`);
-      return null;
-    }
-    const hash = await wallet.writeContract({
-      ...simulated.request,
-      account: wallet.account,
-    } as never);
-    console.log(`  [sent] ${step}: https://sepolia.etherscan.io/tx/${hash}`);
-    const receipt = await client.waitForTransactionReceipt({ hash });
-    if (receipt.status !== "success") fail(`${step} failed on chain: ${hash}`);
-    return receipt;
-  }
+  const send = createSender({ client, wallet, sender });
 
   const deployProxy = async (
     step: string,

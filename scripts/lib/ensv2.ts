@@ -164,3 +164,25 @@ export function sellerRecordCalls(input: SellerRecordInput): Hex[] {
     }),
   ];
 }
+
+/**
+ * The records an author may change on their own (FR-024): the sales endpoint and the default price.
+ * The payee (`addr`), the payment asset, the identity links and the agent context stay with the
+ * operator. The price key is `com.fetchdog.price` (a reverse-DNS text key, written as atomic units).
+ */
+export const DELEGATED_KEYS = ["agent-endpoint[mcp]", "com.fetchdog.price"] as const;
+
+/**
+ * The `setText` calls (with an empty value) that name the records to delegate. The resolver reads a
+ * key and a role from each; `grantSetterRoles(setter, author)` then lets the author write that key.
+ */
+export function eacSetters(name: string, keys: readonly string[]): Hex[] {
+  const target = dnsEncodeName(name);
+  return keys.map((key) =>
+    encodeFunctionData({
+      abi: permissionedResolverAbi,
+      functionName: "setText",
+      args: [target, key, ""],
+    }),
+  );
+}

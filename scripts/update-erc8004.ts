@@ -25,14 +25,9 @@ import {
   normalizeEnsName,
   readAgent,
 } from "../packages/shared/src/index.ts";
+import { args, flag } from "./lib/args.ts";
 import { buildRegistrationFile, decodeDataUri, toDataUri } from "./lib/erc8004-file.ts";
 import { safeErrorText } from "./lib/safe-error.ts";
-
-const args = process.argv.slice(2);
-const flag = (name: string): string | undefined => {
-  const at = args.indexOf(`--${name}`);
-  return at === -1 ? undefined : args[at + 1];
-};
 
 function fail(message: string): never {
   throw new Error(message);

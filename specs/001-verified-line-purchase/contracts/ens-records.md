@@ -7,7 +7,7 @@
 | 記録 | キー・種類 | 値の形 | 誰が書けるか |
 |---|---|---|---|
 | 販売の窓口 | text `agent-endpoint[mcp]` | 公開した販売 MCP の `/mcp` の URL | 著者（EAC で委任） |
-| 価格の既定値 | text（キー名は実装時に決め README に書く） | 最小単位の整数 | 著者（EAC で委任） |
+| 価格の既定値 | text `com.fetchdog.price` | 最小単位の整数 | 著者（EAC で委任） |
 | 受け取り先 | addr、coinType `0x80000000n \| 296n`（BigInt で計算） | 受け取り口座の EVM アドレス | 運営のみ（著者に委ねない） |
 | 受け取る資産 | data `payment-preference`（ENSIP-31、ERC-7930） | Hedera Testnet（EVM chain 296）の USDC | 運営のみ |
 | 身元の結び付け | text `agent-registration[<ERC-7930 の登録簿>][<agentId>]` | `1` | 運営のみ |

@@ -121,3 +121,21 @@ describe("sellerRecordCalls", () => {
     ).toThrow();
   });
 });
+
+describe("eacSetters (what an author may write, FR-024)", () => {
+  it("builds one setText call per delegated key, aimed at the seller name, with an empty value", async () => {
+    const { eacSetters, DELEGATED_KEYS } = await import("../../../scripts/lib/ensv2");
+    const setters = eacSetters("alice.fetchdog.eth", DELEGATED_KEYS);
+    const decoded = setters.map((data) =>
+      decodeFunctionData({ abi: permissionedResolverAbi, data }),
+    );
+    expect(decoded.map((d) => d.functionName)).toEqual(["setText", "setText"]);
+    expect(decoded.map((d) => d.args?.[1])).toEqual(["agent-endpoint[mcp]", "com.fetchdog.price"]);
+    expect(decoded.every((d) => d.args?.[2] === "")).toBe(true);
+  });
+
+  it("delegates the endpoint and the price only, never the payee, the asset or the identity", async () => {
+    const { DELEGATED_KEYS } = await import("../../../scripts/lib/ensv2");
+    expect(DELEGATED_KEYS).toEqual(["agent-endpoint[mcp]", "com.fetchdog.price"]);
+  });
+});
