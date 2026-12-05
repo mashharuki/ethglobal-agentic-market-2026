@@ -2,7 +2,6 @@ import { authorFeeConsent, authorFeeTarget, authorLabel } from "@fetchdog/shared
 import {
   type Address,
   createPublicClient,
-  createWalletClient,
   type Hex,
   http,
   keccak256,
@@ -33,7 +32,6 @@ export function createFeeSponsor(
   const account = privateKeyToAccount(key);
   const transport = http("https://testnet.hashio.io/api");
   const client = createPublicClient({ chain: hederaTestnet, transport });
-  const signer = createWalletClient({ account, chain: hederaTestnet, transport });
   return {
     async prepare(to) {
       if ((await client.getChainId()) !== 296) throw Error("unexpected network");
@@ -41,17 +39,25 @@ export function createFeeSponsor(
       if (balance >= authorFeeTarget) return null;
       const tinybar = 10n ** 10n;
       const value = ((authorFeeTarget - balance + tinybar - 1n) / tinybar) * tinybar;
-      const estimate = await client.estimateGas({ account, to, value });
-      const tx = await signer.prepareTransactionRequest({
+      const [estimate, gasPrice, nonce, funds] = await Promise.all([
+        client.estimateGas({ account: account.address, to, value }),
+        client.getGasPrice(),
+        client.getTransactionCount({ address: account.address, blockTag: "pending" }),
+        client.getBalance({ address: account.address }),
+      ]);
+      const gas = (estimate * 12n) / 10n;
+      const fee = gas * gasPrice;
+      if (fee > 2n * 10n ** 18n || funds < value + fee) throw Error("sponsor budget unavailable");
+      const raw = await account.signTransaction({
         type: "legacy",
+        chainId: hederaTestnet.id,
         to,
         value,
-        gas: (estimate * 12n) / 10n,
+        gas,
+        gasPrice,
+        nonce,
       });
-      if (tx.gas * tx.gasPrice > 2n * 10n ** 18n) throw Error("sponsor fee limit");
-      if ((await client.getBalance({ address: account.address })) < value + tx.gas * tx.gasPrice)
-        throw Error("sponsor needs refill");
-      return { raw: await signer.signTransaction(tx), nonce: tx.nonce, signer: account.address };
+      return { raw, nonce, signer: account.address };
     },
     async submit(raw) {
       const hash = keccak256(raw);

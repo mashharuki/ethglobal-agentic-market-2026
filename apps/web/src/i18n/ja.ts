@@ -11,6 +11,7 @@ export const ja = {
   "register.note":
     "この名前からAIが著者と受取先を確認します。初回の登録手数料はFetchDogが用意します。表示されたウォレットで署名してください。",
   "register.submit": "著者名を発行する",
+  "register.funding": "登録手数料を準備中…",
   "register.signing": "販売者IDを登録中…",
   "register.retry": "状態を確認",
   "register.progress": "{name} · {step}",

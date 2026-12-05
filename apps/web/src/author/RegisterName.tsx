@@ -18,6 +18,7 @@ export function RegisterName({ author, call, reload }: Props) {
   const [label, setLabel] = useState(() => localStorage.getItem("fetchdog-name:" + author) ?? "");
   const [stage, setStage] = useState("loading");
   const [error, setError] = useState("");
+  const [funding, setFunding] = useState(false);
   const [busy, setBusy] = useState(false);
   const [attempt, retry] = useState(0);
   const active = useRef(false);
@@ -88,6 +89,7 @@ export function RegisterName({ author, call, reload }: Props) {
             return (await provider.request({ method: "secp256k1_sign", params: [hash] })) as Hex;
           },
           async () => {
+            setFunding(true);
             const walletAddress = wallet.address;
             const signature = await provider.request({
               method: "personal_sign",
@@ -104,7 +106,10 @@ export function RegisterName({ author, call, reload }: Props) {
             });
             for (let poll = 0; poll < 20; poll++) {
               const result = await call(path, { method: "POST", body });
-              if (result.status === 200) return;
+              if (result.status === 200) {
+                setFunding(false);
+                return;
+              }
               if (result.status !== 202) throw Error("sponsor_unavailable");
               await new Promise((resolve) => setTimeout(resolve, 2000));
             }
@@ -135,6 +140,7 @@ export function RegisterName({ author, call, reload }: Props) {
           : "failed",
       );
     } finally {
+      setFunding(false);
       active.current = false;
       setBusy(false);
     }
@@ -168,7 +174,7 @@ export function RegisterName({ author, call, reload }: Props) {
             disabled={busy || !wallet || !authorLabel.safeParse(label).success}
             onClick={() => void register()}
           >
-            {t(busy ? "register.signing" : "register.submit")}
+            {t(funding ? "register.funding" : busy ? "register.signing" : "register.submit")}
           </button>
         </>
       )}

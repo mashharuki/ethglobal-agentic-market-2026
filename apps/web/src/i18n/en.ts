@@ -11,6 +11,7 @@ export const en: Record<MessageKey, string> = {
   "register.note":
     "AI uses this name to verify the author and payee. FetchDog provides the initial registration fees. Sign with the wallet shown below.",
   "register.submit": "Issue author name",
+  "register.funding": "Preparing registration fees…",
   "register.signing": "Registering seller identity…",
   "register.retry": "Check registration",
   "register.progress": "{name} · {step}",

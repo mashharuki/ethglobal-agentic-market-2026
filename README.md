@@ -196,7 +196,7 @@ pnpm check   # 型の再生成で差分ゼロ → 型検査 → Biome → Knip �
 
 **運営が初回に用意するもの**。APIのD1に `0002_author_registration.sql` を適用し、SepoliaのRPCを `SEPOLIA_RPC_URL`、テスト専用発行鍵を `REGISTRAR_SEPOLIA_KEY` としてWorkerのsecretに設定します。発行ウォレットにはSepolia ETHと、既存の `fetchdog.eth` のUserRegistryで新規名を登録する権限が必要です。親名の管理者がサブレジストリで一度だけ `grantRootRoles(1, 発行ウォレットのアドレス)` を実行します。APIは発行前に `hasRootRoles(1, address)` と残高を読みます。ビット値と引数順は[このデプロイ版の検証済みソース](https://eth-sepolia.blockscout.com/address/0x9bd8a88719068d09ecee662f36c0e3856708366a?tab=contract)で確認しました。親名の所有鍵とHCS鍵は手元で管理します。専用ウォレットはこのAPIだけで使用し、補充額で運営負担の上限を決めます。発行者は新しい名前の専用リゾルバーを用意し、記事の販売窓口・価格の更新だけを著者に委任します。WebとAPIおよび毎分のCron Triggerを反映すると有効になります。発行鍵の設定前は新規登録に503を返し、既存著者は引き続き利用できます。
 
-運営は `0003_author_fee_grants.sql` を適用し、Hedera Testnet専用の補助ウォレットのECDSA鍵をWorkerの `HEDERA_FEE_SPONSOR_KEY` に設定して、そのウォレットにテストHBARを補充します。ログインとウォレットそれぞれで初回1回、残高5 HBARまでの不足分を補います。直近24時間の上限は全体で10件です。ENS・HCS・支払い用のウォレットは別々に管理します。
+運営は `0003_author_fee_grants.sql` を適用し、Hedera Testnet専用の補助ウォレットのECDSA鍵をWorkerの `HEDERA_FEE_SPONSOR_KEY` に設定して、そのウォレットにテストHBARを補充します。ログインとウォレットそれぞれで初回1回、残高5 HBARまでの不足分を補います。直近24時間の上限は全体で10件です。別途、送金1件のネットワーク手数料は最大2テストHBARです。公開環境の補充先はHedera Testnetの `0xa321d9eB80Be127731Cea4E8A4ef47eBe8adca79` です。ENS・HCS・支払い用のウォレットは別々に管理します。
 
 端末から操作するAPIはPrivy認証付きの `GET /api/me/registration`（状態・名前の空き確認）と `POST /api/me/registration`（申請・進行）です。[初回登録仕様](specs/003-author-registration/spec.md)・[API契約](packages/openapi/backend.yaml)
 
