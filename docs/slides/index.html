@@ -153,11 +153,11 @@
   .problem-label { color: var(--buy); font-size: 26px; font-weight: 700; margin-bottom: 20px; }
   .problem-story h2 { font: 500 68px/1.02 Fraunces, Georgia, serif; letter-spacing: -.04em; margin-bottom: 30px; }
   .problem-story p { font-size: 28px; line-height: 1.42; }
-  .problem-log { padding: 36px; border-radius: 18px; background: var(--ink); color: var(--cream); }
-  .problem-log figcaption { font-size: 20px; margin-bottom: 34px; }
-  .problem-log code, .problem-log samp { display: block; font: 22px/1.6 Menlo, monospace; }
-  .problem-log samp { color: var(--coin); }
-  .problem-log p { margin-top: 30px; padding-top: 20px; border-top: 1px solid #706861; font-size: 24px; line-height: 1.35; }
+  .problem-story p + p { margin-top: 16px; }
+  .problem-answer { padding: 38px; border-radius: 18px; background: var(--ink); color: var(--cream); }
+  .problem-answer h3 { font: 500 42px/1.12 Fraunces, Georgia, serif; }
+  .problem-answer p { margin-top: 22px; font-size: 25px; line-height: 1.4; }
+  .problem-answer b { color: var(--coin); }
 
   /* ---------- chrome ---------- */
   .nav { position: fixed; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 10px; z-index: 50; pointer-events: none; }
@@ -209,15 +209,15 @@
 <section class="slide" id="problem" aria-labelledby="problem-title">
   <div class="problem-story">
     <div class="problem-label">Problem</div>
-    <h2 id="problem-title">I spent hours on a fix that fits in one line.</h2>
-    <p>If I publish that line, someone’s AI can answer their question with it. I want the person who ran the tests to get paid for that work.</p>
+    <h2 id="problem-title">Why go to a meetup if you’ve already read the talk?</h2>
+    <p>AI made it easier for anyone to publish. I kept finding the same examples and the same explanations on different tech blogs.</p>
+    <p>When those same ideas turn up in talks, too, I wonder what we’re getting from the community.</p>
   </div>
-  <figure class="problem-log">
-    <figcaption>My SDK test on Sepolia</figcaption>
-    <code>cancelTimeLockExecution(txId)</code>
-    <samp>↳ NoPermission</samp>
-    <p>I was the account owner. Why couldn’t I cancel this request?</p>
-  </figure>
+  <div class="problem-answer">
+    <h3>I still want to hear what you tried.</h3>
+    <p>What broke? What finally worked? That’s the part I’d pay for.</p>
+    <p>If your article answers my question, my AI can check your payment address with <b>ENS</b> and pay you through <b>x402</b>.</p>
+  </div>
 </section>
 
 <!-- ============ 2. the product in one animation ============ -->
