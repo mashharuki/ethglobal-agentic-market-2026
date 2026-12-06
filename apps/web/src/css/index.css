@@ -1223,3 +1223,12 @@
   display: grid;
   gap: 0.5rem;
 }
+
+.reader-install {
+  display: block;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+  user-select: all;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+}

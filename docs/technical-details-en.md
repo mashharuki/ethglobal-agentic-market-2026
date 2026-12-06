@@ -180,3 +180,7 @@ Work on this repository began during the hackathon on 2026-12-04. The commit his
 - **At runtime**, Claude Code compares a reader’s goal with public evidence for excerpt articles. For older articles it extracts facts from code and error output, then fixed rules decide the match. The extraction check reproduced the demo facts in five runs. [Buyer prompt](demo/buyer-prompt-en.md) · [Extraction check](../scripts/check-extraction.ts)
 - **The team** chose the product, prize targets, protocols, scope, dependencies, and demo inputs. People managed keys and approved deployments, name acquisition, and transfers.
 - **Codex** helped create the initial README, original FetchDog flow HTML and animation, and diagrams using the project logo and specifications. It also helped design, implement, and regression-test excerpt purchasing and evaluate decisions on an actual manuscript.
+
+## Claude Code reader wallets
+
+Claude Code starts OAuth at `/reader/mcp`. The Worker checks PKCE and the loopback callback. The reader signs in with Privy and approves a budget in the browser. The Worker uses the verified identity to retrieve a dedicated wallet, creating it on the first visit. FetchDog controls the signer and checks expiry and revocation at each signature. D1 reserves each purchase against the budget. Token association requires separate consent. Browser and MCP purchases belong to their respective wallets.

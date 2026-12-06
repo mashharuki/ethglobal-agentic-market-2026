@@ -15,7 +15,7 @@
       "project": ["src/**/*.ts"]
     },
     "apps/buyer-mcp": {
-      "entry": ["src/stdio.ts", "src/hosted/worker.ts"],
+      "entry": ["src/stdio.ts", "src/hosted/entry.ts"],
       "project": ["src/**/*.ts"]
     },
     "packages/*": {

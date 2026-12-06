@@ -4,6 +4,7 @@ import { ArticleDetail } from "./articles/ArticleDetail.tsx";
 import { DemoPage } from "./DemoPage.tsx";
 import { I18nProvider } from "./i18n/I18n.tsx";
 
+const ReaderPage = lazy(() => import("./buyer/ReaderPage.tsx"));
 const BuyerPage = lazy(() => import("./buyer/BuyerPage.tsx"));
 const AuthorPage = lazy(() => import("./author/AuthorPage.tsx"));
 
@@ -26,7 +27,7 @@ function page() {
   if (query.has("buyer"))
     return (
       <Suspense fallback={<div className="c--skeleton" />}>
-        <BuyerPage />
+        {query.get("buyer") === "legacy" ? <BuyerPage /> : <ReaderPage />}
       </Suspense>
     );
   if (query.has("author")) {

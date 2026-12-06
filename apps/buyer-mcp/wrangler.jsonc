@@ -1,8 +1,9 @@
 {
   "name": "fetchdog-buyer-mcp",
-  "main": "src/hosted/worker.ts",
+  "main": "src/hosted/entry.ts",
   "compatibility_date": "2026-12-04",
   "compatibility_flags": ["nodejs_compat"],
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "411214a72b0b4b1f9035ad1a20b6e306" }],
   "d1_databases": [
     {
       "binding": "DB",

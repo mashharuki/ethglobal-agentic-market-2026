@@ -2,7 +2,7 @@ import { PrivyClient } from "@privy-io/node";
 import type { Hex } from "viem";
 import type { Env } from "./session.ts";
 
-function client(env: Env) {
+export function privyClient(env: Env) {
   if (
     !env.PRIVY_APP_ID ||
     !env.PRIVY_APP_SECRET ||
@@ -26,7 +26,7 @@ export async function prepareDelegation(
   session: string,
   owner: string,
 ) {
-  const privy = client(env);
+  const privy = privyClient(env);
   const [wallet, user] = await Promise.all([
     privy.wallets().get(walletId),
     privy.users()._get(owner),
@@ -72,7 +72,7 @@ export async function prepareDelegation(
 }
 
 export async function checkDelegation(env: Env, walletId: string, policyId: string) {
-  const wallet = await client(env).wallets().get(walletId);
+  const wallet = await privyClient(env).wallets().get(walletId);
   const signers = wallet.additional_signers?.filter((s) => s.signer_id === env.PRIVY_SIGNER_ID);
   const policies = signers?.[0]?.override_policy_ids;
   return signers?.length === 1 && policies?.length === 1 && policies[0] === policyId;
@@ -84,7 +84,7 @@ export async function signDelegatedHash(
   hash: Hex,
   expires: number,
 ): Promise<Hex> {
-  const privy = client(env);
+  const privy = privyClient(env);
   const response = await privy
     .wallets()
     .ethereum()

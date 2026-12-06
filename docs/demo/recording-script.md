@@ -2,7 +2,7 @@
 
 | 練習する動画 | 日本語 | English | 編集後の尺 |
 | --- | --- | --- | --- |
-| Finalist（D1） | [読み上げ台本](finalist-script-ja.md) | [Spoken script](finalist-script-en.md) | 3:50 |
+| Finalist（D1） | [読み上げ台本](finalist-script-ja.md) | [Spoken script](finalist-script-en.md) | 3:35 |
 | ENS（D2） | [読み上げ台本](ens-script-ja.md) | [Spoken script](ens-script-en.md) | 3:30 |
 
 ## 収録キューと貼り付け用プロンプト
@@ -52,7 +52,7 @@ the article version, and the payment transaction ID.
 **無料 / Free**（新しい会話）
 
 ```text
-Find “How I set up vinext for Cloudflare Workers” by <AUTHOR> on FetchDog.
+Find “How I set up vinext for Cloudflare Workers” on FetchDog.
 Did the author run the app locally with vinext? Use only its public preview.
 Quote the words that answer my question. Do not buy or retrieve paid text.
 ```
@@ -65,7 +65,7 @@ Quote the words that answer my question. Do not buy or retrieve paid text.
 
 ### 英語で練習する目安
 
-金額は **one cent in test U-S-D-C**、ENSは **E-N-S**、x402は **X four oh two**。設定名は画面で指し、口では **this part of the config** と言う。Finalist版は **0:30で著者画面、1:35で読者、2:58で無料の質問、3:23で構成図** が目印。遅れたら説明を足さず、数字と著者の口座を指して次へ進む。
+金額は **one cent in test U-S-D-C**、ENSは **E-N-S**、x402は **X four oh two**。設定名は画面で指し、口では **this part of the config** と言う。Finalist版は **0:30で著者画面、1:20で読者、2:43で無料の質問、3:08で構成図** が目印。遅れたら説明を足さず、数字と著者の口座を指して次へ進む。
 
 | 元の案から短くした箇所 | 画面に残すもの |
 | --- | --- |

@@ -12,33 +12,26 @@
 
 ## Buy an article from Claude Code
 
-The hosted buyer MCP is called `fetchdog-cloud`. Set a budget in your **browser**, connect from your **terminal**, then send prompts in **Claude Code**. You can use the hosted service without a local FetchDog server or a copy of this repository.
+### 1. Add the reader MCP
 
-Open a terminal in the project where you want to use Claude Code and check that it is installed. First-time users can follow the [Claude Code quickstart](https://code.claude.com/docs/en/quickstart).
-
-```sh
-claude --version
-```
-
-### 1. Approve a budget in your browser
-
-1. Open [Connect with AI](https://web-one-orpin-42.vercel.app/?buyer&lang=en) and sign in with Privy. On your first visit it creates a wallet and displays your address.
-2. Enter **0.01** test USDC as your total budget for the next 15 minutes to try one demo purchase. If the wallet has never held test USDC, allow the one-time USDC association. Your wallet pays that network fee in test HBAR.
-3. Choose **Approve budget**, sign, and select **Copy connection command**. Approving costs no article fee. If **Allow purchases after closing this tab** is available, select it before approval. You can then close the tab after copying the command. In browser mode, keep the tab open through payment. Call `stop_session` in Claude to end either session early.
-
-### 2. Connect from your terminal
-
-Paste the copied command directly into the shell you opened earlier. It contains a short-lived token that can use your approved budget. Start Claude Code in the same directory, restarting it if it was already open.
+Run this in the directory where you use Claude Code.
 
 ```sh
+claude mcp add --scope local --transport http fetchdog-reader https://fetchdog-buyer-mcp.avp-104-106-107-a78.workers.dev/reader/mcp
 claude
 ```
 
-In the **Claude Code conversation**, enter the following command and check that `fetchdog-cloud` is connected.
+### 2. Authenticate in Claude Code
+
+Enter this in Claude Code:
 
 ```text
 /mcp
 ```
+
+Choose **fetchdog-reader → Authenticate**, then sign in with Privy in the browser. Set a 15-minute budget of **0.01 test USDC** for one demo article. Allow USDC association if you need it. Choose **Approve budget and return to Claude**. You may close the tab.
+
+The next step gives you your deposit address. FetchDog manages this separate MCP test wallet. Sign in with the same email to reuse its balance. Browser purchases still use your web wallet.
 
 ### 3. Check your wallet
 
@@ -84,11 +77,7 @@ result. Give me the line that supports your answer, the version, and the
 transaction ID.
 ```
 
-When finished, choose **Stop** in the browser. If the 15 minutes expire or you want to change your budget, remove the old connection in the same project, approve a fresh budget, and run the new connection command.
-
-```sh
-claude mcp remove --scope local fetchdog-cloud
-```
+Call `stop_session` to end the session early. To renew or change the budget, authenticate again from `/mcp`.
 
 If you disconnect during payment, check the transaction list before trying to buy again. [Demo inputs](demo/inputs/README-en.md) · [Original test log (Japanese)](demo/test-log.md)
 

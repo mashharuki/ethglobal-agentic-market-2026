@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "dependencies": {
+    "@cloudflare/workers-oauth-provider": "1.4.0",
     "@fetchdog/shared": "workspace:*",
     "@hiero-ledger/sdk": "2.90.1",
     "@modelcontextprotocol/sdk": "1.32.2",

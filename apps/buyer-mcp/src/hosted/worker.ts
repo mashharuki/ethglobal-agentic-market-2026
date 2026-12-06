@@ -43,7 +43,7 @@ async function sellerCall(env: Env, tool: string, input: Record<string, unknown>
   }
 }
 type Lifetime = { waitUntil(task: Promise<unknown>): void };
-async function mcp(env: Env, request: Request, ctx?: Lifetime) {
+async function mcp(env: Env, request: Request, ctx?: Lifetime, readerSession?: string) {
   const server = new McpServer({ name: "fetchdog-buyer", version: "1.0.0" });
   const api = createApiClient(env.API_URL, (u, i) => env.API.fetch(u, i));
   const text = (data: unknown) => ({
@@ -62,13 +62,14 @@ async function mcp(env: Env, request: Request, ctx?: Lifetime) {
     return row;
   }
   const connect = {
-    url: `${env.WEB_ORIGIN}/?buyer`,
+    url: `${env.WEB_ORIGIN}/?buyer=legacy`,
     instructions:
       "Open the page, sign in to create or reuse your Privy wallet, approve a 15-minute budget, then run the displayed command in your terminal. With background signing enabled you may close the tab after setup. Otherwise keep it open.",
   };
   const grant = async () => {
     const token = bearer(request);
-    const g = token && (await active(env.DB, await sha256Hex(token)));
+    const id = readerSession ?? (token && (await sha256Hex(token)));
+    const g = id && (await active(env.DB, id));
     if (!g) throw Error(`Connect your own wallet at ${connect.url}`);
     return g;
   };
@@ -78,7 +79,12 @@ async function mcp(env: Env, request: Request, ctx?: Lifetime) {
       description: "Create or connect your personal Privy wallet and approve a task budget.",
       inputSchema: {},
     },
-    async () => text(connect),
+    async () =>
+      text(
+        readerSession
+          ? { connected: true, next: "Call wallet_status for your dedicated reader wallet." }
+          : connect,
+      ),
   );
   server.registerTool(
     "stop_session",
@@ -251,7 +257,7 @@ async function mcp(env: Env, request: Request, ctx?: Lifetime) {
   return transport.handleRequest(request);
 }
 export default {
-  async fetch(request: Request, env: Env, ctx?: Lifetime) {
+  async fetch(request: Request, env: Env, ctx?: Lifetime, readerSession?: string) {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin");
     if (origin && origin !== env.WEB_ORIGIN) return new Response(null, { status: 403 });
@@ -268,9 +274,16 @@ export default {
     if (Number(request.headers.get("content-length")) > max)
       return new Response(null, { status: 413, headers });
     if (
-      !["/mcp", "/activate", "/approve", "/valid", "/stop", "/claim", "/finish"].includes(
-        url.pathname,
-      )
+      ![
+        ...(readerSession ? ["/reader/mcp"] : []),
+        "/mcp",
+        "/activate",
+        "/approve",
+        "/valid",
+        "/stop",
+        "/claim",
+        "/finish",
+      ].includes(url.pathname)
     )
       return new Response(null, { status: 404 });
     try {
@@ -289,8 +302,8 @@ export default {
       if (!checked.ok) return checked.response;
       const req = checked.request;
       const res =
-        url.pathname === "/mcp"
-          ? await mcp(env, req, ctx)
+        url.pathname === "/mcp" || url.pathname === "/reader/mcp"
+          ? await mcp(env, req, ctx, readerSession)
           : await browserRoute(env, req, url.pathname);
       const out = new Response(res.body, res);
       for (const [key, value] of Object.entries(headers)) out.headers.set(key, value);
