@@ -1,4 +1,92 @@
-# 収録の台本（D1・D2、下書き）
+# FetchDog デモ収録台本
+
+| 練習する動画 | 日本語 | English | 編集後の尺 |
+| --- | --- | --- | --- |
+| Finalist（D1） | [読み上げ台本](finalist-script-ja.md) | [Spoken script](finalist-script-en.md) | 3:50 |
+| ENS（D2） | [読み上げ台本](ens-script-ja.md) | [Spoken script](ens-script-en.md) | 3:30 |
+
+## 収録キューと貼り付け用プロンプト
+
+**Finalistは一人の著者・一つの記事・二つの質問で通す。** 前半で著者のENS名と受取口座を映し、後半で同じ口座に届いた金額を映す。無料の場面は全体図に戻る前に置く。購入では「どう直した？」、無料では「所有者でも起きた？」と聞く。無料画面で引用を読めるよう、2秒ほどカーソルを止める。
+
+### 原稿と収録の準備
+
+- [実験の原稿](articles/article-1-cancel-nopermission.md)を根拠に、英語版は題名を **Why my cancel call failed** として準備する。本文には、所有者が遭遇した症状、対象の関数に必要だった権限、読み戻して確認した内容を残す。下記の短い原稿を本文欄に貼り、先頭の2行を無料抜粋に選ぶ。直し方を本文に残すと、質問による判断の違いを映しやすい。
+- 著者と読者は別のブラウザープロフィールにする。著者は新しいサブネームを発行できるログイン、読者は今回の版をまだ買っていないウォレットを使う。著者と読者のUSDC関連付け、読者のテストUSDC・HBARを準備。買い手の予算は収録直前に0.01テストUSDCで承認し、Privyの署名タブを開いておく。[接続手順](../quickstart.md)
+- 公開の順番は「保存 → 運営が該当版のハッシュをHCSに記録 → アプリで販売中を確認」。保存直後と販売開始後をつなぐなら「版の記録後」と短く字幕を入れる。ENS Explorerでは新しい**著者名**を開き、カスタムレコードの読みにくい項目はアプリの「著者確認」で見せる。
+- 編集で省くのはログインコードの入力、faucet入金、ネットワークの待ち時間。署名や購入を装う別取引は使わず、実際の取引IDからHashScanを開き、**トークン移動の受取口座と正の金額**を映す。口座番号やハッシュは読まない。接続コマンドのトークンを画面に出さない。
+- リハーサルで有料版を買ったら、その取引の映像を使うか、本番では未購入の別の買い手を使う。払い直しを指示する前に取引履歴を確認する。無料の場面は、購入済み本文が会話に残っていない**新しいチャット**で、公開抜粋だけを根拠に撮る。
+
+```text
+I tried to cancel a pending request as the owner on Sepolia.
+The call failed with NoPermission during simulation.
+
+The request was a call to setText. My wallet already had permission to call
+the cancel method. What I missed was that the target function, setText,
+also needed TD_CANCEL.
+
+Adding setText a second time left its old permissions in place. In one role
+update, I removed the old entry and added it back with the original action
+plus TD_APPROVE and TD_CANCEL. I then read the permissions back with
+getActiveRolePermissions. This time the owner could cancel request 13.
+
+Successful cancel on Sepolia:
+https://sepolia.etherscan.io/tx/0xcb32adc4a96775cf22a8487e4d8ed368382749748dc83495dd50823ce1bafba6
+```
+
+### Claude Codeに貼る文（読み上げ不要）
+
+購入時は検索で同名の過去記事を選ばないよう、以下の <AUTHOR> を撮影で発行したENS名に置き換える。日本語で練習する場合も同じ記事・同じ版を使う。
+
+**残高 / Wallet**
+
+```text
+Use FetchDog wallet_status. Show my Hedera Testnet account, USDC balance,
+USDC association, and remaining budget. Show USDC in decimal units.
+```
+
+**購入 / Paid**
+
+```text
+On Sepolia I called cancelTimeLockExecution as the owner. Simulation failed
+with NoPermission. What did the author change, and how did they check it?
+Find “Why my cancel call failed” by <AUTHOR> with search_articles.
+Show what matches in its free excerpt and what information is still missing.
+If the post fits, use assess_and_buy for this version only, up to 0.01 test USDC.
+If queued, poll job_status. Show the answer with a line from the purchased text,
+the article version, and the payment transaction ID.
+```
+
+**無料 / Free**（新しい会話）
+
+```text
+Find “Why my cancel call failed” by <AUTHOR> on FetchDog. Did the owner
+actually see NoPermission in simulation? Use only its public preview.
+Quote the words that answer my question. Do not buy or retrieve paid text.
+```
+
+3つ目は「この記事は対象外か」ではなく「無料の2行だけで答えが出るか」の実演。別のエラーが記事の対象外である場合は見送り（skip）。2つは区別して話す。
+
+### ENS版を撮るとき
+
+[ENS中心の図](../images/diagram/ens-discovery-en.png)と[実機検証ログ](test-log.md)の「S7 live: stale payee」を先に開く。この記録は `alice.fetchdog.eth` で取得した実際の402を使い、照合用のENS受取先をテストで差し替えた結果。画面には「記録済みテスト / Recorded test · alice.fetchdog.eth」と出す。今回発行したサブネームのオンチェーン記録を変更した場面と混同しない。実際の購入・着金のカットはFinalist版から再使用できる。
+
+### 英語で練習する目安
+
+金額は **one cent in test U-S-D-C**、ENSは **E-N-S**、x402は **X four oh two**。長い関数名は画面で指し、口では **cancel this request** と言う。Finalist版は **0:30で著者画面、1:35で読者、2:58で無料の質問、3:23で構成図** が目印。遅れたら説明を足さず、数字と著者の口座を指して次へ進む。
+
+| 元の案から短くした箇所 | 画面に残すもの |
+| --- | --- |
+| 入金とチェーン確定の待ち時間 | 入金後の残高、発行された名前、販売中の版 |
+| 投稿後にもう一度ENSのサイトへ移る操作 | 新しい名前は発行直後にExplorerで提示。投稿後は記事の版と著者確認カードに集中 |
+| 全機能・規格名の読み上げ | Finalistは支払いまでの矢印、ENS版は名前・販売窓口・受取先を指す |
+
+---
+
+## 参考：従来の構造化記事とローカルMCPを使う収録メモ
+
+以下は初期の構成案と当時の確認状況。今回の本番と練習には上の4本の台本を使う。
+
 
 本人が話す（大会ルール：AI の読み上げ・TTS は不可）。**台詞は、そのまま読まず、自分の言葉に直して話す。** 数字と固有名詞だけは、画面と合わせる。
 
