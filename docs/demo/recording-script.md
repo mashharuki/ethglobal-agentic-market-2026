@@ -11,6 +11,8 @@
 
 ### 原稿と収録の準備
 
+録り直しで別の記事を使う場合は、[予備の英語原稿3本と質問](articles/backup-takes.md)を参照。
+
 | 投稿欄 | 貼り付ける内容 |
 | --- | --- |
 | 題名 | How I set up vinext for Cloudflare Workers |
