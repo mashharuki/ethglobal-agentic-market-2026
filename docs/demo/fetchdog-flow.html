@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="../branding/icon-square.png" type="image/png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FetchDog のデータの流れ</title>
+<title>処理の流れ · FetchDog</title>
 <style>
   :root {
     color-scheme: light;
@@ -44,8 +44,7 @@
   }
   .masthead img { width: 36px; height: 36px; border-radius: 7px; }
   .masthead strong { font-size: 21px; letter-spacing: -.03em; }
-  .masthead span { margin-left: auto; font-size: 13px; color: var(--muted); }
-  .story { padding: 24px 28px 18px; }
+  .story { padding: 24px 32px 38px; }
   .story-header { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
   h1, h2, p { margin: 0; }
   h1 { font-family: Georgia, "Hiragino Mincho ProN", serif; font-size: clamp(24px, 4vw, 38px); line-height: 1.25; }
@@ -59,18 +58,17 @@
     white-space: nowrap;
   }
   .route[data-route="skip"] { color: #34363b; background: var(--neutral); }
-  .constants { color: var(--muted); font-size: 13px; line-height: 1.65; margin-top: 10px; }
   .network {
-    margin-top: 20px;
+    margin-top: 26px;
     position: relative;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 54px;
+    gap: 66px;
   }
   .wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
   .wire { stroke: #dc590f; stroke-width: 2.5; fill: none; }
   .packet { fill: #9e400d; stroke: #fff; stroke-width: 1.5; }
-  .zone { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+  .zone { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
   .zone-title { font-weight: 700; font-size: 13px; color: var(--muted); padding-bottom: 3px; }
   .node {
     position: relative;
@@ -78,7 +76,7 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    min-height: 60px;
+    min-height: 50px;
     padding: 8px 12px;
     border: 1px solid var(--line);
     border-radius: 8px;
@@ -86,19 +84,17 @@
   }
   .node[data-active] { background: var(--active); border-color: var(--accent); }
   .node strong { font-size: 16px; line-height: 1.3; }
-  .node small { color: var(--muted); font-size: 12px; line-height: 1.4; margin-top: 3px; }
   .event {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 10px 18px;
+    align-items: center;
+    gap: 18px;
     background: #1b1e25;
     color: #f3eee4;
     padding: 18px 28px;
-    min-height: 132px;
+    min-height: 76px;
   }
-  .event h2 { font-size: clamp(20px, 3vw, 27px); line-height: 1.3; margin-bottom: 5px; }
-  .event p { font-size: 14px; color: #e7e0d1; line-height: 1.65; max-width: 58em; }
-  .event .data { font-size: 13px; line-height: 1.5; font-weight: 700; color: #ffad76; margin-top: 7px; }
+  .event h2 { font-size: clamp(20px, 3vw, 27px); line-height: 1.3; margin: 0; }
   .event output { color: #ffad76; font-variant-numeric: tabular-nums; font-size: 14px; white-space: nowrap; }
   .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 0; }
   .switch { display: flex; flex-wrap: wrap; gap: 8px; margin-inline-end: auto; }
@@ -126,12 +122,11 @@
     .masthead, .story, .event { padding-inline: 14px; }
     .story { padding-top: 16px; }
     .network { gap: 14px; }
-    .zone { gap: 7px; }
+    .zone { gap: 18px; }
     .zone-title { font-size: 11px; }
     .node { min-height: 66px; padding: 6px; }
     .node strong { font-size: 13px; }
-    .node small { font-size: 10px; overflow-wrap: anywhere; }
-    .event { min-height: 170px; }
+    .event { min-height: 76px; }
     .controls button { padding-inline: 9px; }
   }
 </style>
@@ -142,14 +137,12 @@
     <header class="masthead">
       <img src="../branding/icon-square.png" alt="">
       <strong>FetchDog</strong>
-      <span>設計上のデモフロー</span>
     </header>
     <div class="story">
       <div class="story-header">
-        <h1 id="heading">この記事、買う？ 見送る？</h1>
+        <h1 id="heading">処理の流れ</h1>
         <span class="route" id="route"></span>
       </div>
-      <p class="constants">同じ 2 記事・同じ版・同じ価格・予算 0.01 テスト USDC</p>
       <div class="network" id="network" aria-label="データが行き来する場所">
         <svg class="wires" id="wires" aria-hidden="true">
           <defs>
@@ -161,29 +154,25 @@
         </svg>
         <section class="zone" aria-label="開発者の端末">
           <p class="zone-title">開発者の端末</p>
-          <div class="node" id="developer"><strong>Claude Code</strong><small>読者の相談・手元のコード</small></div>
-          <div class="node" id="wallet"><strong>Privy ウォレット</strong><small>予算承認・ブラウザーで支払い署名</small></div>
+          <div class="node" id="developer"><strong>Claude Code</strong></div>
+          <div class="node" id="wallet"><strong>Privy ウォレット</strong></div>
         </section>
         <section class="zone" aria-label="FetchDog の公開サービス">
           <p class="zone-title">Cloudflare Workers</p>
-          <div class="node" id="buyer"><strong>買い手 MCP</strong><small>残高・予算・購入依頼</small></div>
-          <div class="node" id="seller"><strong>販売 MCP</strong><small>無料プレビュー・質問・見積もり</small></div>
-          <div class="node" id="orders"><strong>本文・購入 API</strong><small>記事検索・本文・購入権</small></div>
+          <div class="node" id="buyer"><strong>買い手 MCP</strong></div>
+          <div class="node" id="seller"><strong>販売 MCP</strong></div>
+          <div class="node" id="orders"><strong>本文・購入 API</strong></div>
         </section>
         <section class="zone" aria-label="公開チェーンと著者">
           <p class="zone-title">公開チェーンと著者</p>
-          <div class="node" id="ens"><strong>ENS・ERC-8004</strong><small>著者の窓口・受取先・資産・身元</small></div>
-          <div class="node" id="hedera"><strong>Hedera Testnet</strong><small>x402 決済・HCS の版の記録</small></div>
-          <div class="node" id="author"><strong>著者</strong><small>画面で登録・投稿、USDCを受け取る</small></div>
+          <div class="node" id="ens"><strong>ENS・ERC-8004</strong></div>
+          <div class="node" id="hedera"><strong>Hedera Testnet</strong></div>
+          <div class="node" id="author"><strong>著者</strong></div>
         </section>
       </div>
     </div>
     <section class="event" aria-labelledby="step-title">
-      <div>
-        <h2 id="step-title"></h2>
-        <p id="step-description"></p>
-        <p class="data" id="step-data"></p>
-      </div>
+      <h2 id="step-title"></h2>
       <output id="counter" aria-label="現在のステップ"></output>
     </section>
   </section>
@@ -204,7 +193,7 @@
 </main>
 <script>
   const search = {
-    title: "2 記事の無料プレビューを取得",
+    title: "2件の記事を試し読みする",
     description: "Claude Codeが買い手MCPで記事を検索。販売MCPから無料プレビューを取得し、相談内容と照合します。",
     data: "比較する情報 · 公開抜粋または検証条件、記事の版、価格",
     edges: [["developer", "buyer"], ["buyer", "orders"], ["buyer", "seller"]],
@@ -213,45 +202,45 @@
   const stories = {
     buy: [
       {
-        title: "著者が画面から名前を登録し、記事を書く",
+        title: "著者が記事を投稿する",
         description: "Privyでログインし、ENS名を登録。受取口座をUSDCに関連付け、題名・トピック・本文を投稿します。",
         data: "運営がHCSに版を記録 → APIが確認 → 販売開始",
         edges: [["author", "orders"]],
       },
       {
-        title: "「AIで接続」で予算を承認",
+        title: "15分間の予算を承認する",
         description: "買い手がPrivyで15分間の予算を承認。タブを開いたまま、接続コマンドをClaude Codeのターミナルで実行します。",
         data: "予算 0.01 テストUSDC ／ 必要なら初回のUSDC関連付けを許可",
         edges: [["wallet", "buyer"], ["developer", "buyer"]],
       },
       search,
       {
-        title: "記事の条件と手元の状況を照合",
+        title: "エラーが記事の条件と一致",
         description: "所有者による取り消しがNoPermissionで止まりました。公開条件は一致。引数と成功ログを確かめるには本文が必要です。",
         data: "購入候補 · 取り消しの引数と成功ログを本文で確認",
         nodes: ["buyer"],
         edges: [],
       },
       {
-        title: "著者の名前から販売情報を解決",
+        title: "ENSで著者と受取先を確認する",
         description: "買い手MCPがENSとERC-8004で著者を確かめ、販売MCPから同じ版の見積もりを取得。残り予算を確保します。",
         data: "著者の ENS 名 → 販売窓口・受取先・資産・ネットワーク",
         edges: [["buyer", "ens"], ["ens", "buyer"], ["buyer", "seller"]],
       },
       {
-        title: "支払い要求を受け取り、署名前に照合",
+        title: "支払い条件を確かめて署名する",
         description: "開いているブラウザーが購入依頼を取得。記事APIの402応答を受け、金額・資産・受取先を照合してPrivyで署名します。",
         data: "本文リクエスト → API ／ HTTP 402・支払い条件 → 買い手",
         edges: [["buyer", "wallet"], ["wallet", "orders"], ["orders", "wallet"]],
       },
       {
-        title: "支払いを確定し、著者に届ける",
+        title: "著者に0.01テストUSDCが届く",
         description: "API は対象版の本文を準備し、記録されたハッシュと照合してからテスト決済を確定します。",
         data: "署名済み支払い → 本文 API → Blocky402 → Hedera ／ 著者へ 0.01 テスト USDC",
         edges: [["wallet", "orders"], ["orders", "hedera"], ["hedera", "author"]],
       },
       {
-        title: "本文を受け取り、根拠の一行を示す",
+        title: "Claudeが根拠の一行を返す",
         description: "決済後にブラウザーが本文と版を検証。Claude Codeは買い手MCP経由で購入結果を取得し、本文中の一行と取引IDを示します。",
         data: "購入結果 → ブラウザー → 買い手MCP → Claude Code",
         edges: [["orders", "wallet"], ["wallet", "buyer"], ["buyer", "developer"]],
@@ -259,14 +248,14 @@
     ],
     skip: [
       {
-        title: "入力のエラーだけを変える",
+        title: "ビルドエラーで再検索する",
         description: "開発者は、同じ呼び出しを含むコードのビルドエラーを AI に渡します。候補の 2 記事、版、価格、予算は同じです。",
         data: "ローカル入力 · ビルドエラー ／ 関連コード ／ 同じ予算",
         edges: [["developer", "buyer"]],
       },
       search,
       {
-        title: "検証範囲外なので見送る",
+        title: "対象外なので見送る（支出ゼロ）",
         description: "コードは実行前のビルドで止まっています。2 記事が扱う実行時の挙動とは条件が異なるため、AI は理由を伝えて終了します。",
         data: "支払い署名 0 回 ／ 支出 0 テスト USDC",
         edges: [["buyer", "developer"]],
@@ -306,7 +295,12 @@
       const a = locate(from);
       const b = locate(to);
       let pathData;
-      if (a.x === b.x) {
+      if (a.x === b.x && Math.abs(a.y - b.y) > a.height + b.height) {
+        // Bypass the intervening card through the gutter.
+        const x = a.x + a.width;
+        const lane = x + Math.min(24, parseFloat(getComputedStyle(network).columnGap) / 2);
+        pathData = `M ${x} ${a.y + a.height / 2} H ${lane} V ${b.y + b.height / 2} H ${x + 3}`;
+      } else if (a.x === b.x) {
         const side = a.x + a.width / 2;
         const down = b.y > a.y;
         pathData = `M ${side} ${down ? a.y + a.height : a.y} L ${side} ${down ? b.y - 3 : b.y + b.height + 3}`;
@@ -338,37 +332,37 @@
       dot.setAttribute("r", "5");
       dot.setAttribute("class", "packet");
       connections.append(dot);
-      return { path, dot, length: path.getTotalLength() };
+      return { from, to, path, dot, length: path.getTotalLength() };
     });
-    movePackets(1);
+    movePackets(0);
   }
 
   function movePackets(progress) {
+    const current = Math.min(Math.floor(progress * segments.length), segments.length - 1);
+    const active = segments[current];
+    const nodeIds = active ? [active.from, active.to] : (stories[route][index].nodes ?? []);
+    for (const node of network.querySelectorAll(".node")) node.toggleAttribute("data-active", nodeIds.includes(node.id));
     for (const [i, segment] of segments.entries()) {
+      segment.path.style.visibility = i === current ? "visible" : "hidden";
       const fraction = Math.max(0, Math.min(1, progress * segments.length - i));
       const point = segment.path.getPointAtLength(segment.length * fraction);
       segment.dot.setAttribute("cx", point.x);
       segment.dot.setAttribute("cy", point.y);
-      segment.dot.style.visibility = fraction > 0 && fraction < 1 ? "visible" : "hidden";
-      segment.path.style.opacity = fraction > 0 ? "1" : ".3";
+      segment.dot.style.visibility = i === current && !reduceMotion.matches && fraction > 0 && fraction < 1 ? "visible" : "hidden";
     }
   }
 
   function showStep() {
     const steps = stories[route];
     const step = steps[index];
-    find("route").textContent = route === "buy" ? "購入するケース" : "見送るケース";
+    find("route").textContent = route === "buy" ? "購入" : "見送り";
     find("route").dataset.route = route;
     find("step-title").textContent = step.title;
-    find("step-description").textContent = step.description;
-    find("step-data").textContent = step.data;
     find("counter").textContent = `${index + 1} / ${steps.length}`;
     find("announcement").textContent = `${step.title}。${step.data}`;
     find("previous").disabled = index === 0;
     find("next").disabled = index === steps.length - 1;
     for (const name of Object.keys(stories)) find(name).setAttribute("aria-pressed", name === route);
-    const active = new Set([...step.edges.flat(), ...(step.nodes ?? [])]);
-    for (const node of network.querySelectorAll(".node")) node.toggleAttribute("data-active", active.has(node.id));
     drawEdges();
   }
 
@@ -409,7 +403,7 @@
       started = now;
       showStep();
     }
-    if (!reduceMotion.matches) movePackets(Math.min((now - started) / 1550, 1));
+    movePackets(Math.min((now - started) / stepDuration, 1));
     frameId = requestAnimationFrame(tick);
   }
 
