@@ -7,7 +7,7 @@ import { config } from "../config.ts";
 import { useI18n } from "../i18n/I18n.tsx";
 import { Markdown } from "../markdown/Markdown.tsx";
 import { formatUsdc } from "../receipt/receipt.ts";
-import { Avatar } from "../ui/parts.tsx";
+import { Avatar, PendingStatus } from "../ui/parts.tsx";
 import { SiteShell } from "../ui/Shell.tsx";
 import { anchorVersion, confirmRecord } from "./anchor.ts";
 import {
@@ -133,13 +133,13 @@ function AuthorApp() {
   }, [call, t]);
 
   useEffect(() => {
-    if (authenticated) void reload();
-  }, [authenticated, reload]);
+    if (authenticated) void reload().catch(() => setMessage(t("author.msg.loadFailed")));
+  }, [authenticated, reload, t]);
 
   if (!ready)
     return (
       <Wrapper contentSize="s" p="30">
-        <Text>…</Text>
+        <PendingStatus message={t("setup.preparingSignIn")} />
       </Wrapper>
     );
 
@@ -327,7 +327,7 @@ function AuthorApp() {
               <div className="b--card">
                 <Stack g="20" p="35">
                   {me === null ? (
-                    <div className="c--skeleton" />
+                    <PendingStatus message={message ? "" : t("author.loadingAccount")} />
                   ) : me.registered ? (
                     <>
                       <Flex g="20" ai="center" jc="between" fxw="wrap">

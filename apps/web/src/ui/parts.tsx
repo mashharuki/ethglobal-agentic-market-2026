@@ -1,3 +1,16 @@
+export function PendingStatus({ message }: { message: string }) {
+  return (
+    <div role="status" className="c--pendingStatus">
+      {message && (
+        <>
+          <span className="c--spin" aria-hidden="true" />
+          <span>{message}</span>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function Avatar({ name }: { name: string }) {
   return (
     <span className="c--avatar" aria-hidden="true">

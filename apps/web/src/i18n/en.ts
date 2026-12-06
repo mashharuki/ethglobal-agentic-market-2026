@@ -3,6 +3,10 @@ import type { MessageKey } from "./ja.ts";
 // English text of the site. Same keys and same {placeholders} as ja.ts.
 
 export const en: Record<MessageKey, string> = {
+  "setup.preparingSignIn": "Preparing sign-in…",
+  "reader.preparingWallet": "Preparing your reader wallet and purchase budget…",
+  "reader.returning": "Connection approved. Returning to Claude Code…",
+  "author.loadingAccount": "Checking your author registration…",
   "register.wallet": "Preparing your receiving wallet…",
   "register.sponsorRetry":
     "FetchDog could not prepare your registration fees. Please try again shortly.",
@@ -233,8 +237,10 @@ export const en: Record<MessageKey, string> = {
   "author.check": "Check the payee account",
   "author.associate": "Enable USDC receipts",
   "author.assocFee": "This account pays the fee in test HBAR.",
-  "author.assocWorking": "Working…",
+  "author.assocWorking": "Checking your USDC setup…",
   "author.assocPending": "Signed. Checking the ledger for confirmation.",
+  "author.assocAwaiting":
+    "The ledger has yet to update. Wait a moment, then check your receiving account.",
   "author.assocWallet": "Sign in with the wallet for this payee account.",
   "author.assocFailed": "Could not confirm setup. Please try again.",
   "author.checked": "Confirmed. The account can receive the payment.",

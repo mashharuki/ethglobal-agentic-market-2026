@@ -638,6 +638,24 @@
     border-radius: 50%;
     animation: fd-spin 1s linear infinite;
   }
+  .c--pendingStatus:not(:empty) {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.65rem 0.85rem;
+    border-inline-start: 3px solid var(--accent);
+    background: var(--base-2);
+  }
+  .c--pendingStatus:empty {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .c--pendingStatus .c--spin {
+    flex: none;
+  }
   @keyframes fd-spin {
     to {
       transform: rotate(1turn);

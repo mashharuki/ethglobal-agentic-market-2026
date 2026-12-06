@@ -3,6 +3,10 @@
 // Tags such as <b>..</b> and <code>..</code> are turned into elements by `rich` (see I18n.tsx).
 
 export const ja = {
+  "setup.preparingSignIn": "ログインを準備しています…",
+  "reader.preparingWallet": "読み手用ウォレットと購入予算を準備しています…",
+  "reader.returning": "接続を承認しました。Claude Codeに戻っています…",
+  "author.loadingAccount": "著者アカウントの登録状況を確認しています…",
   "register.wallet": "受取ウォレットを準備しています…",
   "register.sponsorRetry":
     "FetchDogが登録手数料を準備できませんでした。少し待ってから再試行してください。",
@@ -233,8 +237,10 @@ export const ja = {
   "author.check": "受け取り口座を確認する",
   "author.associate": "USDCの受け取りを有効にする",
   "author.assocFee": "手数料はこの口座のテストHBARで支払います。",
-  "author.assocWorking": "処理中…",
+  "author.assocWorking": "USDCの受け取り設定を確認しています…",
   "author.assocPending": "署名済み。台帳への反映を確認しています。",
+  "author.assocAwaiting":
+    "台帳にはまだ反映されていません。少し待ってから受取口座を確認してください。",
   "author.assocWallet": "受け取り口座に対応するウォレットでログインしてください。",
   "author.assocFailed": "受取設定を確認できませんでした。もう一度お試しください。",
   "author.checked": "確認できました。受け取れる状態です。",

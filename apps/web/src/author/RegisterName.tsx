@@ -3,6 +3,7 @@ import { useWallets } from "@privy-io/react-auth";
 import { useEffect, useRef, useState } from "react";
 import { type Address, type Hex, toHex } from "viem";
 import { useI18n } from "../i18n/I18n.tsx";
+import { PendingStatus } from "../ui/parts.tsx";
 import { registerAgent } from "./register-agent.ts";
 
 type Props = {
@@ -163,19 +164,24 @@ export function RegisterName({ author, call, reload }: Props) {
             <strong>.fetchdog.eth</strong>
           </div>
           <small>{t("register.note")}</small>
-          {wallet ? (
-            <code>{wallet.address}</code>
-          ) : (
-            <span role="status">{t("register.wallet")}</span>
-          )}
+          {wallet && <code>{wallet.address}</code>}
           <button
             type="button"
             className="b--btn b--btn--primary"
             disabled={busy || !wallet || !authorLabel.safeParse(label).success}
             onClick={() => void register()}
           >
-            {t(funding ? "register.funding" : busy ? "register.signing" : "register.submit")}
+            {t("register.submit")}
           </button>
+          <PendingStatus
+            message={
+              busy
+                ? t(funding ? "register.funding" : "register.signing")
+                : wallet
+                  ? ""
+                  : t("register.wallet")
+            }
+          />
         </>
       )}
       {stage === "retry" && (
@@ -191,8 +197,8 @@ export function RegisterName({ author, call, reload }: Props) {
         </button>
       )}
       {stage !== "new" && stage !== "retry" && (
-        <p role="status">
-          {t("register.progress", {
+        <PendingStatus
+          message={t("register.progress", {
             name: label ? label + ".fetchdog.eth" : "…",
             step: t(
               stage === "resolver"
@@ -206,7 +212,7 @@ export function RegisterName({ author, call, reload }: Props) {
                       : "register.loading",
             ),
           })}
-        </p>
+        />
       )}
       {error && (
         <p role="alert">

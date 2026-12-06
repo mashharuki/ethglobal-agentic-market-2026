@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import type { Hex } from "viem";
 import { config } from "../config.ts";
 import { useI18n } from "../i18n/I18n.tsx";
+import { PendingStatus } from "../ui/parts.tsx";
 import { associatePayee } from "./associate.ts";
 
 interface Props {
@@ -62,6 +63,7 @@ export function PayeeSetup({ accountId, associated, call, update }: Props) {
           return setNotice("author.checked");
         }
       }
+      setNotice("author.assocAwaiting");
     } catch (error) {
       setNotice(
         error instanceof Error && error.message === "wallet_mismatch"
@@ -76,16 +78,11 @@ export function PayeeSetup({ accountId, associated, call, update }: Props) {
   return (
     <div>
       <button type="button" className="b--btn b--btn--sm" disabled={busy || !ready} onClick={run}>
-        {t(
-          busy
-            ? "author.assocWorking"
-            : associated || submitted
-              ? "author.check"
-              : "author.associate",
-        )}
+        {t(associated || submitted ? "author.check" : "author.associate")}
       </button>
       {!associated && !submitted && <p>{t("author.assocFee")}</p>}
-      {notice && <p role="status">{t(notice)}</p>}
+      <PendingStatus message={busy ? t(notice ?? "author.assocWorking") : ""} />
+      {!busy && notice && <p role="status">{t(notice)}</p>}
     </div>
   );
 }

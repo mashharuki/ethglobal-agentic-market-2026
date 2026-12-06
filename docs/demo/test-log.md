@@ -220,3 +220,11 @@ Hedera Testnetで新規アドレス残高ゼロを読み、著者名40文字の�
 - A real 402 for article-2-approve-beforereleasetime v1 was taken from the public API, with the ENS payee of alice.fetchdog.eth replaced by 0.0.99999999.
 - The buyer stopped before signing: a check before signing failed; nothing was signed. Failed checks: wallet.
 - Signatures: 0. Spend: 0.
+
+### 2026-12-06 著者のウォレットによる HCS 記録と購入（公開環境）
+
+- 送信鍵のない新トピック `0.0.11761034` を作成し、API の `HCS_TOPIC_ID` を差し替えてデプロイした。
+- Mirror Node で確認した記録（2026-12-07 に読み戻し）：#1 testdog の `935d222c…` 版1（支払者 `0.0.11754744`）、#2 bob の `f863e836…` 版1（支払者 `0.0.11763142`）、#3 同 版2（支払者 `0.0.11763142`）。どの記録も、支払者は著者の受取口座。
+- 購入：読み手 `0.0.11758768` が Claude Code（ホスト版の買い手 MCP）から bob の版2を購入。取引 `0.0.7162784-1796565912-967625301` は SUCCESS で、テスト USDC（`0.0.429274`）10000 が `0.0.11758768` から `0.0.11763142` へ移った。
+- 気づいた点：画面から投稿した版1は、検証条件がなく販売 MCP が見積もりを出さなかった（`conditions: expected object, received undefined`）。版2で再投稿して購入できた。著者本人の口座で自分の記事を買うと 402 で失敗する（ハッカソン後に案内を直す）。
+- 未確認：記録の失敗や HBAR 不足のときの画面の挙動。

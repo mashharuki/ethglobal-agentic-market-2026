@@ -3,6 +3,7 @@ import { PrivyProvider, usePrivy } from "@privy-io/react-auth";
 import { useState } from "react";
 import { config } from "../config.ts";
 import { useI18n } from "../i18n/I18n.tsx";
+import { PendingStatus } from "../ui/parts.tsx";
 import { SiteShell } from "../ui/Shell.tsx";
 
 const install = `claude mcp add --scope local --transport http fetchdog-reader ${hostedBuyerUrl}/reader/mcp`;
@@ -79,16 +80,18 @@ function Setup() {
 
 function Consent({ challenge }: { challenge: string }) {
   const { ready, authenticated, login, logout, user, getAccessToken } = usePrivy();
-  const ja = useI18n().locale === "ja";
+  const { locale, t } = useI18n();
+  const ja = locale === "ja";
   const [budget, setBudget] = useState("0.01");
   const [association, setAssociation] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [phase, setPhase] = useState<"preparing" | "returning" | null>(null);
+  const busy = phase !== null;
   const [message, setMessage] = useState("");
   const amount = Math.round(Number(budget) * 1000000);
   const valid = /^(0|1)(\.\d{1,6})?$/.test(budget) && amount <= 1000000;
   async function approve() {
     if (!valid || busy) return;
-    setBusy(true);
+    setPhase("preparing");
     setMessage("");
     try {
       const token = await getAccessToken();
@@ -109,15 +112,15 @@ function Consent({ challenge }: { challenge: string }) {
         target.password
       )
         throw Error();
+      setPhase("returning");
       window.location.assign(target.href);
     } catch {
+      setPhase(null);
       setMessage(
         ja
           ? "接続できませんでした。Claude Code の /mcp から認証をやり直してください。"
           : "Couldn’t connect. Restart authentication from /mcp in Claude Code.",
       );
-    } finally {
-      setBusy(false);
     }
   }
   return (
@@ -141,12 +144,18 @@ function Consent({ challenge }: { challenge: string }) {
           </p>
           <label className="buyer-budget">
             {ja ? "15分間の購入予算（最大1テストUSDC）" : "15-minute budget (up to 1 test USDC)"}
-            <input inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} />
+            <input
+              inputMode="decimal"
+              value={budget}
+              disabled={busy}
+              onChange={(e) => setBudget(e.target.value)}
+            />
           </label>
           <label className="buyer-option">
             <input
               type="checkbox"
               checked={association}
+              disabled={busy}
               onChange={(e) => setAssociation(e.target.checked)}
             />
             {ja
@@ -159,19 +168,24 @@ function Consent({ challenge }: { challenge: string }) {
             disabled={!ready || busy || !valid}
             onClick={approve}
           >
-            {busy
-              ? ja
-                ? "接続中…"
-                : "Connecting…"
-              : ja
-                ? "予算を承認してClaudeに戻る"
-                : "Approve budget and return to Claude"}
+            {ja ? "予算を承認してClaudeに戻る" : "Approve budget and return to Claude"}
           </button>
           <p role="status" className="buyer-notice">
             {message}
           </p>
         </>
       )}
+      <PendingStatus
+        message={
+          phase === "preparing"
+            ? t("reader.preparingWallet")
+            : phase === "returning"
+              ? t("reader.returning")
+              : !ready
+                ? t("setup.preparingSignIn")
+                : ""
+        }
+      />
     </>
   );
 }
