@@ -22,12 +22,16 @@
       "type": "http",
       "url": "https://mcp.motion.dev"
     },
-    "fetchdog-cloud": {
+    "fetchdog-buyer": {
       "type": "http",
       "url": "https://fetchdog-buyer-mcp.avp-104-106-107-a78.workers.dev/mcp",
       "headers": {
         "Authorization": "Bearer ${FETCHDOG_MCP_TOKEN}"
       }
+    },
+    "fetchdog-seller": {
+      "type": "http",
+      "url": "https://fetchdog-seller-mcp.avp-104-106-107-a78.workers.dev/mcp"
     }
   }
 }
