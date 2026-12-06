@@ -83,6 +83,8 @@ export async function serveWallet(
               throw Error("Run associate_usdc first.");
             if (!Number.isSafeInteger(job.price) || job.price < 1 || job.price > s.remaining)
               throw Error("Budget exceeded.");
+            if (BigInt(account.balanceAtomic) < BigInt(job.price))
+              throw Error("Check wallet_status and top up test USDC on Hedera Testnet.");
             // Reserve locally before any signature, also enforcing the human-approved budget at the wallet.
             let reserved = false;
             const purchase = await buyWithWallet({

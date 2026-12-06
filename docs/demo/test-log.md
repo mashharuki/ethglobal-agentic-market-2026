@@ -186,3 +186,7 @@ Not tried: another account, an account whose key is already published, an accoun
 ### 初回登録のHBAR補助
 
 Hedera Testnetで新規アドレス残高ゼロを読み、著者名40文字の登録・URI更新のガスを見積もった。計591,504＋551,834 gas、確認時点の合計約2.31 HBAR。新規アドレスへの5 HBAR送金の見積りは644,541 gas。これらは読み取りシミュレーション。模擬RPCと実際のECDSA署名でチェーン296・宛先・不足額・送金手数料の上限を確認し、D1試験では署名の不一致、再送、同じウォレットの再申請、24時間上限を検証した。
+
+### 2026-12-06 公開買い手MCP（Claude Code、支出ゼロ）
+
+公開HTTPの買い手MCPにClaude Code 2.1.337から接続した。connect_walletがPrivyの予算承認画面を返した。search_articlesでNoPermissionを検索して2記事を取得し、ask_scopeでarticle-1-cancel-nopermission v1にコンパイル時の型エラーを質問した。販売MCPからexcludedとexclusionsが返った。同一アカウントのWorkerへのアクセスにはAPI・販売MCPそれぞれのService Bindingを使用。387テストとNewmanの57アサーションが成功。公開Privyでの予算承認から購入本文の引き渡し、および買い手MCPからの実際の関連付けは本人の署名待ち。

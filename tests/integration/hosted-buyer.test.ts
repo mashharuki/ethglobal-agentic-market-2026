@@ -18,7 +18,14 @@ async function setup(association: boolean) {
     .run();
   const grant = await active(db, id);
   if (!grant) throw Error();
-  const env = { DB: db, WEB_ORIGIN: "https://web.example", API_URL: "https://api.example" };
+  const boundService = { fetch: (...args: Parameters<typeof fetch>) => fetch(...args) };
+  const env = {
+    API: boundService,
+    SELLER: boundService,
+    DB: db,
+    WEB_ORIGIN: "https://web.example",
+    API_URL: "https://api.example",
+  };
   const call = (path: string, key = secret, body = {}) =>
     browserRoute(
       env,

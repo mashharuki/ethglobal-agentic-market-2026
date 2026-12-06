@@ -25,9 +25,11 @@ const versionInput = {
   articleId: z.string().min(1).max(150),
   version: z.number().int().positive(),
 };
-async function sellerCall(tool: string, input: Record<string, unknown>) {
+async function sellerCall(env: Env, tool: string, input: Record<string, unknown>) {
   const client = new Client({ name: "fetchdog-buyer", version: "1" });
-  const transport = new StreamableHTTPClientTransport(new URL(sellerEndpoint));
+  const transport = new StreamableHTTPClientTransport(new URL(sellerEndpoint), {
+    fetch: (url, init) => env.SELLER.fetch(url, init),
+  });
   try {
     await client.connect(transport);
     const response = await client.callTool({ name: tool, arguments: input });
@@ -41,7 +43,7 @@ async function sellerCall(tool: string, input: Record<string, unknown>) {
 }
 async function mcp(env: Env, request: Request) {
   const server = new McpServer({ name: "fetchdog-buyer", version: "1.0.0" });
-  const api = createApiClient(env.API_URL, (u, i) => fetch(u, i));
+  const api = createApiClient(env.API_URL, (u, i) => env.API.fetch(u, i));
   const text = (data: unknown) => ({
     content: [{ type: "text" as const, text: JSON.stringify(data) }],
   });
@@ -132,7 +134,7 @@ async function mcp(env: Env, request: Request) {
         "Ask the public seller MCP about an article before buying. Only send a general scope question.",
       inputSchema: { ...versionInput, question: z.string().min(1).max(500) },
     },
-    async (input) => text(await sellerCall("ask_scope", input)),
+    async (input) => text(await sellerCall(env, "ask_scope", input)),
   );
   server.registerTool(
     "assess_and_buy",
@@ -148,7 +150,7 @@ async function mcp(env: Env, request: Request) {
     async (input) => {
       const g = await grant();
       const ref = { articleId: input.articleId, version: input.version };
-      const result = await sellerCall("get_preview", ref);
+      const result = await sellerCall(env, "get_preview", ref);
       if (!result.found) return text({ outcome: "skip" });
       const preview = ArticlePreviewSchema.parse(result.preview);
       if (preview.id !== ref.articleId || preview.version !== ref.version)
@@ -168,7 +170,7 @@ async function mcp(env: Env, request: Request) {
       );
       if (resolved.kind !== "resolved" || resolved.resolution.mcpEndpoint !== sellerEndpoint)
         throw Error("Unverified seller endpoint");
-      const quote = await sellerCall("get_quote", ref);
+      const quote = await sellerCall(env, "get_quote", ref);
       if (
         !quote.found ||
         quote.quote.articleId !== ref.articleId ||

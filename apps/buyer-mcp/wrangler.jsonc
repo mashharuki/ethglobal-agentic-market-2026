@@ -11,6 +11,10 @@
       "migrations_dir": "../api/migrations"
     }
   ],
+  "services": [
+    { "binding": "API", "service": "fetchdog-api" },
+    { "binding": "SELLER", "service": "fetchdog-seller-mcp" }
+  ],
   "triggers": { "crons": ["*/15 * * * *"] },
   "vars": {
     "WEB_ORIGIN": "https://web-one-orpin-42.vercel.app",

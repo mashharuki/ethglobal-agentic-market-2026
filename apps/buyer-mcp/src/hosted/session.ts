@@ -4,6 +4,8 @@ import { z } from "zod";
 
 export interface Env {
   DB: D1Database;
+  API: { fetch: typeof fetch };
+  SELLER: { fetch: typeof fetch };
   WEB_ORIGIN: string;
   API_URL: string;
 }
@@ -45,7 +47,7 @@ export async function browserRoute(env: Env, request: Request, path: string) {
       return Response.json({ error: "invalid_expiry" }, { status: 400 });
     const token = request.headers.get("X-Privy-Token");
     if (!token) return Response.json({ error: "login_required" }, { status: 401 });
-    const me = await fetch(`${env.API_URL}/api/me`, {
+    const me = await env.API.fetch(`${env.API_URL}/api/me`, {
       headers: { Authorization: `Bearer ${token}` },
       redirect: "error",
     });
