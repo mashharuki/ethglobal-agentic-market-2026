@@ -50,7 +50,7 @@ FetchDog
 >
 > Process. I built this with Claude Code and Codex using Spec Kit. The specs, plans, tasks, research notes and prompts are all in the repo (specs/, .specify/, AGENTS.md, docs/demo/buyer-prompt.md). pnpm check runs type generation, typecheck, Biome, Knip, jscpd, Vitest, the build, Wrangler dry-runs and a Newman suite against a local Worker.
 >
-> Not verified: other ENSIP-31 apps may not read my chain 296 form of Hedera as Hedera, and I have not yet run a full purchase through the hosted buyer MCP from an interactive Claude Code session on the public deployment. Everything runs on testnets.
+> Not verified: other ENSIP-31 apps may not read my chain 296 form of Hedera as Hedera, and I have not yet run a full purchase through the hosted buyer MCP from an interactive Claude Code session on the public deployment. Everything runs on testnets. Trust assumption for the hosted buyer: after a reader approves a budget, FetchDog's server can sign hashes with the reader's Privy wallet until the budget expires. The budget, payee and price limits, and for the reader-only wallet also the 15-minute expiry, are enforced by FetchDog's server code, not by the Privy policy, because the purchase hash is not known when the budget is approved. The local stdio buyer signs with the reader's own key and needs no such trust.
 
 ## 5. 使った技術（タグの欄）
 
@@ -142,7 +142,7 @@ ENS (ENSv2, EAC, ENSIP-11/25/26/31), Hedera (x402, HCS, Mirror Node, ERC-8004), 
 
 ## 9. 確かめていないこと（正直に書く）
 
-> Not verified: other ENSIP-31 apps may not read my chain 296 form of Hedera as Hedera. Sepolia's ENSv2 is older than main, so I do not use some newer features. A purchase from the web page with a Privy wallet worked once on the public testnets, but I did not try other accounts or the failure cases. I have not yet completed a purchase through the hosted buyer MCP from an interactive Claude Code session on the public deployment; scripts and tests cover the same logic. An article posted from the author page is saved but cannot be sold until an operator script records its version hash on HCS, and that script is not connected to the page. Everything runs on testnets.
+> Not verified: other ENSIP-31 apps may not read my chain 296 form of Hedera as Hedera. Sepolia's ENSv2 is older than main, so I do not use some newer features. A purchase from the web page with a Privy wallet worked once on the public testnets, but I did not try other accounts or the failure cases. I have not yet completed a purchase through the hosted buyer MCP from an interactive Claude Code session on the public deployment; scripts and tests cover the same logic. An article posted from the author page is saved but cannot be sold until an operator script records its version hash on HCS, and that script is not connected to the page. Everything runs on testnets. Trust assumption for the hosted buyer: after a reader approves a budget, FetchDog's server can sign hashes with the reader's Privy wallet until the budget expires. The budget, payee and price limits, and for the reader-only wallet also the 15-minute expiry, are enforced by FetchDog's server code, not by the Privy policy, because the purchase hash is not known when the budget is approved. The local stdio buyer signs with the reader's own key and needs no such trust.
 
 ## 10. 提出の前に、あなたが確かめること
 
