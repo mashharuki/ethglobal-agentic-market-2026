@@ -12,7 +12,7 @@ const TOPIC = "0.0.1002";
 const BODY = "# 記事\n\n本文\n";
 let db: D1Database;
 let bucket: R2Bucket;
-let messages: Map<number, { message: string; ts: string } | "down">;
+let messages: Map<number, { message: string; ts: string; payer?: string } | "down">;
 let hash: string;
 
 const env = (extra: Record<string, string> = {}) =>
@@ -76,6 +76,7 @@ beforeEach(async () => {
         consensus_timestamp: found.ts,
         sequence_number: Number(match[2]),
         topic_id: TOPIC,
+        payer_account_id: found.payer ?? "0.0.1001",
       }),
     );
   });
@@ -155,6 +156,20 @@ describe("confirming an HCS record (T056)", () => {
     expect((await state()).state).toBe("stored");
   });
 
+  it("does not make it sellable when another account sent the record (409 not_author)", async () => {
+    messages.set(7, { message: record(), ts: "1.000000001", payer: "0.0.2002" });
+    const response = await confirm();
+    expect(response.status).toBe(409);
+    expect(((await response.json()) as { reason: string }).reason).toBe("not_author");
+    expect((await state()).state).toBe("stored");
+  });
+
+  it("makes it sellable when the author's own account sent the record", async () => {
+    messages.set(7, { message: record(), ts: "1.000000001", payer: "0.0.1001" });
+    expect((await confirm()).status).toBe(200);
+    expect((await state()).state).toBe("sellable");
+  });
+
   it("answers 503 and changes nothing while the Mirror Node is down", async () => {
     messages.set(7, "down");
     expect((await confirm()).status).toBe(503);
@@ -203,6 +218,12 @@ describe("operator token (until Privy lands in T054)", () => {
   ) => confirm(undefined, token, extra);
 
   it("lets the operator confirm any article's record, and still checks the record itself", async () => {
+    expect((await withToken("op-secret-value")).status).toBe(200);
+    expect((await state()).state).toBe("sellable");
+  });
+
+  it("accepts the operator's own record even though it was not paid by the author", async () => {
+    messages.set(7, { message: record(), ts: "1.000000001", payer: "0.0.2002" });
     expect((await withToken("op-secret-value")).status).toBe(200);
     expect((await state()).state).toBe("sellable");
   });

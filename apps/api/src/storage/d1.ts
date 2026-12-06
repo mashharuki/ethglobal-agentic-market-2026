@@ -524,13 +524,14 @@ export interface OwnArticleRow {
   title: string;
   priceAtomic: string;
   state: VersionState;
+  bodySha256: string;
 }
 
 /** Every version of every article of one author, newest article first. */
 export async function listOwnVersions(db: D1Database, authorId: string): Promise<OwnArticleRow[]> {
   const rows = await db
     .prepare(
-      `SELECT a.id AS article_id, a.status, v.version, v.title, v.price_atomic, v.state
+      `SELECT a.id AS article_id, a.status, v.version, v.title, v.price_atomic, v.state, v.body_sha256
        FROM articles a JOIN article_versions v ON v.article_id = a.id
        WHERE a.author_id = ?1 ORDER BY a.rowid DESC, v.version DESC`,
     )
@@ -543,6 +544,7 @@ export async function listOwnVersions(db: D1Database, authorId: string): Promise
     title: r.title as string,
     priceAtomic: r.price_atomic as string,
     state: r.state as VersionState,
+    bodySha256: r.body_sha256 as string,
   }));
 }
 

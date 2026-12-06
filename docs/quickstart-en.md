@@ -85,7 +85,7 @@ If you disconnect during payment, check the transaction list before trying to bu
 
 ## Publish as an author
 
-Open the author page from the menu and sign in with Privy. On your first visit, register your author name and associate the receiving account with USDC. Choose **New post**, enter the title, topics, and Markdown body, review the free excerpt, and save. The version goes on sale once the operator records its hash on HCS and the API verifies it.
+Open the author page from the menu and sign in with Privy. On your first visit, register your author name and associate the receiving account with USDC. Choose **New post**, enter the title, topics, and Markdown body, review the free excerpt, and save. After saving, your wallet records the version's hash on HCS (the payee account pays the fee in test HBAR) and the API verifies it; the version then goes on sale. If recording fails, press **Start selling** on the version in your list.
 
 ## Use the local buyer MCP with Claude Code or Codex
 

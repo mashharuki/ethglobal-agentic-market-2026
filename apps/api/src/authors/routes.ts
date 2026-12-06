@@ -100,7 +100,9 @@ export function authorRoutes({
   routes.get("/articles", async (c) => {
     const who = await session(c);
     if (who === null) return c.json({ error: "unauthorized" }, 401);
-    return c.json(await listOwnVersions(c.env.DB, who.authorId));
+    const rows = await listOwnVersions(c.env.DB, who.authorId);
+    // The topic is the same for every row; it is repeated so each row has all the wallet needs.
+    return c.json(rows.map((row) => ({ ...row, hcsTopicId: c.var.config.hcsTopicId })));
   });
 
   // The latest version of one of my articles as a manuscript (title, price, conditions, body), to fill

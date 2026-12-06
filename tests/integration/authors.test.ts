@@ -22,6 +22,7 @@ const env = () =>
     FACILITATOR_URL: "http://facilitator.stub",
     PAYMENT_ASSET: "0.0.429274",
     HEDERA_MIRROR_NODE_URL: "http://mirror.stub",
+    HCS_TOPIC_ID: "0.0.1002",
   }) as unknown as CloudflareBindings;
 
 const call = (method: string, path: string, token: string | null) =>
@@ -114,7 +115,11 @@ describe("GET /api/me/articles", () => {
       version: number;
       state: string;
       status: string;
+      bodySha256: string;
+      hcsTopicId: string | null;
     }[];
+    expect(list.every((r) => /^[0-9a-f]{64}$/.test(r.bodySha256))).toBe(true);
+    expect(list.every((r) => r.hcsTopicId === "0.0.1002")).toBe(true);
     expect(list.map((r) => [r.articleId, r.version, r.state, r.status])).toEqual([
       ["a2", 1, "stored", "unlisted"],
       ["a1", 2, "stored", "published"],

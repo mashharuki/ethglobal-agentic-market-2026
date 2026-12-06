@@ -24,6 +24,7 @@ const env = () =>
     FACILITATOR_URL: "http://facilitator.stub",
     PAYMENT_ASSET: "0.0.429274",
     HEDERA_MIRROR_NODE_URL: "http://mirror.stub",
+    HCS_TOPIC_ID: "0.0.1002",
   }) as unknown as CloudflareBindings;
 
 const manuscript = (over: Record<string, unknown> = {}) => ({
@@ -61,8 +62,22 @@ const post = (token: string | null, body: unknown = manuscript()) =>
 const created = async (token = "author-u1", body: unknown = manuscript()) => {
   const response = await post(token, body);
   expect(response.status).toBe(201);
-  return (await response.json()) as { id: string; version: number; bodySha256: string };
+  return (await response.json()) as {
+    id: string;
+    version: number;
+    bodySha256: string;
+    hcsTopicId: string | null;
+  };
 };
+
+describe("what a saved version tells the author's wallet", () => {
+  it("returns the topic to record into, so the wallet can write the HCS record", async () => {
+    const first = await created();
+    expect(first.hcsTopicId).toBe("0.0.1002");
+    const revision = await call("PUT", `/api/articles/${first.id}`, "author-u1", manuscript());
+    expect(((await revision.json()) as { hcsTopicId: string }).hcsTopicId).toBe("0.0.1002");
+  });
+});
 
 const versions = async (id: string) =>
   (

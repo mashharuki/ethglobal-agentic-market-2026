@@ -216,7 +216,13 @@ export function articleRoutes({ servers, verifyAuthor, now = () => new Date() }:
     switch (outcome.kind) {
       case "ok":
         return c.json(
-          { id: outcome.id, version: outcome.version, bodySha256: outcome.bodySha256 },
+          {
+            id: outcome.id,
+            version: outcome.version,
+            bodySha256: outcome.bodySha256,
+            // Where the author's wallet writes the record; null until the topic is configured.
+            hcsTopicId: c.var.config.hcsTopicId,
+          },
           201,
         );
       case "author_not_registered":

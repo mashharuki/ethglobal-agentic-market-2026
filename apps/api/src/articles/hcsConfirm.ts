@@ -3,7 +3,7 @@ import { getSeller, getVersion, markSellable } from "../storage/d1";
 import { getBody } from "../storage/r2";
 
 // A version becomes sellable only after its HCS record has been read back from the Mirror Node and
-// matches what is stored (FR-004). The Worker never writes to HCS and holds no key for it (R-10).
+// matches what is stored (FR-004). The Worker never writes to HCS and holds no key for it (R-10); the author's wallet writes it.
 
 export type ConfirmOutcome =
   | { kind: "sellable" }
@@ -18,7 +18,8 @@ type ConfirmMismatch =
   | "not_a_version_record"
   | "other_version"
   | "hash_mismatch"
-  | "stored_body_mismatch";
+  | "stored_body_mismatch"
+  | "not_author";
 
 export interface ConfirmDeps {
   db: D1Database;
@@ -59,6 +60,11 @@ export async function confirmHcsRecord(
     return { kind: "unavailable", reason: "mirror_node_unavailable" };
   }
   if (message === null) return { kind: "mismatch", reason: "message_not_found" };
+  // The topic has no submit key, so anyone can write to it. Only a record that the author's own
+  // account sent counts; the operator (who may confirm for any article) is exempt.
+  if (input.operator !== true && message.payerAccountId !== seller.payToAccountId) {
+    return { kind: "mismatch", reason: "not_author" };
+  }
   const record = parseVersionRecord(message.message);
   if (record === null) return { kind: "mismatch", reason: "not_a_version_record" };
   if (record.articleId !== input.articleId || record.version !== input.version) {

@@ -303,6 +303,8 @@ export interface components {
                     id: string;
                     version: number;
                     bodySha256: string;
+                    /** @description Topic the author's wallet writes the version record to */
+                    hcsTopicId: string | null;
                 };
             };
         };

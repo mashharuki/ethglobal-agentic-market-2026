@@ -1,7 +1,9 @@
 // Records each article version on HCS and asks the API to confirm it (T057, FR-004).
 //
-//   node scripts/publish-version.ts --create-topic [--execute]
-//        creates the HCS topic for version records (submit key = the operator key)
+//   node scripts/publish-version.ts --create-topic [--open] [--execute]
+//        creates the HCS topic for version records (submit key = the operator key). With --open
+//        the topic has no submit key, so authors can record their own versions from their wallets;
+//        the API then accepts a record only when the author's own account sent it.
 //   node scripts/publish-version.ts [--execute]
 //        for every stored demo article version: records it on HCS (once, even if the run is
 //        stopped and repeated) and calls the API to confirm it, which makes it sellable
@@ -64,11 +66,11 @@ async function main(): Promise<void> {
   const client = Client.forTestnet().setOperator(AccountId.fromString(accountId), key);
 
   if (args.includes("--create-topic")) {
-    if (!execute) return console.log("plan only: would create a topic (use --execute)");
-    const response = await new TopicCreateTransaction()
-      .setTopicMemo("FetchDog article versions")
-      .setSubmitKey(key.publicKey)
-      .execute(client);
+    const kind = args.includes("--open") ? "an open topic (no submit key)" : "a topic";
+    if (!execute) return console.log(`plan only: would create ${kind} (use --execute)`);
+    const create = new TopicCreateTransaction().setTopicMemo("FetchDog article versions");
+    if (!args.includes("--open")) create.setSubmitKey(key.publicKey);
+    const response = await create.execute(client);
     const topicId = (await response.getReceipt(client)).topicId?.toString();
     return console.log(
       `created topic ${topicId}. Set HCS_TOPIC_ID to it (apps/api/wrangler.jsonc) and redeploy.`,
