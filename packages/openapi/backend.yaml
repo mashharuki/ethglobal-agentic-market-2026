@@ -272,7 +272,7 @@ components:
   responses:
     VersionStored:
       description: Version stored; not sellable until the HCS record is confirmed
-      content: { application/json: { schema: { type: object, required: [id, version, bodySha256], properties: { id: { type: string }, version: { type: integer }, bodySha256: { type: string } } } } }
+      content: { application/json: { schema: { type: object, required: [id, version, bodySha256, hcsTopicId], properties: { id: { type: string }, version: { type: integer }, bodySha256: { type: string }, hcsTopicId: { type: [string, 'null'], description: Topic the author's wallet writes the version record to } } } } }
     ValidationError:
       description: Missing verification conditions
       content: { application/json: { schema: { $ref: '#/components/schemas/ValidationErrorBody' } } }
