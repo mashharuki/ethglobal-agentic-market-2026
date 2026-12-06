@@ -77,6 +77,7 @@ export async function startStubServer() {
             consensus_timestamp: found.consensusTimestamp,
             sequence_number: Number(hcs[2]),
             topic_id: hcs[1],
+            payer_account_id: found.payer,
           }),
         );
       }
@@ -95,9 +96,11 @@ export async function startStubServer() {
         );
       }
       if (request.method === "POST" && url.pathname === "/control/hcs") {
-        const { sequence, message } = JSON.parse((await readBody(request)).toString("utf8"));
+        const { sequence, message, payer } = JSON.parse((await readBody(request)).toString("utf8"));
         hcsMessages.set(Number(sequence), {
           message,
+          // The account that sent the record; the API accepts only the author's own (newman-a).
+          payer: payer ?? "0.0.1001",
           consensusTimestamp: `1796400000.${String(sequence).padStart(9, "0")}`,
         });
         return send(response, 200, JSON.stringify({ sequence }));

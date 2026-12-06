@@ -82,7 +82,7 @@ export async function anchorVersion(input: {
   }
 }
 
-export type ConfirmResult =
+type ConfirmResult =
   | { kind: "sellable" }
   /** The API looked at the record and said no; trying again will not change it. */
   | { kind: "rejected"; reason: string }
