@@ -1,6 +1,5 @@
 import {
   ArticlePreviewSchema,
-  buyerAsset,
   createApiClient,
   createMirrorClient,
   LocalFactsSchema,
@@ -19,6 +18,8 @@ import { createSepoliaEnsReader } from "../discovery/ensClient.ts";
 import { assessArticle } from "../tools/assess.ts";
 import { runOfflineJob } from "./offline.ts";
 import { active, bearer, browserRoute, type Env, type Grant, reserve } from "./session.ts";
+
+import { walletBalance } from "./wallet-balance.ts";
 
 const guards = new Map<number, ReturnType<typeof createGuard>>();
 const mirror = "https://testnet.mirrornode.hedera.com";
@@ -99,26 +100,12 @@ async function mcp(env: Env, request: Request, ctx?: Lifetime, readerSession?: s
     "wallet_status",
     {
       description:
-        "Own wallet, optional FetchDog name, remaining budget, HBAR and USDC in atomic units. Show faucet links when needed.",
-      inputSchema: {},
+        "Own wallet, optional FetchDog name, remaining budget, HBAR and USDC in atomic units. Show faucet links when needed. Set waitForFirstUsdc after a faucet request to recheck a zero balance twice.",
+      inputSchema: { waitForFirstUsdc: z.boolean().optional() },
     },
-    async () => {
+    async ({ waitForFirstUsdc }) => {
       const g = await grant();
-      const r = await fetch(`${mirror}/api/v1/accounts/${g.address}`);
-      if (!r.ok && r.status !== 404) throw Error("Mirror Node unavailable");
-      const account = r.ok
-        ? ((await r.json()) as { account: string; balance: { balance: number } })
-        : null;
-      let balance: string | null = null;
-      if (account) {
-        const t = await fetch(
-          `${mirror}/api/v1/accounts/${account.account}/tokens?token.id=${buyerAsset}`,
-        );
-        if (!t.ok) throw Error("Mirror Node unavailable");
-        const entries = (await t.json()) as { tokens: { token_id: string; balance: number }[] };
-        const entry = entries.tokens.find((x) => x.token_id === buyerAsset);
-        balance = entry ? String(entry.balance) : null;
-      }
+      const balance = await walletBalance(mirror, g.address, waitForFirstUsdc === true);
       const used = await env.DB.prepare(
         "SELECT COALESCE(SUM(price),0) AS used FROM buyer_jobs WHERE session=? AND state!='unsigned'",
       )
@@ -128,14 +115,9 @@ async function mcp(env: Env, request: Request, ctx?: Lifetime, readerSession?: s
         address: g.address,
         signingMode: g.wallet_id ? "background" : "browser",
         ens: g.ens,
-        accountId: account?.account ?? null,
-        hbarTinybar: account?.balance.balance ?? 0,
-        associated: balance !== null,
-        usdcAtomic: balance ?? "0",
+        ...balance,
         remainingBudgetAtomic: g.budget - (used ?? 0),
         expires: g.expires,
-        hbarFaucet: account?.balance.balance ? undefined : "https://portal.hedera.com/faucet",
-        usdcFaucet: balance && balance !== "0" ? undefined : "https://faucet.circle.com/",
         network: "Hedera Testnet",
       });
     },

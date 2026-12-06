@@ -51,7 +51,7 @@ FetchDogの associate_usdc で、このウォレットをテストUSDCに関連�
 ジョブIDが返ったら job_status で完了を確認し、wallet_status で結果を見せて。
 ```
 
-関連付け後、テストUSDC残高が0.01未満なら、案内されたUSDCのfaucetでHedera Testnetを選び、自分の入金先に補充します。反映は同じ残高確認プロンプトで確かめられます。
+関連付け後、テストUSDC残高が0.01未満なら、案内されたUSDCのfaucetでHedera Testnetを選び、自分の入金先に補充します。初回の入金後は「wallet_status を waitForFirstUsdc=true で呼んで」と頼むと、残高がゼロの間は4秒間隔で最大2回読み直します。
 
 ### 4. 無料で記事を探す
 

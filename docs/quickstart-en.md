@@ -50,7 +50,7 @@ Use FetchDog’s associate_usdc to associate this wallet with test USDC.
 If you get a job ID, poll job_status until it finishes, then show wallet_status.
 ```
 
-If your balance is below 0.01 test USDC after association, select **Hedera Testnet** at the suggested USDC faucet and fund your deposit address. Repeat the balance check to confirm receipt.
+If your balance is below 0.01 test USDC after association, select **Hedera Testnet** at the suggested USDC faucet and fund your deposit address. After your first deposit, ask Claude to call `wallet_status` with `waitForFirstUsdc=true`. If the balance is zero, it checks again up to twice at four-second intervals.
 
 ### 4. Ask the seller a question for free
 
