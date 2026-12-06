@@ -190,3 +190,14 @@ Hedera Testnetで新規アドレス残高ゼロを読み、著者名40文字の�
 ### 2026-12-06 公開買い手MCP（Claude Code、支出ゼロ）
 
 公開HTTPの買い手MCPにClaude Code 2.1.337から接続した。connect_walletがPrivyの予算承認画面を返した。search_articlesでNoPermissionを検索して2記事を取得し、ask_scopeでarticle-1-cancel-nopermission v1にコンパイル時の型エラーを質問した。販売MCPからexcludedとexclusionsが返った。同一アカウントのWorkerへのアクセスにはAPI・販売MCPそれぞれのService Bindingを使用。387テストとNewmanの57アサーションが成功。公開Privyでの予算承認から購入本文の引き渡し、および買い手MCPからの実際の関連付けは本人の署名待ち。
+
+### 2026-12-06 公開買い手MCP（Claude Code、実購入）
+
+公開HTTPの買い手MCP（`fetchdog-cloud`）に、対話のClaude Codeから接続して、記事を1回購入した。公開環境で、対話のClaude Codeからホスト版の買い手を使った購入が通ったのは、これが初めて。
+
+- 買い手：Privyの読み手用ウォレット、Hedera `0.0.11758768`。予算は0.05テストUSDCを承認。購入前に `wallet_status` で USDC 20（`usdcAtomic` 20000000）、関連付け済み、HBAR 約8.97 を確認。
+- `search_articles` で NoPermission の記事を検索。`article-1-cancel-nopermission` 版1（著者 `alice.fetchdog.eth`、0.01テストUSDC、HCS `0.0.11737434` #1）が該当。`article-2` は除外条件に当たると判断。
+- 購入を指示すると、`assess_and_buy` が `done` で終わった。支払いの取引 [`0.0.7162784-1796543694-446123265`](https://hashscan.io/testnet/transaction/1796543700.827449104)（10000 atomic）。本文のハッシュ `5e1922e6…373ff5` が検索時の `bodySha256` と一致し、引用の検証は `verified: true`。
+- 取引IDの先頭 `0.0.7162784` は、12/5 の S1 と同じく、取引を送ったアカウント（ファシリテーター）で、買い手の口座ではない。
+- 気づいた点：`associate_usdc` のジョブは `unconfirmed` のまま終わった（関連付けと入金は成功していた）。`assess_and_buy` の `facts` の SDK の版を、AIは読者の環境ではなくリポジトリの `docs/demo/inputs/package.json` から取った。
+- 未確認：他の口座、残高不足・予算超過・期限切れのときの挙動。
