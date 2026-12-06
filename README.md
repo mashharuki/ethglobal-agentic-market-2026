@@ -14,6 +14,8 @@
 
 アニメーションは設計上の流れを示しています。[操作できる概要図の HTML](docs/demo/fetchdog-flow.html) をブラウザで開くと、二つのケースを切り替え、一手ずつ確認できます。
 
+English: [Animated walkthrough](docs/demo/fetchdog-flow-en.gif) · [Interactive walkthrough](docs/demo/fetchdog-flow-en.html)
+
 - **購入**。手元のエラーが記事の検証条件に一致。著者の ENS 名から販売窓口、受取先、資産を解決し、身元と支払い要求を照合してから Hedera Testnet で x402 決済します。決済後に、本文の一行・記事の版・取引を示します。
 - **見送り**。記事・版・価格・予算はそのまま、エラーだけをビルドエラーに変更。記事が扱う実行時の条件から外れるため、支払い署名 0 回、支出 0 で終わります。
 - **Claude Codeとの接続**。メニューの「AIで接続」で15分間の予算を承認します。公開の買い手MCPには検索語や照合に必要な事実を渡します。開いたままのブラウザーが購入依頼を受け取り、Privyで署名して結果をClaude Codeに返します。

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="../branding/icon-square.png" type="image/png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works · FetchDog</title>
+<link rel="stylesheet" href="fetchdog-flow.css">
+</head>
+<body>
+<main>
+  <section class="frame" aria-labelledby="heading">
+    <header class="masthead">
+      <img src="../branding/icon-square.png" alt="">
+      <strong>FetchDog</strong>
+    </header>
+    <div class="story">
+      <div class="story-header">
+        <h1 id="heading">How it works</h1>
+        <span class="route" id="route"></span>
+      </div>
+      <div class="network" id="network" aria-label="Data flow">
+        <svg class="wires" id="wires" aria-hidden="true">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc590f"></path>
+            </marker>
+          </defs>
+          <g id="connections"></g>
+        </svg>
+        <section class="zone" aria-label="User device">
+          <p class="zone-title">User device</p>
+          <div class="node" id="developer"><strong>Claude Code</strong></div>
+          <div class="node" id="wallet"><strong>Privy wallet</strong></div>
+          <div class="node" id="web"><strong>Web app</strong></div>
+        </section>
+        <section class="zone" aria-label="FetchDog services">
+          <p class="zone-title">Cloudflare Workers</p>
+          <div class="node" id="buyer"><strong>Buyer MCP</strong></div>
+          <div class="node" id="seller"><strong>Seller MCP</strong></div>
+          <div class="node" id="orders"><strong>Article API</strong></div>
+        </section>
+        <section class="zone" aria-label="Blockchain & author">
+          <p class="zone-title">Blockchain & author</p>
+          <div class="node" id="ens"><strong>ENS・ERC-8004</strong></div>
+          <div class="node" id="hedera"><strong>Hedera Testnet</strong></div>
+          <div class="node" id="author"><strong>Author</strong></div>
+        </section>
+      </div>
+    </div>
+    <section class="event" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <output id="counter" aria-label="Current step"></output>
+    </section>
+  </section>
+  <div class="controls">
+    <div class="switch" role="group" aria-label="Scenario">
+      <button type="button" id="buy">Runtime error · Buy</button>
+      <button type="button" id="skip">Build error · Skip</button>
+    </div>
+    <button type="button" id="previous">Back</button>
+    <button type="button" id="play">Play</button>
+    <button type="button" id="next">Next</button>
+  </div>
+  <p class="sr-only" id="announcement" role="status"></p>
+  <details class="steps">
+    <summary>Read the walkthrough</summary>
+    <ol id="transcript"></ol>
+  </details>
+</main>
+<script>
+  const search = {
+    title: "Claude previews two articles",
+    description: "Claude Code searches through the buyer MCP and compares the seller’s free previews with the developer’s question.",
+    data: "Each preview includes an excerpt or test conditions, a version and a price.",
+    edges: [["developer", "buyer"], ["buyer", "orders"], ["buyer", "seller"]],
+  };
+
+  const stories = {
+    buy: [
+      {
+        title: "The author opens the editor",
+        description: "On the first visit, the author signs in with Privy, registers an ENS name and associates their receiving account with test USDC.",
+        data: "Author page → New post",
+        edges: [["author", "web"]],
+      },
+      {
+        title: "The author submits the article",
+        description: "The author enters a title, topics and the article text. The article API saves the new version.",
+        data: "An operator records the version hash in HCS. Once the API verifies it, the version goes on sale.",
+        edges: [["web", "orders"]],
+      },
+      {
+        title: "The buyer approves a 15-minute budget",
+        description: "The buyer approves the budget with Privy, leaves the tab open and runs the connection command in their terminal.",
+        data: "Budget: 0.01 test USDC. The buyer can also allow a one-time USDC association.",
+        edges: [["wallet", "buyer"], ["developer", "buyer"]],
+      },
+      search,
+      {
+        title: "The runtime error matches",
+        description: "The owner’s cancellation call fails with NoPermission. The preview covers this case. The full article shows the exact arguments and a successful run.",
+        data: "The buyer selects the article about cancellation.",
+        nodes: ["buyer"],
+        edges: [],
+      },
+      {
+        title: "Verify the author and payee",
+        description: "The buyer MCP checks the author’s ENS and ERC-8004 records, gets a quote for that version from the seller MCP and reserves the amount.",
+        data: "The ENS records identify the sales endpoint, payee, asset and network.",
+        edges: [["buyer", "ens"], ["ens", "buyer"], ["buyer", "seller"]],
+      },
+      {
+        title: "The wallet checks the quote and signs",
+        description: "The open browser tab picks up the purchase request and checks the amount, asset and payee in the API’s HTTP 402 response before signing with Privy.",
+        data: "The article API returns its payment terms to the buyer.",
+        edges: [["buyer", "wallet"], ["wallet", "orders"], ["orders", "wallet"]],
+      },
+      {
+        title: "The author receives 0.01 test USDC",
+        description: "The API retrieves the requested version and checks its hash before settling the payment.",
+        data: "Signed payment → Article API → Blocky402 → Hedera Testnet",
+        edges: [["wallet", "orders"], ["orders", "hedera"], ["hedera", "author"]],
+      },
+      {
+        title: "Claude quotes the supporting line",
+        description: "After settlement, the browser verifies the article and its version. Claude Code retrieves the result through the buyer MCP and returns a quote and transaction ID.",
+        data: "Article → Browser → Buyer MCP → Claude Code",
+        edges: [["orders", "wallet"], ["wallet", "buyer"], ["buyer", "developer"]],
+      },
+    ],
+    skip: [
+      {
+        title: "Try the same search with a build error",
+        description: "This time the developer reports a build error for the same call. The two articles, versions, prices and budget stay the same.",
+        data: "Local input: build error and relevant code.",
+        edges: [["developer", "buyer"]],
+      },
+      search,
+      {
+        title: "No match. No payment.",
+        description: "The build fails before the code can run. Both articles cover runtime errors, so Claude explains the mismatch and skips the purchase.",
+        data: "Payment signatures: 0. Total spent: 0 test USDC.",
+        edges: [["buyer", "developer"]],
+      },
+    ],
+  };
+
+  const labels = { buy: "Buy", skip: "Skip", replay: "Replay", play: "Play", pause: "Pause" };
+</script>
+<script src="fetchdog-flow.js"></script>
+</body>
+</html>
