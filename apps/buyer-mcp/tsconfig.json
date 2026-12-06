@@ -4,5 +4,5 @@
     "target": "ESNext",
     "lib": ["ESNext", "DOM"]
   },
-  "include": ["src"]
+  "include": ["src", "../api/worker-configuration.d.ts"]
 }

@@ -1,0 +1,19 @@
+{
+  "name": "fetchdog-buyer-mcp",
+  "main": "src/hosted/worker.ts",
+  "compatibility_date": "2026-12-04",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fetchdog",
+      "database_id": "bda1ba09-8428-4e45-8290-7736420763b6",
+      "migrations_dir": "../api/migrations"
+    }
+  ],
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "vars": {
+    "WEB_ORIGIN": "https://web-one-orpin-42.vercel.app",
+    "API_URL": "https://fetchdog-api.avp-104-106-107-a78.workers.dev"
+  }
+}

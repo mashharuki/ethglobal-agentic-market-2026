@@ -4,6 +4,8 @@ import registrationMigration from "../../../apps/api/migrations/0002_author_regi
 
 import feeMigration from "../../../apps/api/migrations/0003_author_fee_grants.sql?raw";
 
+import buyerMigration from "../../../apps/api/migrations/0004_buyer_sessions.sql?raw";
+
 // A small D1 look-alike over a real in-memory SQLite database that has the real migration
 // applied, so constraints (unique indexes, CHECKs, foreign keys) behave as they do in D1.
 
@@ -38,6 +40,7 @@ export function createFakeD1(): D1Database {
   db.exec(migration);
   db.exec(registrationMigration);
   db.exec(feeMigration);
+  db.exec(buyerMigration);
   const fake = {
     prepare: (sql: string) => new Statement(db, sql),
     async batch(statements: Statement[]) {

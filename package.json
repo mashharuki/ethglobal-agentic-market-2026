@@ -15,7 +15,7 @@
     "jscpd": "jscpd",
     "test": "vitest run --passWithNoTests",
     "build": "pnpm --filter @fetchdog/web build",
-    "dryrun": "pnpm --filter @fetchdog/api --filter @fetchdog/seller-mcp --if-present dryrun",
+    "dryrun": "pnpm --filter @fetchdog/api --filter @fetchdog/seller-mcp --if-present dryrun && pnpm --dir apps/api exec wrangler deploy --minify --dry-run --config ../buyer-mcp/wrangler.jsonc --outdir dist/hosted",
     "newman": "node tests/postman/run-newman.mjs",
     "seed:fixture": "node scripts/seed-fixture.ts",
     "check": "pnpm generate:check && pnpm typecheck && pnpm lint && pnpm knip && pnpm jscpd && pnpm test && pnpm build && pnpm dryrun && pnpm newman",

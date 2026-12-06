@@ -1,0 +1,148 @@
+import { budgetConsent, sha256Hex } from "@fetchdog/shared";
+import { type Hex, verifyMessage } from "viem";
+import { z } from "zod";
+
+export interface Env {
+  DB: D1Database;
+  WEB_ORIGIN: string;
+  API_URL: string;
+}
+export interface Grant {
+  id: string;
+  address: string;
+  ens: string | null;
+  budget: number;
+  allow_association: number;
+  expires: number;
+}
+const approval = z.object({
+  address: z.string().regex(/^0x[\da-fA-F]{40}$/),
+  amount: z.number().int().min(0).max(1_000_000),
+  association: z.boolean(),
+  expires: z.number().int(),
+  signature: z.string().regex(/^0x[\da-fA-F]{130}$/),
+});
+export async function active(db: D1Database, id: string) {
+  return db
+    .prepare(
+      "SELECT id,address,ens,budget,allow_association,expires FROM buyer_sessions WHERE id=? AND revoked=0 AND expires>?",
+    )
+    .bind(id, Date.now())
+    .first<Grant>();
+}
+export function bearer(request: Request) {
+  return /^Bearer ([a-f0-9]{64})$/.exec(request.headers.get("Authorization") ?? "")?.[1];
+}
+export async function browserRoute(env: Env, request: Request, path: string) {
+  const secret = bearer(request);
+  if (!secret) return Response.json({ error: "unauthorized" }, { status: 401 });
+  const id = await sha256Hex(await sha256Hex(secret));
+  if (path === "/approve") {
+    const parsed = approval.safeParse(await request.json());
+    if (!parsed.success) return Response.json({ error: "invalid_approval" }, { status: 400 });
+    const { address, amount, association, expires, signature } = parsed.data;
+    if (expires <= Date.now() || expires > Date.now() + 16 * 60000)
+      return Response.json({ error: "invalid_expiry" }, { status: 400 });
+    const token = request.headers.get("X-Privy-Token");
+    if (!token) return Response.json({ error: "login_required" }, { status: 401 });
+    const me = await fetch(`${env.API_URL}/api/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+      redirect: "error",
+    });
+    if (!me.ok) return Response.json({ error: "login_required" }, { status: 401 });
+    const profile = (await me.json()) as {
+      authorId: string;
+      sellerEnsName?: string;
+      payToAccountId?: string;
+    };
+    const valid = await verifyMessage({
+      address: address as Hex,
+      message: budgetConsent(id, address, amount, association, expires),
+      signature: signature as Hex,
+    });
+    if (!valid) return Response.json({ error: "wrong_wallet" }, { status: 403 });
+    // A new approval replaces the user's previous session. Replaying this same signed grant must never reset its spending.
+    const exists = await env.DB.prepare("SELECT 1 FROM buyer_sessions WHERE id=?").bind(id).first();
+    if (exists) return Response.json({ error: "already_open" }, { status: 409 });
+    const acct = profile.payToAccountId
+      ? await fetch(`https://testnet.mirrornode.hedera.com/api/v1/accounts/${address}`).then(
+          async (r) => (r.ok ? ((await r.json()) as { account: string }).account : null),
+        )
+      : null;
+    await env.DB.batch([
+      env.DB.prepare("UPDATE buyer_sessions SET revoked=1 WHERE owner=? AND id<>?").bind(
+        profile.authorId,
+        id,
+      ),
+      env.DB.prepare(
+        "INSERT INTO buyer_sessions(id,owner,address,ens,budget,allow_association,expires) VALUES(?,?,?,?,?,?,?)",
+      ).bind(
+        id,
+        profile.authorId,
+        address,
+        acct && acct === profile.payToAccountId ? (profile.sellerEnsName ?? null) : null,
+        amount,
+        Number(association),
+        expires,
+      ),
+    ]);
+    return Response.json({ ok: true });
+  }
+  if (!(await active(env.DB, id)))
+    return Response.json({ error: "session_expired" }, { status: 401 });
+  if (path === "/valid") return Response.json({ active: true });
+  if (path === "/stop") {
+    await env.DB.prepare("UPDATE buyer_sessions SET revoked=1 WHERE id=?").bind(id).run();
+    return Response.json({ ok: true });
+  }
+  if (path === "/claim") {
+    const job = await env.DB.prepare(
+      "UPDATE buyer_jobs SET state='working' WHERE id=(SELECT id FROM buyer_jobs WHERE session=? AND state='queued' ORDER BY rowid LIMIT 1) AND state='queued' RETURNING id,article,version,price",
+    )
+      .bind(id)
+      .first();
+    return Response.json({ job });
+  }
+  if (path === "/finish") {
+    const body = z
+      .object({ id: z.uuid(), result: z.string().max(500000), unsigned: z.boolean() })
+      .parse(await request.json());
+    // Release only an unsigned reservation, never a payment with uncertain settlement.
+    await env.DB.prepare(
+      "UPDATE buyer_jobs SET result=?,state=? WHERE session=? AND id=? AND state='working'",
+    )
+      .bind(body.result, body.unsigned ? "unsigned" : "done", id, body.id)
+      .run();
+    return Response.json({ ok: true });
+  }
+  return Response.json({ error: "not_found" }, { status: 404 });
+}
+
+export async function reserve(
+  db: D1Database,
+  g: Grant,
+  article: string,
+  version: number,
+  price: number,
+) {
+  const association = version === 0;
+  const jobId = crypto.randomUUID();
+  await db
+    .prepare(`INSERT OR IGNORE INTO buyer_jobs(id,session,article,version,price)
+ SELECT ?,id,?,?,? FROM buyer_sessions WHERE id=? AND revoked=0 AND expires>?
+ AND (?=0 OR allow_association=1) AND
+ budget>=?+COALESCE((SELECT SUM(price) FROM buyer_jobs WHERE session=? AND state!='unsigned'),0)
+ ON CONFLICT(session,article,version) DO UPDATE SET id=excluded.id, state='queued',result=NULL,price=excluded.price WHERE buyer_jobs.state='unsigned'`)
+    .bind(jobId, article, version, price, g.id, Date.now(), Number(association), price, g.id)
+    .run();
+  const job = await db
+    .prepare("SELECT id,state,result FROM buyer_jobs WHERE session=? AND article=? AND version=?")
+    .bind(g.id, article, version)
+    .first();
+  return (
+    job ?? {
+      stopped: true,
+      reason: association ? "association_not_authorized" : "budget_or_session_limit",
+    }
+  );
+}
