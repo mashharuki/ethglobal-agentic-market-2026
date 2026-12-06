@@ -14,3 +14,7 @@
 5. 同一購入の結果が unconfirmed の場合は取引履歴を照合する。新しい予算で再購入する前に着金の有無を確認する。
 
 Privy の SDK 型で `secp256k1_sign` を指定できる。運用アプリでこのメソッドを期限付きで許可できるかは手順4で確認する。承認に失敗した場合は接続コマンドを発行しない。買い手と別の署名者が同じウォレットに既に設定されている場合、既存の許可を維持するためバックグラウンド署名の更新は停止する。[期限ポリシーの仕様](https://docs.privy.io/controls/policies/example-policies/timebound)
+
+### 公開環境で署名用IDが取得できない場合
+
+2026-12-06、Privy が FetchDog の Web に配信する公開設定で `embedded_wallet_config.mode = legacy-embedded-wallets-only` を確認した。この間はブラウザー署名を使用する。運営者は Privy Dashboard の **Wallets → Advanced → Request access to migrate to TEE** から手続きを確認する。切り替えはアプリ全体に及び、既存ウォレットの移行は一方向。TEE 有効化後は同じアカウントで再ログインし、ウォレットIDを取得して購入権限を承認する。[Privyの移行手順](https://docs.privy.io/recipes/tee-wallet-migration-guide)

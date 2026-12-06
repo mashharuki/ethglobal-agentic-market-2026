@@ -32,10 +32,12 @@ export async function post(secret: string, path: string, body: unknown = {}, acc
     redirect: "error",
   });
   if (!r.ok) {
-    if (path === "/approve") {
+    if (path === "/approve" || path === "/activate") {
       const data = (await r.json().catch(() => null)) as { error?: unknown } | null;
       const reason = typeof data?.error === "string" ? data.error : "";
-      if (["login_required", "wrong_wallet", "invalid_expiry"].includes(reason))
+      if (
+        ["login_required", "wrong_wallet", "invalid_expiry", "delegation_missing"].includes(reason)
+      )
         throw Error(reason);
     }
     throw Error(path !== "/approve" && r.status === 401 ? "session_expired" : "network_error");
