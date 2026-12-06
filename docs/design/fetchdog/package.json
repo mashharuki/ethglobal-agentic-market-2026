@@ -1,7 +1,0 @@
-{
-  "name": "fetchdog-mockup",
-  "private": true,
-  "devDependencies": {
-    "motion": "15.0.0"
-  }
-}
