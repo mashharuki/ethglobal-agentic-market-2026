@@ -22,7 +22,7 @@ Meanwhile, agents can read someone’s experiment for free and use it to produce
 
 ## Demo and data flow
 
-Give the buyer the same two articles and change just the error. For a runtime error, it pays 0.01 test USDC for the reproduction steps. For a build error, both articles are out of scope and it spends nothing.
+In the demo, one author publishes a post about moving a vinext app to Cloudflare Workers. Asked how the author set it up, the reader's AI sees that the free lines match but the steps are missing, so it buys once and quotes the answer. Asked something the free lines already answer, it pays nothing. If a question does not fit the post, the AI skips it and signs nothing.
 
 ![An author publishes an article and the buyer decides whether to pay](docs/images/flow/fetchdog-flow-en.gif)
 
