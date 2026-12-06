@@ -24,10 +24,7 @@
     },
     "fetchdog-buyer": {
       "type": "http",
-      "url": "https://fetchdog-buyer-mcp.avp-104-106-107-a78.workers.dev/mcp",
-      "headers": {
-        "Authorization": "Bearer ${FETCHDOG_MCP_TOKEN}"
-      }
+      "url": "https://fetchdog-buyer-mcp.avp-104-106-107-a78.workers.dev/reader/mcp"
     },
     "fetchdog-seller": {
       "type": "http",
