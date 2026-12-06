@@ -16,7 +16,7 @@
     "PAYMENT_NETWORK": "hedera:testnet",
     "HEDERA_MIRROR_NODE_URL": "https://testnet.mirrornode.hedera.com",
     // HCS topic that holds article version records (created for this submission, T042).
-    "HCS_TOPIC_ID": "0.0.11737434",
+    "HCS_TOPIC_ID": "0.0.11761034",
     // Privy (author login). The app id is the token's audience; the verification key is the app's
     // PUBLIC key from the Privy dashboard (neither is a secret).
     "PRIVY_APP_ID": "clsy0a89f00ih13j1tbkj5dtr",
