@@ -7,6 +7,76 @@ import { SiteShell } from "../ui/Shell.tsx";
 
 const install = `claude mcp add --scope local --transport http fetchdog-reader ${hostedBuyerUrl}/reader/mcp`;
 
+function Setup() {
+  const { locale, t } = useI18n();
+  const ja = locale === "ja";
+  const [format, setFormat] = useState<"cli" | "json">("cli");
+  const [notice, setNotice] = useState("");
+  const snippet =
+    format === "cli"
+      ? install
+      : JSON.stringify(
+          {
+            mcpServers: {
+              "fetchdog-reader": { type: "http", url: `${hostedBuyerUrl}/reader/mcp` },
+            },
+          },
+          null,
+          2,
+        );
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(snippet);
+      setNotice(t("wallet.copied"));
+    } catch {
+      setNotice(ja ? "コードを選択してコピーしてください。" : "Select the code to copy it.");
+    }
+  }
+  return (
+    <>
+      <fieldset className="reader-formats" aria-label={ja ? "設定方法" : "Setup method"}>
+        {(["cli", "json"] as const).map((value) => (
+          <button
+            type="button"
+            className="b--btn"
+            key={value}
+            aria-pressed={format === value}
+            onClick={() => {
+              setFormat(value);
+              setNotice("");
+            }}
+          >
+            {value === "cli" ? (ja ? "ターミナル" : "Terminal") : ".mcp.json"}
+          </button>
+        ))}
+      </fieldset>
+      <div>
+        <p>
+          {format === "cli"
+            ? ja
+              ? "プロジェクトのフォルダで実行します。"
+              : "Run in your project folder."
+            : ja
+              ? "プロジェクト直下の .mcp.json に追加します。"
+              : "Add this entry to .mcp.json in your project root."}
+        </p>
+        <pre className="reader-install">
+          <code>{snippet}</code>
+        </pre>
+        <button className="b--btn" type="button" onClick={copy}>
+          {t("wallet.copy")}
+        </button>{" "}
+        <span role="status">{notice}</span>
+      </div>
+      <p>
+        {ja ? "Claude Codeを開き、" : "Open Claude Code and select "}
+        <code>/mcp → fetchdog-reader → Authenticate</code>
+        {ja ? " でログインします。" : " to sign in."}
+      </p>
+    </>
+  );
+}
+
 function Consent({ challenge }: { challenge: string }) {
   const { ready, authenticated, login, logout, user, getAccessToken } = usePrivy();
   const ja = useI18n().locale === "ja";
@@ -114,7 +184,13 @@ export default function ReaderPage() {
       <main className="buyer-wrap">
         <section className="buyer-card">
           <header className="buyer-head">
-            <h1>Claude Code × FetchDog</h1>
+            <h1>
+              {challenge
+                ? "Claude Code × FetchDog"
+                : ja
+                  ? "Claude Codeに接続"
+                  : "Connect Claude Code"}
+            </h1>
           </header>
           {challenge ? (
             <PrivyProvider
@@ -127,19 +203,7 @@ export default function ReaderPage() {
               <Consent challenge={challenge} />
             </PrivyProvider>
           ) : (
-            <>
-              <p>
-                {ja
-                  ? "ターミナルで読み手用MCPを追加します。"
-                  : "Add the reader MCP from your terminal."}
-              </p>
-              <code className="reader-install">{install}</code>
-              <p>
-                {ja
-                  ? "Claude Codeで /mcp → fetchdog-reader → Authenticate を選び、Privyにログインして予算を決めます。"
-                  : "In Claude Code, open /mcp → fetchdog-reader → Authenticate. Sign in with Privy and choose a budget."}
-              </p>
-            </>
+            <Setup />
           )}
         </section>
       </main>

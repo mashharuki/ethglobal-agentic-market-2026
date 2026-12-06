@@ -1,12 +1,12 @@
 import type { ArticlePreview as Preview } from "@fetchdog/shared";
-import { Box, Cluster, Flex, Stack, Text, WithSide } from "lism-css/react";
+import { Box, Cluster, Stack, Text, WithSide } from "lism-css/react";
 import { useEffect, useState } from "react";
 import { config } from "../config.ts";
 import { useI18n } from "../i18n/I18n.tsx";
 import { formatUsdc } from "../receipt/receipt.ts";
 import { VersionHistory } from "../receipt/VersionHistory.tsx";
 import { BuyDialog } from "../ui/BuyDialog.tsx";
-import { ArticleTitle, Avatar } from "../ui/parts.tsx";
+import { ArticleTitle, AuthorEnsLink } from "../ui/parts.tsx";
 import { SiteShell } from "../ui/Shell.tsx";
 
 // One article version, as a buyer's AI sees it before paying: the verification conditions, the price,
@@ -99,12 +99,7 @@ function Detail({ preview: p }: { preview: Preview }) {
           <h1>
             <ArticleTitle title={p.title} />
           </h1>
-          <Flex g="15" ai="center" fxw="wrap">
-            <Avatar name={p.sellerEnsName} />
-            <Stack g="5">
-              <Text fw="bold">{p.sellerEnsName}</Text>
-            </Stack>
-          </Flex>
+          <AuthorEnsLink name={p.sellerEnsName} />
         </Stack>
 
         {"publicPreview" in p ? (

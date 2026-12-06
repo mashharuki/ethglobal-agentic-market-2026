@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { config } from "../config.ts";
 import { useI18n } from "../i18n/I18n.tsx";
 import { formatUsdc } from "../receipt/receipt.ts";
-import { ArticleTitle, Avatar } from "../ui/parts.tsx";
+import { ArticleTitle, AuthorEnsLink } from "../ui/parts.tsx";
 
 // The public list of articles for sale, as cards: what it was verified against, who wrote it and the
 // price. A search box and one chip per SDK narrow the list. Each card links to the detail page. No
@@ -104,10 +104,7 @@ export function ArticleList() {
         <ul className="c--feed">
           {shown.map((a) => (
             <li key={a.id + "-" + a.version}>
-              <a
-                className="c--story"
-                href={`?article=${encodeURIComponent(a.id)}&version=${a.version}`}
-              >
+              <div className="c--story">
                 <span className="c--story_topic">
                   {"conditions" in a && (
                     <span
@@ -122,18 +119,22 @@ export function ArticleList() {
                   {topics(a).join(" · ")} {"conditions" in a && a.conditions.sdkVersion}
                 </span>
                 <h3>
-                  <ArticleTitle title={a.title} />
+                  <a
+                    className="c--story_link"
+                    href={`?article=${encodeURIComponent(a.id)}&version=${a.version}`}
+                  >
+                    <ArticleTitle title={a.title} />
+                  </a>
                 </h3>
                 <div className="c--story_footer">
                   <span className="c--story_author">
-                    <Avatar name={a.sellerEnsName} />
-                    {a.sellerEnsName}
+                    <AuthorEnsLink name={a.sellerEnsName} />
                   </span>
                   <span className="c--story_price">
                     {formatUsdc(a.priceAtomic)} <small>USDC</small> <i aria-hidden="true">→</i>
                   </span>
                 </div>
-              </a>
+              </div>
             </li>
           ))}
         </ul>
