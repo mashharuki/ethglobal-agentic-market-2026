@@ -38,6 +38,7 @@ function Budget() {
     if (!wallet || busy || atomic < 0 || atomic > 1e6) return;
     setBusy(true);
     setStatus("");
+    let stage = "login_required";
     try {
       const secret = Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) =>
         b.toString(16).padStart(2, "0"),
@@ -45,6 +46,9 @@ function Budget() {
       const token = await sha256Hex(secret);
       const expires = Date.now() + 15 * 60000;
       const address = wallet.address;
+      const access = await getAccessToken();
+      if (!access) throw Error("login_required");
+      stage = "signature";
       const provider = await wallet.getEthereumProvider();
       const signature = await provider.request({
         method: "personal_sign",
@@ -53,8 +57,7 @@ function Budget() {
           address,
         ],
       });
-      const access = await getAccessToken();
-      if (!access) throw Error();
+      stage = "network_error";
       await post(
         secret,
         "/approve",
@@ -82,8 +85,11 @@ function Budget() {
           }
         },
       );
-    } catch {
-      setStatus("error");
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : "";
+      setStatus(
+        ["wrong_wallet", "login_required", "invalid_expiry"].includes(reason) ? reason : stage,
+      );
     } finally {
       setBusy(false);
     }
@@ -174,7 +180,24 @@ function Budget() {
       <p role="status">
         {
           {
-            error: ja ? "操作を完了できませんでした。" : "Action failed.",
+            error: ja
+              ? "コピーできませんでした。ブラウザーの権限を確認してください。"
+              : "Allow clipboard access and try again.",
+            signature: ja
+              ? "もう一度「予算を承認」を押し、ウォレットで署名してください。"
+              : "Try again and complete the wallet signature.",
+            login_required: ja
+              ? "ログインの有効期限が切れました。ページを再読み込みして接続してください。"
+              : "Reload this page and reconnect your wallet.",
+            wrong_wallet: ja
+              ? "表示中のウォレットで署名してください。"
+              : "Sign with the wallet shown above.",
+            invalid_expiry: ja
+              ? "端末の時計を確認して、もう一度承認してください。"
+              : "Check your device clock and approve again.",
+            network_error: ja
+              ? "承認結果を確認できませんでした。少し待って再試行してください。"
+              : "Couldn’t confirm approval. Wait a moment and try again.",
             copied: ja ? "コピーしました。" : "Copied.",
             retry: ja ? "再接続中…" : "Reconnecting…",
             job: ja ? "処理結果をClaudeに返しています。" : "Returning result to Claude.",

@@ -49,9 +49,11 @@ export async function browserRoute(env: Env, request: Request, path: string) {
     if (!token) return Response.json({ error: "login_required" }, { status: 401 });
     const me = await env.API.fetch(`${env.API_URL}/api/me`, {
       headers: { Authorization: `Bearer ${token}` },
-      redirect: "error",
-    });
-    if (!me.ok) return Response.json({ error: "login_required" }, { status: 401 });
+      redirect: "manual",
+    }).catch(() => null);
+    if (me?.status === 401 || me?.status === 403)
+      return Response.json({ error: "login_required" }, { status: 401 });
+    if (!me?.ok) return Response.json({ error: "login_unavailable" }, { status: 503 });
     const profile = (await me.json()) as {
       authorId: string;
       sellerEnsName?: string;

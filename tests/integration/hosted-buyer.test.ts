@@ -107,7 +107,11 @@ it("requires the connected wallet's budget signature and rejects replay after re
     );
   vi.stubGlobal(
     "fetch",
-    vi.fn(async () => Response.json({ authorId: "another-owner" })),
+    vi.fn(async (_url, options) => {
+      expect(options.redirect).toBe("manual");
+      expect(options.headers.Authorization).toBe("Bearer test-login");
+      return Response.json({ authorId: "another-owner" });
+    }),
   );
   try {
     expect((await approve(20000)).status).toBe(403);

@@ -30,7 +30,15 @@ export async function post(secret: string, path: string, body: unknown = {}, acc
     body: JSON.stringify(body),
     redirect: "error",
   });
-  if (!r.ok) throw Error(r.status === 401 ? "session_expired" : "network_error");
+  if (!r.ok) {
+    if (path === "/approve") {
+      const data = (await r.json().catch(() => null)) as { error?: unknown } | null;
+      const reason = typeof data?.error === "string" ? data.error : "";
+      if (["login_required", "wrong_wallet", "invalid_expiry"].includes(reason))
+        throw Error(reason);
+    }
+    throw Error(path !== "/approve" && r.status === 401 ? "session_expired" : "network_error");
+  }
   return r.json();
 }
 export async function serveWallet(
