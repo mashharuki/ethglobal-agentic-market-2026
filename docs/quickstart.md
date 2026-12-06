@@ -1,10 +1,12 @@
 # FetchDog クイックスタート
 
-[README](../README.md) · [技術詳解](technical-details.md)
+[English](quickstart-en.md) · **日本語**
+
+[README](../README.ja.md) · [技術詳解](technical-details.md)
 
 ## ブラウザーで試す
 
-1. [ライブデモ](https://web-one-orpin-42.vercel.app/)で記事を開き、無料プレビューと価格を確認します。
+1. [ライブデモ](https://web-one-orpin-42.vercel.app/?lang=ja)で記事を開き、無料プレビューと価格を確認します。
 2. メニューの「著者確認」で `alice.fetchdog.eth` を検索すると、販売窓口・受取口座・決済資産をログイン前に確認できます。
 3. ブラウザーで購入する場合は、記事ページの購入ボタンからPrivyにログインします。支払いにはHedera TestnetのテストUSDCを使います。
 
@@ -20,7 +22,7 @@ claude --version
 
 ### 1. ブラウザーで予算を決める
 
-1. FetchDogのメニューから[「AIで接続」](https://web-one-orpin-42.vercel.app/?buyer)を開き、Privyでログインします。初回はウォレットが作られ、画面に自分のアドレスが出ます。
+1. FetchDogのメニューから[「AIで接続」](https://web-one-orpin-42.vercel.app/?buyer&lang=ja)を開き、Privyでログインします。初回はウォレットが作られ、画面に自分のアドレスが出ます。
 2. デモ記事を1件試すなら、15分間の合計予算に **0.01** と入力します。初めてこのウォレットでテストUSDCを使う場合は「USDCの関連付け」を許可します。関連付けには自分のテストHBARを使います。
 3. 「予算を承認」を押して署名し、**「接続コマンドをコピー」** を押します。承認時点の記事代はゼロです。購入時にこのタブが署名するので、使い終わるまで開いておきます。
 

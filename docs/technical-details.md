@@ -1,6 +1,8 @@
 # FetchDog 技術詳解
 
-[README](../README.md) · [クイックスタート](quickstart.md)
+[English](technical-details-en.md) · **日本語**
+
+[README](../README.ja.md) · [クイックスタート](quickstart.md)
 
 ## 普通のMarkdownを売る
 

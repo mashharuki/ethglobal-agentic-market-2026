@@ -1,5 +1,7 @@
 # 買い手の指示（Claude Code・Codex に渡す）
 
+[English](buyer-prompt-en.md) · **日本語** · [クイックスタート](../quickstart.md)
+
 デモの S1〜S3 で、開発者の Claude Code が使う指示。**従来形式の判断は買い手 MCP の決定的な規則が行う。** Claude Code の役目は、(1) 手元のエラーとコードから「事実」を決まった形で抜き出す、(2) `assess_article` の結果を説明する、の 2 つだけ。
 
 ## 設定の例（`.mcp.json`）

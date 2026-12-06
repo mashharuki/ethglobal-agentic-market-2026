@@ -1,5 +1,7 @@
 # デモの入力（S1・S2・S3）
 
+[English](README-en.md) · **日本語** · [クイックスタート](../../quickstart.md)
+
 デモで Claude Code に渡す相談の素材。実機（Sepolia）で得た出力をそのまま使い、値は書き換えていない。質問文は S1・S3 で同じ。S2 だけは、添付がコンパイラ出力なので `NoPermission` とは言わない（[`build-error/`](build-error/README.md)）。指示は [`../buyer-prompt.md`](../buyer-prompt.md)。
 
 `package.json`（[`package.json`](package.json)）は、**4 つの場面すべてに添付する**。SDK の名前と版（`@bloxchain/sdk` 2.0.2）はエラーやコードの本文に出てこないため、AI は `package.json` から読む。
