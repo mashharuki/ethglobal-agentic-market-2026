@@ -152,19 +152,20 @@
           </defs>
           <g id="connections"></g>
         </svg>
-        <section class="zone" aria-label="開発者の端末">
-          <p class="zone-title">開発者の端末</p>
+        <section class="zone" aria-label="利用者の端末">
+          <p class="zone-title">利用者の端末</p>
           <div class="node" id="developer"><strong>Claude Code</strong></div>
           <div class="node" id="wallet"><strong>Privy ウォレット</strong></div>
+          <div class="node" id="web"><strong>画面UI</strong></div>
         </section>
         <section class="zone" aria-label="FetchDog の公開サービス">
           <p class="zone-title">Cloudflare Workers</p>
           <div class="node" id="buyer"><strong>買い手 MCP</strong></div>
           <div class="node" id="seller"><strong>販売 MCP</strong></div>
-          <div class="node" id="orders"><strong>本文・購入 API</strong></div>
+          <div class="node" id="orders"><strong>記事 API</strong></div>
         </section>
-        <section class="zone" aria-label="公開チェーンと著者">
-          <p class="zone-title">公開チェーンと著者</p>
+        <section class="zone" aria-label="ブロックチェーンと著者">
+          <p class="zone-title">ブロックチェーンと著者</p>
           <div class="node" id="ens"><strong>ENS・ERC-8004</strong></div>
           <div class="node" id="hedera"><strong>Hedera Testnet</strong></div>
           <div class="node" id="author"><strong>著者</strong></div>
@@ -202,10 +203,16 @@
   const stories = {
     buy: [
       {
-        title: "著者が記事を投稿する",
-        description: "Privyでログインし、ENS名を登録。受取口座をUSDCに関連付け、題名・トピック・本文を投稿します。",
+        title: "著者が投稿画面を開く",
+        description: "初回はPrivyでログインし、著者のENS名を登録して受取口座をUSDCに関連付けます。",
+        data: "著者ページ → 新規投稿",
+        edges: [["author", "web"]],
+      },
+      {
+        title: "画面から記事を投稿する",
+        description: "著者が題名・トピック・本文を入力して投稿すると、記事APIが新しい版を保存します。",
         data: "運営がHCSに版を記録 → APIが確認 → 販売開始",
-        edges: [["author", "orders"]],
+        edges: [["web", "orders"]],
       },
       {
         title: "15分間の予算を承認する",
