@@ -208,3 +208,15 @@ Hedera Testnetで新規アドレス残高ゼロを読み、著者名40文字の�
 
 - 確認済み（単体・結合テスト）：Mirror Node の記録から支払者を読む、他人の口座の記録は409 `not_author`、著者の口座・運営は従来どおり、保存と一覧の応答に本文のハッシュと記録先のトピックを含める、記録の取引が著者の口座を支払者にして本文の記録を載せる、読み戻しは「未反映」と503だけ再試行する。
 - 未確認（公開環境）：送信鍵のない新トピックでの記録、著者画面の「販売を開始」から販売中になること、HashScan で支払者が著者の口座であること。これらは新しいトピックを作成し、`HCS_TOPIC_ID` を差し替えてデプロイしたあとに記録する。
+
+## S7 live: stale payee (SC-005) 2026-12-06T11:12:32.739Z (commit 3d9e7ac)
+
+- A real 402 for article-2-approve-beforereleasetime v1 was taken from the public API, with the ENS payee of alice.fetchdog.eth replaced by 0.0.99999999.
+- The buyer stopped before signing: a check before signing failed; nothing was signed. Failed checks: wallet.
+- Signatures: 0. Spend: 0.
+
+## S7 live: stale payee (SC-005) 2026-12-06T12:51:16.618Z (commit 7451e64)
+
+- A real 402 for article-2-approve-beforereleasetime v1 was taken from the public API, with the ENS payee of alice.fetchdog.eth replaced by 0.0.99999999.
+- The buyer stopped before signing: a check before signing failed; nothing was signed. Failed checks: wallet.
+- Signatures: 0. Spend: 0.
