@@ -170,6 +170,32 @@ describe("mirror node reads", () => {
     expect(message?.consensusTimestamp).toBe("1700000005.000000000");
   });
 
+  it("reports which account paid for an HCS message, and null when the node omits it", async () => {
+    const payload = btoa("x");
+    const client = createMirrorClient(
+      BASE,
+      fakeFetch({
+        "/api/v1/topics/0.0.55/messages/4": () =>
+          jsonResponse({
+            message: payload,
+            consensus_timestamp: "1700000006.000000000",
+            sequence_number: 4,
+            topic_id: "0.0.55",
+            payer_account_id: "0.0.7162784",
+          }),
+        "/api/v1/topics/0.0.55/messages/5": () =>
+          jsonResponse({
+            message: payload,
+            consensus_timestamp: "1700000007.000000000",
+            sequence_number: 5,
+            topic_id: "0.0.55",
+          }),
+      }),
+    );
+    expect((await getHcsMessage(client, "0.0.55", 4))?.payerAccountId).toBe("0.0.7162784");
+    expect((await getHcsMessage(client, "0.0.55", 5))?.payerAccountId).toBeNull();
+  });
+
   it("rejects responses that do not match the expected shape, and server errors", async () => {
     const client = createMirrorClient(
       BASE,

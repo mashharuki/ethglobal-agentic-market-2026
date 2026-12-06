@@ -192,6 +192,8 @@ const hcsMessageSchema = z.object({
   consensus_timestamp: z.string(),
   sequence_number: z.number(),
   topic_id: z.string(),
+  // The account that paid for (sent) the message. Older fixtures and some nodes omit it.
+  payer_account_id: z.string().nullish(),
 });
 
 export interface HcsMessage {
@@ -200,6 +202,8 @@ export interface HcsMessage {
   consensusTimestamp: string;
   /** UTF-8 text of the message payload. */
   message: string;
+  /** The account that submitted (and paid for) the message; null when the node did not say. */
+  payerAccountId: string | null;
 }
 
 /** Reads one HCS message by topic and sequence number. null if it does not exist. */
@@ -232,6 +236,7 @@ const decodeHcs = (m: z.infer<typeof hcsMessageSchema>): HcsMessage => {
     sequence: m.sequence_number,
     consensusTimestamp: m.consensus_timestamp,
     message: new TextDecoder().decode(bytes),
+    payerAccountId: m.payer_account_id ?? null,
   };
 };
 
