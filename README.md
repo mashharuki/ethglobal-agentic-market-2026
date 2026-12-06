@@ -10,11 +10,11 @@
 
 ## デモとデータの流れ
 
-![FetchDog の購入・見送りのアニメーション。同じ 2 記事に対して、実行時エラーでは購入し、ビルドエラーでは支払い署名も支出も 0 で終了する。](docs/demo/fetchdog-flow.gif)
+![FetchDog の購入・見送りのアニメーション。同じ 2 記事に対して、実行時エラーでは購入し、ビルドエラーでは支払い署名も支出も 0 で終了する。](docs/images/fetchdog-flow.gif)
 
-アニメーションは設計上の流れを示しています。[操作できる概要図の HTML](docs/demo/fetchdog-flow.html) をブラウザで開くと、二つのケースを切り替え、一手ずつ確認できます。
+アニメーションは設計上の流れを示しています。[操作できる概要図の HTML](docs/images/fetchdog-flow.html) をブラウザで開くと、二つのケースを切り替え、一手ずつ確認できます。
 
-English: [Animated walkthrough](docs/demo/fetchdog-flow-en.gif) · [Interactive walkthrough](docs/demo/fetchdog-flow-en.html)
+English: [Animated walkthrough](docs/images/fetchdog-flow-en.gif) · [Interactive walkthrough](docs/images/fetchdog-flow-en.html)
 
 - **購入**。手元のエラーが記事の検証条件に一致。著者の ENS 名から販売窓口、受取先、資産を解決し、身元と支払い要求を照合してから Hedera Testnet で x402 決済します。決済後に、本文の一行・記事の版・取引を示します。
 - **見送り**。記事・版・価格・予算はそのまま、エラーだけをビルドエラーに変更。記事が扱う実行時の条件から外れるため、支払い署名 0 回、支出 0 で終わります。
@@ -47,11 +47,11 @@ English: [Animated walkthrough](docs/demo/fetchdog-flow-en.gif) · [Interactive 
 
 ## 構成図
 
-![システム構成。買い手の PC、ENSv2、Cloudflare Workers、Hedera、決済の関係](docs/system-architecture.png)
+![システム構成。買い手の PC、ENSv2、Cloudflare Workers、Hedera、決済の関係](docs/images/system-architecture.png)
 
-![ENS の名前から販売者を確かめる流れ](docs/ens-discovery.png)
+![ENS の名前から販売者を確かめる流れ](docs/images/ens-discovery.png)
 
-図の元データは [`docs/system-architecture.drawio`](docs/system-architecture.drawio) と [`docs/ens-discovery.drawio`](docs/ens-discovery.drawio) です。英語版（審査員向けのスライドで使用）は [`docs/system-architecture-en.drawio`](docs/system-architecture-en.drawio)・[`docs/ens-discovery-en.drawio`](docs/ens-discovery-en.drawio) と、同名の PNG です。
+図の元データは [`docs/images/system-architecture.drawio`](docs/images/system-architecture.drawio) と [`docs/images/ens-discovery.drawio`](docs/images/ens-discovery.drawio) です。英語版（審査員向けのスライドで使用）は [`docs/images/system-architecture-en.drawio`](docs/images/system-architecture-en.drawio)・[`docs/images/ens-discovery-en.drawio`](docs/images/ens-discovery-en.drawio) と、同名の PNG です。
 
 ## 提出用の名前・コントラクト・取引（すべてテストネット）
 
