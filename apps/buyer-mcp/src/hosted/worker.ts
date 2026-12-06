@@ -17,7 +17,8 @@ import { createGuard } from "../../../seller-mcp/src/guard.ts";
 import { ReadingReviewSchema } from "../decision/excerpt.ts";
 import { createSepoliaEnsReader } from "../discovery/ensClient.ts";
 import { assessArticle } from "../tools/assess.ts";
-import { active, bearer, browserRoute, type Env, reserve } from "./session.ts";
+import { runOfflineJob } from "./offline.ts";
+import { active, bearer, browserRoute, type Env, type Grant, reserve } from "./session.ts";
 
 const guards = new Map<number, ReturnType<typeof createGuard>>();
 const mirror = "https://testnet.mirrornode.hedera.com";
@@ -41,16 +42,29 @@ async function sellerCall(env: Env, tool: string, input: Record<string, unknown>
     await client.close();
   }
 }
-async function mcp(env: Env, request: Request) {
+type Lifetime = { waitUntil(task: Promise<unknown>): void };
+async function mcp(env: Env, request: Request, ctx?: Lifetime) {
   const server = new McpServer({ name: "fetchdog-buyer", version: "1.0.0" });
   const api = createApiClient(env.API_URL, (u, i) => env.API.fetch(u, i));
   const text = (data: unknown) => ({
     content: [{ type: "text" as const, text: JSON.stringify(data) }],
   });
+  async function dispatch(g: Grant, article: string, version: number, price: number) {
+    const row = await reserve(env.DB, g, article, version, price);
+    if (g.wallet_id && row.state === "queued" && typeof row.id === "string") {
+      const task = runOfflineJob(env, g, row.id);
+      ctx?.waitUntil(task);
+      await task;
+      return env.DB.prepare("SELECT id,state,result FROM buyer_jobs WHERE session=? AND id=?")
+        .bind(g.id, row.id)
+        .first();
+    }
+    return row;
+  }
   const connect = {
     url: `${env.WEB_ORIGIN}/?buyer`,
     instructions:
-      "Open the page, sign in to create or reuse your Privy wallet, approve a 15-minute budget, then run the displayed command in your terminal. Keep the wallet tab open.",
+      "Open the page, sign in to create or reuse your Privy wallet, approve a 15-minute budget, then run the displayed command in your terminal. With background signing enabled you may close the tab after setup. Otherwise keep it open.",
   };
   const grant = async () => {
     const token = bearer(request);
@@ -65,6 +79,15 @@ async function mcp(env: Env, request: Request) {
       inputSchema: {},
     },
     async () => text(connect),
+  );
+  server.registerTool(
+    "stop_session",
+    { description: "Stop further signatures for this buyer session.", inputSchema: {} },
+    async () => {
+      const g = await grant();
+      await env.DB.prepare("UPDATE buyer_sessions SET revoked=1 WHERE id=?").bind(g.id).run();
+      return text({ stopped: true });
+    },
   );
   server.registerTool(
     "wallet_status",
@@ -97,6 +120,7 @@ async function mcp(env: Env, request: Request) {
         .first<number>("used");
       return text({
         address: g.address,
+        signingMode: g.wallet_id ? "background" : "browser",
         ens: g.ens,
         accountId: account?.account ?? null,
         hbarTinybar: account?.balance.balance ?? 0,
@@ -117,7 +141,7 @@ async function mcp(env: Env, request: Request) {
         "Associate the connected user's Hedera Testnet account with test USDC once, when separately authorized. Poll job_status.",
       inputSchema: {},
     },
-    async () => text(await reserve(env.DB, await grant(), "USDC", 0, 0)),
+    async () => text(await dispatch(await grant(), "USDC", 0, 0)),
   );
   server.registerTool(
     "search_articles",
@@ -178,28 +202,43 @@ async function mcp(env: Env, request: Request) {
         quote.quote.priceAtomic !== preview.priceAtomic
       )
         throw Error("Seller quote changed");
-      return text(
-        await reserve(env.DB, g, input.articleId, input.version, Number(preview.priceAtomic)),
-      );
+      return text(await dispatch(g, input.articleId, input.version, Number(preview.priceAtomic)));
     },
   );
   server.registerTool(
     "job_status",
     {
       description:
-        "Get association or purchase status; poll until done. A finished purchase returns article body, citation and transaction ID.",
+        "Get association or purchase status. Poll queued or working jobs. For unconfirmed, check transaction history before any new purchase. A successful purchase returns the article, citation and transaction ID.",
       inputSchema: { id: z.uuid() },
     },
     async ({ id }) => {
       const g = await grant();
+      if (g.wallet_id) {
+        const task = runOfflineJob(env, g, id);
+        ctx?.waitUntil(task);
+        await task;
+      }
       const row = await env.DB.prepare(
-        "SELECT state,result FROM buyer_jobs WHERE id=? AND session=?",
+        "SELECT state,result,claimed_at FROM buyer_jobs WHERE id=? AND session=?",
       )
         .bind(id, g.id)
-        .first<{ state: string; result: string | null }>();
+        .first<{ state: string; claimed_at: number | null; result: string | null }>();
       return text(
         row
-          ? { state: row.state, result: row.result ? JSON.parse(row.result) : null }
+          ? {
+              state:
+                g.wallet_id &&
+                row.state === "working" &&
+                row.claimed_at &&
+                Date.now() - row.claimed_at > 90000
+                  ? "unconfirmed"
+                  : row.state,
+              ...(row.state === "queued" && !g.wallet_id
+                ? { next: "Keep the browser wallet tab open to sign this job." }
+                : {}),
+              result: row.result ? JSON.parse(row.result) : null,
+            }
           : { error: "not_found" },
       );
     },
@@ -212,7 +251,7 @@ async function mcp(env: Env, request: Request) {
   return transport.handleRequest(request);
 }
 export default {
-  async fetch(request: Request, env: Env) {
+  async fetch(request: Request, env: Env, ctx?: Lifetime) {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin");
     if (origin && origin !== env.WEB_ORIGIN) return new Response(null, { status: 403 });
@@ -228,7 +267,11 @@ export default {
     const max = url.pathname === "/finish" ? 2_500_000 : 48_000;
     if (Number(request.headers.get("content-length")) > max)
       return new Response(null, { status: 413, headers });
-    if (!["/mcp", "/approve", "/valid", "/stop", "/claim", "/finish"].includes(url.pathname))
+    if (
+      !["/mcp", "/activate", "/approve", "/valid", "/stop", "/claim", "/finish"].includes(
+        url.pathname,
+      )
+    )
       return new Response(null, { status: 404 });
     try {
       let guard = guards.get(max);
@@ -246,7 +289,9 @@ export default {
       if (!checked.ok) return checked.response;
       const req = checked.request;
       const res =
-        url.pathname === "/mcp" ? await mcp(env, req) : await browserRoute(env, req, url.pathname);
+        url.pathname === "/mcp"
+          ? await mcp(env, req, ctx)
+          : await browserRoute(env, req, url.pathname);
       const out = new Response(res.body, res);
       for (const [key, value] of Object.entries(headers)) out.headers.set(key, value);
       return out;

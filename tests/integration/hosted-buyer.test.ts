@@ -127,3 +127,74 @@ it("requires the connected wallet's budget signature and rejects replay after re
     vi.unstubAllGlobals();
   }
 });
+
+it("runs a delegated job once without a browser, even with two concurrent polls", async () => {
+  const { db, grant, env, call } = await setup(true);
+  await db
+    .prepare("UPDATE buyer_sessions SET wallet_id=?,activated=1 WHERE id=?")
+    .bind("wallet-a", grant.id)
+    .run();
+  const offline = await active(db, grant.id);
+  if (!offline) throw Error();
+  expect((await call("/claim")).status).toBe(409);
+  const job = await reserve(db, offline, "USDC", 0, 0);
+  const run = vi.fn(async () => ({
+    associated: true,
+    accountId: "0.0.123",
+    tokenId: "0.0.429274",
+  }));
+  const { runOfflineJob } = await import("../../apps/buyer-mcp/src/hosted/offline.ts");
+  await Promise.all([
+    runOfflineJob(env, offline, String(job.id), run),
+    runOfflineJob(env, offline, String(job.id), run),
+  ]);
+  expect(run).toHaveBeenCalledTimes(1);
+  expect(await reserve(db, offline, "USDC", 0, 0)).toMatchObject({ id: job.id, state: "done" });
+});
+
+it.each(["stop", "expire"])("checks %s immediately before a delegated signature", async (mode) => {
+  const { db, env, grant, call } = await setup(false);
+  await db
+    .prepare("UPDATE buyer_sessions SET wallet_id='w',activated=1 WHERE id=?")
+    .bind(grant.id)
+    .run();
+  const g = await active(db, grant.id);
+  if (!g) throw Error();
+  const job = await reserve(db, g, "article", 1, 10000);
+  const { runOfflineJob } = await import("../../apps/buyer-mcp/src/hosted/offline.ts");
+  await runOfflineJob(env, g, String(job.id), async (_env, _g, _job, sign) => {
+    if (mode === "stop") await call("/stop");
+    else await db.prepare("UPDATE buyer_sessions SET expires=0 WHERE id=?").bind(g.id).run();
+    await sign("0x00");
+    throw Error("unexpected signature");
+  });
+  const row = await db
+    .prepare("SELECT state,result FROM buyer_jobs WHERE id=?")
+    .bind(job.id)
+    .first();
+  expect(row).toMatchObject({
+    state: "unsigned",
+    result: JSON.stringify({ stopped: true, reason: "Session ended." }),
+  });
+});
+
+it("holds the budget after a delegated signing attempt with an unknown outcome", async () => {
+  const { db, env, grant } = await setup(false);
+  await db
+    .prepare("UPDATE buyer_sessions SET wallet_id='w',activated=1 WHERE id=?")
+    .bind(grant.id)
+    .run();
+  const g = await active(db, grant.id);
+  if (!g) throw Error();
+  const job = await reserve(db, g, "article", 1, 10000);
+  const { runOfflineJob } = await import("../../apps/buyer-mcp/src/hosted/offline.ts");
+  await runOfflineJob(env, g, String(job.id), async (_env, _g, _job, sign) => {
+    await sign("0x00"); // No live credentials in this test.
+    throw Error("unexpected signature");
+  });
+  expect(await reserve(db, g, "article", 1, 10000)).toMatchObject({
+    id: job.id,
+    state: "unconfirmed",
+  });
+  expect(await reserve(db, g, "other", 1, 1)).toMatchObject({ stopped: true });
+});

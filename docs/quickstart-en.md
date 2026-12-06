@@ -24,7 +24,7 @@ claude --version
 
 1. Open [Connect with AI](https://web-one-orpin-42.vercel.app/?buyer&lang=en) and sign in with Privy. On your first visit it creates a wallet and displays your address.
 2. Enter **0.01** test USDC as your total budget for the next 15 minutes to try one demo purchase. If the wallet has never held test USDC, allow the one-time USDC association. Your wallet pays that network fee in test HBAR.
-3. Choose **Approve budget**, sign, and select **Copy connection command**. Approving costs no article fee. Keep the tab open so your wallet can sign when a purchase starts.
+3. Choose **Approve budget**, sign, and select **Copy connection command**. Approving costs no article fee. If **Allow purchases after closing this tab** is available, select it before approval. You can then close the tab after copying the command. In browser mode, keep the tab open through payment. Call `stop_session` in Claude to end either session early.
 
 ### 2. Connect from your terminal
 

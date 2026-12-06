@@ -1,5 +1,11 @@
 import { budgetConsent, hostedBuyerUrl, sha256Hex } from "@fetchdog/shared";
-import { PrivyProvider, usePrivy, useWallets } from "@privy-io/react-auth";
+import {
+  PrivyProvider,
+  usePrivy,
+  useSigners,
+  useUpdateWallet,
+  useWallets,
+} from "@privy-io/react-auth";
 import { useEffect, useRef, useState } from "react";
 import { type Hex, toHex } from "viem";
 import { config } from "../config.ts";
@@ -8,7 +14,10 @@ import { SiteShell } from "../ui/Shell.tsx";
 import { post, type Session, serveWallet } from "./session.ts";
 
 function Budget() {
-  const { login, authenticated, ready, getAccessToken } = usePrivy();
+  const { login, authenticated, ready, user, getAccessToken } = usePrivy();
+  const { updateWallet } = useUpdateWallet();
+  const { addSigners } = useSigners();
+  const [offline, setOffline] = useState(false);
   const { wallets } = useWallets();
   const wallet = wallets.find((w) => w.walletClientType === "privy");
   const { locale } = useI18n();
@@ -28,11 +37,23 @@ function Budget() {
       currentIdentity.current = undefined;
       if (session.current) {
         session.current.active = false;
-        void post(session.current.secret, "/stop").catch(() => {});
+        if (!session.current.offline) void post(session.current.secret, "/stop").catch(() => {});
       }
       session.current = null;
     };
   }, [identity]);
+  useEffect(() => {
+    const current = session.current;
+    if (!command || !current?.offline) return;
+    const timeout = setTimeout(
+      () => {
+        setCommand("");
+        setStatus("ended");
+      },
+      Math.max(0, current.expires - Date.now()),
+    );
+    return () => clearTimeout(timeout);
+  }, [command]);
   const atomic = /^(?:0|1)(?:\.\d{1,6})?$/.test(amount) ? Math.round(Number(amount) * 1e6) : -1;
   async function approve() {
     if (!wallet || busy || atomic < 0 || atomic > 1e6) return;
@@ -46,6 +67,14 @@ function Budget() {
       const token = await sha256Hex(secret);
       const expires = Date.now() + 15 * 60000;
       const address = wallet.address;
+      const linked = user?.linkedAccounts.find(
+        (a) =>
+          a.type === "wallet" &&
+          a.address.toLowerCase() === address.toLowerCase() &&
+          a.walletClientType === "privy",
+      );
+      const walletId = offline && linked?.type === "wallet" ? (linked.id ?? undefined) : undefined;
+      if (offline && !walletId) throw Error("offline_unavailable");
       const access = await getAccessToken();
       if (!access) throw Error("login_required");
       stage = "signature";
@@ -53,27 +82,54 @@ function Budget() {
       const signature = await provider.request({
         method: "personal_sign",
         params: [
-          toHex(budgetConsent(await sha256Hex(token), address, atomic, association, expires)),
+          toHex(
+            budgetConsent(await sha256Hex(token), address, atomic, association, expires, walletId),
+          ),
           address,
         ],
       });
       stage = "network_error";
-      await post(
+      const approval = await post(
         secret,
         "/approve",
-        { address, amount: atomic, association, expires, signature },
+        { address, amount: atomic, association, expires, signature, walletId },
         access,
       );
+      if (walletId) {
+        try {
+          const d = approval.delegation;
+          if (
+            d?.signerId !== config.buyerSignerId ||
+            typeof d?.policyId !== "string" ||
+            !d.policyId
+          )
+            throw Error();
+          if (d.replace)
+            await updateWallet(walletId, {
+              additional_signers: [{ signer_id: d.signerId, override_policy_ids: [d.policyId] }],
+            });
+          else
+            await addSigners({
+              address,
+              signers: [{ signerId: d.signerId, policyIds: [d.policyId] }],
+            });
+          await post(secret, "/activate");
+        } catch {
+          await post(secret, "/stop").catch(() => {});
+          throw Error("offline_unavailable");
+        }
+      }
       if (currentIdentity.current !== address) {
         await post(secret, "/stop");
         return;
       }
-      const s = { secret, address, expires, remaining: atomic, association, active: true };
+      const s = { offline, secret, address, expires, remaining: atomic, association, active: true };
       session.current = s;
       // The short-lived credential goes directly to the user's terminal clipboard, never into chat.
       setCommand(
         `claude mcp add --scope local --transport http fetchdog-cloud ${hostedBuyerUrl}/mcp --header 'Authorization: Bearer ${token}'`,
       );
+      if (offline) return;
       void serveWallet(
         s,
         async (hash) =>
@@ -88,7 +144,9 @@ function Budget() {
     } catch (err) {
       const reason = err instanceof Error ? err.message : "";
       setStatus(
-        ["wrong_wallet", "login_required", "invalid_expiry"].includes(reason) ? reason : stage,
+        ["offline_unavailable", "wrong_wallet", "login_required", "invalid_expiry"].includes(reason)
+          ? reason
+          : stage,
       );
     } finally {
       setBusy(false);
@@ -98,9 +156,16 @@ function Budget() {
     const s = session.current;
     if (!s) return;
     s.active = false;
+    try {
+      await post(s.secret, "/stop");
+    } catch (err) {
+      if (!(err instanceof Error && err.message === "session_expired")) {
+        setStatus("stop_failed");
+        return;
+      }
+    }
     setCommand("");
     setStatus("ended");
-    await post(s.secret, "/stop").catch(() => {});
   }
   return (
     <main
@@ -118,9 +183,13 @@ function Budget() {
           {command ? (
             <>
               <p>
-                {ja
-                  ? "このタブを開いたまま、プロジェクトのターミナルで接続コマンドを実行してください。"
-                  : "Keep this tab open and run the connection command in your project terminal."}
+                {session.current?.offline
+                  ? ja
+                    ? "接続コマンドをコピーしたら、このタブを閉じられます。"
+                    : "Copy the command, then you can close this tab."
+                  : ja
+                    ? "このタブを開いたまま、プロジェクトのターミナルで接続コマンドを実行してください。"
+                    : "Keep this tab open and run the connection command in your project terminal."}
               </p>
               <button
                 type="button"
@@ -148,6 +217,18 @@ function Budget() {
                   onChange={(e) => setAmount(e.target.value)}
                 />
               </label>
+              {config.buyerSignerId && (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={offline}
+                    onChange={(e) => setOffline(e.target.checked)}
+                  />
+                  {ja
+                    ? "タブを閉じても購入を許可（15分間）"
+                    : "Allow purchases after closing this tab (15 minutes)"}
+                </label>
+              )}
               <p>
                 <label>
                   <input
@@ -183,6 +264,12 @@ function Budget() {
             error: ja
               ? "コピーできませんでした。ブラウザーの権限を確認してください。"
               : "Allow clipboard access and try again.",
+            offline_unavailable: ja
+              ? "バックグラウンド署名を設定できませんでした。ウォレットの許可を確認してください。"
+              : "Could not enable background signing. Check wallet permissions.",
+            stop_failed: ja
+              ? "停止を確認できませんでした。もう一度停止してください。"
+              : "Stop could not be confirmed. Try again.",
             signature: ja
               ? "もう一度「予算を承認」を押し、ウォレットで署名してください。"
               : "Try again and complete the wallet signature.",

@@ -6,6 +6,7 @@ import { associateWithWallet, recoverWalletPublicKey } from "../purchase/activat
 import { buyWithWallet } from "../purchase/buy.ts";
 
 export interface Session {
+  offline?: boolean;
   secret: string;
   address: string;
   expires: number;

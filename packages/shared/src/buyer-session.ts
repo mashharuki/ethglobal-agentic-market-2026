@@ -7,11 +7,13 @@ export function budgetConsent(
   amount: number,
   association: boolean,
   expires: number,
+  walletId?: string,
 ) {
   return [
     "FetchDog · Hedera Testnet",
     "Connect this wallet to Claude Code",
     address,
+    ...(walletId ? [`Offline purchase signer for Privy wallet: ${walletId}`] : []),
     `USDC budget (six decimals): ${amount}`,
     `Allow one USDC association: ${association}`,
     `Expires: ${new Date(expires).toISOString()}`,
