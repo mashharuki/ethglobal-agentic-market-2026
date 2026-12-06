@@ -161,20 +161,20 @@
         </svg>
         <section class="zone" aria-label="開発者の端末">
           <p class="zone-title">開発者の端末</p>
-          <div class="node" id="developer"><strong>開発者</strong><small>手元のコードとエラー</small></div>
-          <div class="node" id="buyer"><strong>買い手 AI</strong><small>照合・予算確認・ローカル署名</small></div>
+          <div class="node" id="developer"><strong>Claude Code</strong><small>読者の相談・手元のコード</small></div>
+          <div class="node" id="wallet"><strong>Privy ウォレット</strong><small>予算承認・ブラウザーで支払い署名</small></div>
         </section>
         <section class="zone" aria-label="FetchDog の公開サービス">
-          <p class="zone-title">FetchDog</p>
-          <div class="node" id="catalog"><strong>記事一覧 API</strong><small>公開された検証条件・版・価格</small></div>
-          <div class="node" id="seller"><strong>販売 MCP</strong><small>著者が公開した条件への回答</small></div>
-          <div class="node" id="orders"><strong>本文・購入 API</strong><small>注文・本文・購入権</small></div>
+          <p class="zone-title">Cloudflare Workers</p>
+          <div class="node" id="buyer"><strong>買い手 MCP</strong><small>残高・予算・購入依頼</small></div>
+          <div class="node" id="seller"><strong>販売 MCP</strong><small>無料プレビュー・質問・見積もり</small></div>
+          <div class="node" id="orders"><strong>本文・購入 API</strong><small>記事検索・本文・購入権</small></div>
         </section>
         <section class="zone" aria-label="公開チェーンと著者">
           <p class="zone-title">公開チェーンと著者</p>
           <div class="node" id="ens"><strong>ENS・ERC-8004</strong><small>著者の窓口・受取先・資産・身元</small></div>
           <div class="node" id="hedera"><strong>Hedera Testnet</strong><small>x402 決済・HCS の版の記録</small></div>
-          <div class="node" id="author"><strong>著者</strong><small>テスト USDC の受取人</small></div>
+          <div class="node" id="author"><strong>著者</strong><small>画面で登録・投稿、USDCを受け取る</small></div>
         </section>
       </div>
     </div>
@@ -205,50 +205,56 @@
 <script>
   const search = {
     title: "2 記事の無料プレビューを取得",
-    description: "記事一覧から、同じ 2 件の検証条件・対象外・版・価格を取得します。手元のコードは開発者の端末に残ります。",
-    data: "検索条件 → 記事一覧 ／ 検証条件・版・価格 → 買い手",
-    edges: [["buyer", "catalog"], ["catalog", "buyer"]],
+    description: "Claude Codeが買い手MCPで記事を検索。販売MCPから無料プレビューを取得し、相談内容と照合します。",
+    data: "比較する情報 · 公開抜粋または検証条件、記事の版、価格",
+    edges: [["developer", "buyer"], ["buyer", "orders"], ["buyer", "seller"]],
   };
 
   const stories = {
     buy: [
       {
-        title: "エラーを買い手 AI に渡す",
-        description: "開発者が、所有者による取り消しで起きたエラーを関連コードとともに手元の AI に渡します。",
-        data: "ローカル入力 · NoPermission ／ 関連コード ／ 予算",
-        edges: [["developer", "buyer"]],
+        title: "著者が画面から名前を登録し、記事を書く",
+        description: "Privyでログインし、ENS名を登録。受取口座をUSDCに関連付け、題名・トピック・本文を投稿します。",
+        data: "運営がHCSに版を記録 → APIが確認 → 販売開始",
+        edges: [["author", "orders"]],
+      },
+      {
+        title: "「AIで接続」で予算を承認",
+        description: "買い手がPrivyで15分間の予算を承認。タブを開いたまま、接続コマンドをClaude Codeのターミナルで実行します。",
+        data: "予算 0.01 テストUSDC ／ 必要なら初回のUSDC関連付けを許可",
+        edges: [["wallet", "buyer"], ["developer", "buyer"]],
       },
       search,
       {
         title: "記事の条件と手元の状況を照合",
-        description: "取り消し操作と実行時エラーが記事の検証範囲に一致します。購入理由、未確認事項、価格を支払い前に表示します。",
+        description: "所有者による取り消しがNoPermissionで止まりました。公開条件は一致。引数と成功ログを確かめるには本文が必要です。",
         data: "購入候補 · 取り消しの引数と成功ログを本文で確認",
         nodes: ["buyer"],
         edges: [],
       },
       {
         title: "著者の名前から販売情報を解決",
-        description: "ENS から販売窓口・受取先・資産を読み、ERC-8004 で身元と財布の一致を確認します。販売 MCP には公開条件だけ質問できます。",
+        description: "買い手MCPがENSとERC-8004で著者を確かめ、販売MCPから同じ版の見積もりを取得。残り予算を確保します。",
         data: "著者の ENS 名 → 販売窓口・受取先・資産・ネットワーク",
         edges: [["buyer", "ens"], ["ens", "buyer"], ["buyer", "seller"]],
       },
       {
         title: "支払い要求を受け取り、署名前に照合",
-        description: "本文 API の x402 支払い要求を取得。記事の版、金額、予算、資産、受取先が揃った場合に手元で署名します。",
+        description: "開いているブラウザーが購入依頼を取得。記事APIの402応答を受け、金額・資産・受取先を照合してPrivyで署名します。",
         data: "本文リクエスト → API ／ HTTP 402・支払い条件 → 買い手",
-        edges: [["buyer", "orders"], ["orders", "buyer"]],
+        edges: [["buyer", "wallet"], ["wallet", "orders"], ["orders", "wallet"]],
       },
       {
         title: "支払いを確定し、著者に届ける",
         description: "API は対象版の本文を準備し、記録されたハッシュと照合してからテスト決済を確定します。",
-        data: "署名済み支払い → 本文 API → Hedera ／ 著者へ 0.01 テスト USDC",
-        edges: [["buyer", "orders"], ["orders", "hedera"], ["hedera", "author"]],
+        data: "署名済み支払い → 本文 API → Blocky402 → Hedera ／ 著者へ 0.01 テスト USDC",
+        edges: [["wallet", "orders"], ["orders", "hedera"], ["hedera", "author"]],
       },
       {
         title: "本文を受け取り、根拠の一行を示す",
-        description: "決済確定後に購入権が記録され、購入した版の本文が返ります。AI は本文中の一行と版・取引へのリンクを開発者に示します。",
-        data: "本文・版・取引 → 買い手 AI → 開発者",
-        edges: [["orders", "buyer"], ["buyer", "developer"]],
+        description: "決済後にブラウザーが本文と版を検証。Claude Codeは買い手MCP経由で購入結果を取得し、本文中の一行と取引IDを示します。",
+        data: "購入結果 → ブラウザー → 買い手MCP → Claude Code",
+        edges: [["orders", "wallet"], ["wallet", "buyer"], ["buyer", "developer"]],
       },
     ],
     skip: [
@@ -262,7 +268,7 @@
       {
         title: "検証範囲外なので見送る",
         description: "コードは実行前のビルドで止まっています。2 記事が扱う実行時の挙動とは条件が異なるため、AI は理由を伝えて終了します。",
-        data: "署名要求 0 回 ／ 支出 0 テスト USDC",
+        data: "支払い署名 0 回 ／ 支出 0 テスト USDC",
         edges: [["buyer", "developer"]],
       },
     ],
