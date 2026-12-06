@@ -84,6 +84,24 @@ export async function buyArticle(deps: BuyDeps, input: BuyInput): Promise<BuyRes
   if (!signer.ok) return stop(`the buyer's key cannot be used: ${signer.reason}`);
 
   const quote = await deps.api.requestQuote(input.articleId, input.version, deps.buyerAccountId);
+  if (quote.status === 409) {
+    // The API refuses a second quote for a version this account already holds, and while a payment
+    // for it is still being settled. Say which, and what to do: it is not the seller declining.
+    const body = (await quote
+      .clone()
+      .json()
+      .catch(() => null)) as { error?: unknown } | null;
+    if (body?.error === "already_purchased") {
+      return stop(
+        "this account already bought this version, so nothing was charged. Fetch it again with redeem_article, using the transaction id of the earlier purchase",
+      );
+    }
+    if (body?.error === "order_in_progress") {
+      return stop(
+        "a payment for this version from this account is still being settled. Wait a moment and check again before buying",
+      );
+    }
+  }
   if (quote.status !== 402) return stop(`the seller did not offer a quote (${quote.status})`);
   let required: PaymentRequired;
   try {

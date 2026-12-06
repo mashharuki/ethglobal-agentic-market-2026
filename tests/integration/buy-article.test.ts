@@ -258,6 +258,9 @@ describe("buyArticle", () => {
     await buy();
     const again = await buy();
     expect(again).toMatchObject({ stopped: true });
+    // It says why, and what to do: this account already holds the version, so fetch it again.
+    expect((again as { reason: string }).reason).toMatch(/already bought/);
+    expect((again as { reason: string }).reason).toMatch(/redeem_article/);
     expect(facilitator.settlements).toHaveLength(1);
   });
 });
