@@ -42,7 +42,7 @@ USDC association, and remaining budget. Show USDC in decimal units.
 ```text
 My vinext app runs locally, but I am stuck deploying it to Cloudflare Workers.
 What exact Vite config did the author use, and which deploy command followed?
-Find “How I set up vinext for Cloudflare Workers” by <AUTHOR> with search_articles.
+Find “How I set up vinext for Cloudflare Workers” with search_articles.
 Show what matches in its free excerpt and what information is still missing.
 If the post fits, use assess_and_buy for this version only, up to 0.01 test USDC.
 If queued, poll job_status. Show the answer with a line from the purchased text,
