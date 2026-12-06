@@ -14,15 +14,15 @@ FetchDogは、読者のAIが技術記事を試し読みし、必要な記事だ�
 
 同じ2記事を、違うエラーで試します。実行時エラーの相談では、再現手順が載った記事を0.01テストUSDCで購入。ビルドエラーの相談では、どちらの記事も対象外なので支出はゼロです。
 
-![記事の投稿から、AIが購入または見送りを決めるまで](docs/images/fetchdog-flow.gif)
+![記事の投稿から、AIが購入または見送りを決めるまで](docs/images/flow/fetchdog-flow.gif)
 
-[操作できるフロー図](docs/images/fetchdog-flow.html) · [English walkthrough](docs/images/fetchdog-flow-en.gif) · [実際の購入取引](https://hashscan.io/testnet/transaction/0.0.7162784-1796434537-772146580)
+[操作できるフロー図](docs/images/flow/fetchdog-flow.html) · [English walkthrough](docs/images/flow/fetchdog-flow-en.gif) · [実際の購入取引](https://hashscan.io/testnet/transaction/0.0.7162784-1796434537-772146580)
 
 ## 構成図
 
-![販売MCPの見積もりからPrivyでの署名、著者へのx402決済まで](docs/images/system-architecture.png)
+![販売MCPの見積もりからPrivyでの署名、著者へのx402決済まで](docs/images/diagram/system-architecture.png)
 
-[英語版の構成図](docs/images/system-architecture-en.png) · [ENSの名前解決図](docs/images/ens-discovery.png)
+[英語版の構成図](docs/images/diagram/system-architecture-en.png) · [ENSの名前解決図](docs/images/diagram/ens-discovery.png)
 
 Claude CodeとCodexを実装・テスト・図の作成に使用しました。[新規実装・再利用・AI利用の内訳](docs/technical-details.md#新規実装と再利用の境界)
 

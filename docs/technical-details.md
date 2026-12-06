@@ -47,11 +47,11 @@
 
 ## 構成図
 
-![システム構成。買い手の PC、ENSv2、Cloudflare Workers、Hedera、決済の関係](images/system-architecture.png)
+![システム構成。買い手の PC、ENSv2、Cloudflare Workers、Hedera、決済の関係](images/diagram/system-architecture.png)
 
-![ENS の名前から販売者を確かめる流れ](images/ens-discovery.png)
+![ENS の名前から販売者を確かめる流れ](images/diagram/ens-discovery.png)
 
-図の元データは [`docs/images/system-architecture.drawio`](images/system-architecture.drawio) と [`docs/images/ens-discovery.drawio`](images/ens-discovery.drawio) です。英語版（審査員向けのスライドで使用）は [`docs/images/system-architecture-en.drawio`](images/system-architecture-en.drawio)・[`docs/images/ens-discovery-en.drawio`](images/ens-discovery-en.drawio) と、同名の PNG です。
+図の元データは [`docs/images/diagram/system-architecture.drawio`](images/diagram/system-architecture.drawio) と [`docs/images/diagram/ens-discovery.drawio`](images/diagram/ens-discovery.drawio) です。英語版（審査員向けのスライドで使用）は [`docs/images/diagram/system-architecture-en.drawio`](images/diagram/system-architecture-en.drawio)・[`docs/images/diagram/ens-discovery-en.drawio`](images/diagram/ens-discovery-en.drawio) と、同名の PNG です。
 
 ## 提出用の名前・コントラクト・取引（すべてテストネット）
 
