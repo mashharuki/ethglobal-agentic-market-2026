@@ -4,7 +4,6 @@ import {
   PublicKey,
   TopicId,
   TopicMessageSubmitTransaction,
-  type Transaction,
   TransactionId,
 } from "@hiero-ledger/sdk";
 import { createHederaClient } from "@x402/hedera";
@@ -28,7 +27,7 @@ export async function buildSignedRecord(input: {
   publicKey: string;
   signHash: (hash: Hex) => Promise<Hex>;
   network: string;
-}): Promise<{ transaction: Transaction; close: () => void }> {
+}): Promise<{ transaction: TopicMessageSubmitTransaction; close: () => void }> {
   const account = AccountId.fromString(input.accountId);
   const client = createHederaClient(input.network);
   const publicKey = PublicKey.fromStringECDSA(input.publicKey);

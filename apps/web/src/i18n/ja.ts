@@ -257,7 +257,17 @@ export const ja = {
   "author.state.sellable": "販売中",
   "author.msg.loadFailed": "自分の情報を読み込めませんでした。",
   "author.msg.postFailed": "投稿できませんでした（{reason}）。",
-  "author.msg.saved": "版 {v} を保存しました。運営がHCSに記録すると販売が始まります。",
+  "author.msg.saved": "版 {v} を保存しました。",
+  "author.start": "販売を開始",
+  "author.msg.recording": "版 {v} をあなたのウォレットでHCSに記録しています…",
+  "author.msg.onSale": "版 {v} の販売を開始しました。",
+  "author.msg.recordPending":
+    "版 {v} を記録しました。反映の確認に時間がかかっています。少し待って「販売を開始」を押してください。",
+  "author.msg.recordFailed":
+    "版 {v} は保存しましたが、まだ販売中ではありません（{reason}）。「販売を開始」でやり直せます。",
+  "author.msg.noHbar":
+    "手数料のテストHBARが足りません。Hedera Testnet のfaucetでこの口座に補充してから、「販売を開始」を押してください。",
+  "author.msg.noTopic": "記録先のトピックが未設定のため、まだ販売を開始できません。",
   "author.msg.unlisted": "公開を停止しました（購入済みの版は購入者に残ります）。",
   "author.msg.unlistFailed": "公開を停止できませんでした。",
   "author.msg.checkFailed":

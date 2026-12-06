@@ -1,13 +1,15 @@
 import { validateManuscript } from "@fetchdog/shared";
-import { PrivyProvider, usePrivy } from "@privy-io/react-auth";
+import { PrivyProvider, usePrivy, useWallets } from "@privy-io/react-auth";
 import { Cluster, Flex, Stack, Text, Wrapper } from "lism-css/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { Hex } from "viem";
 import { config } from "../config.ts";
 import { useI18n } from "../i18n/I18n.tsx";
 import { Markdown } from "../markdown/Markdown.tsx";
 import { formatUsdc } from "../receipt/receipt.ts";
 import { Avatar } from "../ui/parts.tsx";
 import { SiteShell } from "../ui/Shell.tsx";
+import { anchorVersion, confirmRecord } from "./anchor.ts";
 import {
   buildManuscript,
   formExcerpt,
@@ -39,6 +41,9 @@ interface OwnVersion {
   title: string;
   priceAtomic: string;
   state: "stored" | "hcs_pending" | "sellable";
+  bodySha256: string;
+  /** The topic the version record is written to; null until the API has one configured. */
+  hcsTopicId: string | null;
 }
 const STATE_KEY = {
   stored: "author.state.stored",
@@ -85,6 +90,7 @@ export default function AuthorPage() {
 function AuthorApp() {
   const { t, rich } = useI18n();
   const { ready, authenticated, login, logout, getAccessToken } = usePrivy();
+  const { wallets } = useWallets();
   const [me, setMe] = useState<Me | null>(null);
   const [mine, setMine] = useState<OwnVersion[]>([]);
   const [message, setMessage] = useState<string | null>(null);
@@ -137,6 +143,70 @@ function AuthorApp() {
       </Wrapper>
     );
 
+  // Writes the version record to HCS from the author's own wallet (the payee account pays the fee),
+  // then asks the API to read it back. The version goes on sale only after that read-back.
+  const startSelling = async (target: {
+    articleId: string;
+    version: number;
+    bodySha256: string;
+    hcsTopicId: string | null;
+  }) => {
+    const { version } = target;
+    if (target.hcsTopicId === null) return setMessage(t("author.msg.noTopic"));
+    setMessage(t("author.msg.recording", { v: version }));
+    try {
+      const wallet = wallets.find((w) => w.walletClientType === "privy");
+      if (!wallet || !me?.payToAccountId) throw Error("wallet_mismatch");
+      const provider = await wallet.getEthereumProvider();
+      const { sequence } = await anchorVersion({
+        mirrorUrl: config.mirrorUrl,
+        address: wallet.address,
+        accountId: me.payToAccountId,
+        topicId: target.hcsTopicId,
+        record: {
+          articleId: target.articleId,
+          version,
+          bodySha256: target.bodySha256,
+        },
+        signHash: async (hash) =>
+          (await provider.request({ method: "secp256k1_sign", params: [hash] })) as Hex,
+      });
+      const result = await confirmRecord(call, {
+        articleId: target.articleId,
+        version,
+        topicId: target.hcsTopicId,
+        sequence,
+      });
+      setMessage(
+        result.kind === "sellable"
+          ? t("author.msg.onSale", { v: version })
+          : result.kind === "pending"
+            ? t("author.msg.recordPending", { v: version })
+            : t("author.msg.recordFailed", { v: version, reason: result.reason }),
+      );
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : "error";
+      setMessage(
+        /INSUFFICIENT_PAYER_BALANCE|INSUFFICIENT_TX_FEE/.test(reason)
+          ? t("author.msg.noHbar")
+          : t("author.msg.recordFailed", {
+              v: version,
+              reason: reason === "wallet_mismatch" ? t("author.assocWallet") : reason,
+            }),
+      );
+    }
+  };
+
+  const sell = async (v: OwnVersion) => {
+    setBusy(true);
+    try {
+      await startSelling(v);
+      await reload();
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const submit = async () => {
     const manuscript = buildManuscript(form);
     const verdict = validateManuscript(manuscript);
@@ -156,6 +226,9 @@ function AuthorApp() {
         missing?: string[];
         error?: string;
         version?: number;
+        id?: string;
+        bodySha256?: string;
+        hcsTopicId?: string | null;
       };
       if (response.status === 422) return setMissing(body.missing ?? []);
       if (!response.ok)
@@ -164,6 +237,15 @@ function AuthorApp() {
       setForm(EMPTY_FORM);
       if (revising) setReviseId(null);
       setView("mine");
+      if (body.id && body.version && body.bodySha256) {
+        // Saved; now record it from the wallet so it goes on sale without anyone else's help.
+        await startSelling({
+          articleId: body.id,
+          version: body.version,
+          bodySha256: body.bodySha256,
+          hcsTopicId: body.hcsTopicId ?? null,
+        });
+      }
       await reload();
     } catch {
       setMessage(t("author.msg.loadFailed"));
@@ -381,6 +463,16 @@ function AuthorApp() {
                                 >
                                   {t("author.revise")}
                                 </button>
+                                {v.state !== "sellable" && v.status !== "unlisted" && (
+                                  <button
+                                    type="button"
+                                    className="b--btn b--btn--sm b--btn--primary"
+                                    disabled={busy}
+                                    onClick={() => void sell(v)}
+                                  >
+                                    {t("author.start")}
+                                  </button>
+                                )}
                                 {v.status !== "unlisted" && (
                                   <button
                                     type="button"

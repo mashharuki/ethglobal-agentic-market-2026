@@ -257,7 +257,17 @@ export const en: Record<MessageKey, string> = {
   "author.state.sellable": "On sale",
   "author.msg.loadFailed": "Could not load your information.",
   "author.msg.postFailed": "Could not post ({reason}).",
-  "author.msg.saved": "Version {v} is saved. It goes on sale when the team records it on HCS.",
+  "author.msg.saved": "Version {v} is saved.",
+  "author.start": "Start selling",
+  "author.msg.recording": "Recording version {v} on HCS with your wallet…",
+  "author.msg.onSale": "Version {v} is on sale.",
+  "author.msg.recordPending":
+    "Version {v} is recorded, but confirmation is taking a while. Wait a moment, then press Start selling.",
+  "author.msg.recordFailed":
+    "Version {v} is saved but not on sale yet ({reason}). Press Start selling to try again.",
+  "author.msg.noHbar":
+    "Your payee account has too little test HBAR for the fee. Top it up from the Hedera testnet faucet, then press Start selling.",
+  "author.msg.noTopic": "The topic to record into is not configured, so selling cannot start yet.",
   "author.msg.unlisted": "Unlisted (buyers keep the versions they already bought).",
   "author.msg.unlistFailed": "Could not unlist it.",
   "author.msg.checkFailed": "Could not check the payee account. Please try again in a moment.",
