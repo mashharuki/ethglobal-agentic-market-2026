@@ -3,12 +3,14 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { LangSwitch, useI18n } from "../i18n/I18n.tsx";
 import type { MessageKey } from "../i18n/ja.ts";
 
-type Page = "home" | "author" | "other";
+type Page = "home" | "author" | "buyer" | "other";
 
-const NAV: { href: string; label: MessageKey }[] = [
+const NAV: { href: string; label: MessageKey; page?: Page }[] = [
   { href: "./#articles", label: "nav.articles" },
   { href: "./#resolve", label: "nav.resolve" },
   { href: "./#transactions", label: "nav.transactions" },
+  { href: "?buyer", label: "nav.buyer", page: "buyer" },
+  { href: "?author=new", label: "nav.post", page: "author" },
 ];
 
 function SiteMenu({ active }: { active: Page }) {
@@ -65,17 +67,18 @@ function SiteMenu({ active }: { active: Page }) {
       <div className="c--menuPanel" id="site-menu-panel" hidden={!open}>
         <nav className="c--siteHeader_nav" aria-label={t("nav.label")}>
           {NAV.map((item) => (
-            <a key={item.href} href={item.href} onClick={() => setOpen(false)}>
+            <a
+              key={item.href}
+              href={item.href}
+              aria-current={item.page === active ? "page" : undefined}
+              onClick={(event) => {
+                if (item.page === "buyer" && active === "buyer") event.preventDefault();
+                setOpen(false);
+              }}
+            >
               {t(item.label)}
             </a>
           ))}
-          <a
-            href="?author=new"
-            aria-current={active === "author" ? "page" : undefined}
-            onClick={() => setOpen(false)}
-          >
-            {t("nav.post")}
-          </a>
         </nav>
         <LangSwitch />
       </div>

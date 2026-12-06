@@ -31,6 +31,7 @@ export const en: Record<MessageKey, string> = {
   "nav.articles": "Articles",
   "nav.resolve": "Verify author",
   "nav.transactions": "Transactions",
+  "nav.buyer": "Connect with AI",
   "nav.post": "Write",
   "nav.menu": "Menu",
   "nav.label": "Page sections",

@@ -210,7 +210,7 @@ function Budget() {
 }
 export default function BuyerPage() {
   return (
-    <SiteShell active="author">
+    <SiteShell active="buyer">
       <PrivyProvider
         appId={config.privyAppId}
         config={{

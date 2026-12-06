@@ -31,6 +31,7 @@ export const ja = {
   "nav.articles": "記事",
   "nav.resolve": "著者確認",
   "nav.transactions": "取引",
+  "nav.buyer": "AIで接続",
   "nav.post": "投稿",
   "nav.menu": "メニュー",
   "nav.label": "ページ内の移動",
