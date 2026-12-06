@@ -32,7 +32,7 @@ Claude CodeとCodexを実装・テスト・図の作成に使用しました。[
 
 | 項目 | 値 |
 | :--- | :--- |
-| 親の名前 | `fetchdog.eth` |
+| 親の名前 | [fetchdog.eth](https://sepolia.explorer.ens.domains/fetchdog.eth) |
 | デモ著者の名前 | `alice.fetchdog.eth` |
 | 著者名の登録取引 | [Sepolia Etherscan](https://sepolia.etherscan.io/tx/0x828b3a4dfa1ce2ccb5d3c2dc8c90e5c0af944439df02b399f8c71bdfe80c23e8) |
 
