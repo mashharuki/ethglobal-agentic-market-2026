@@ -184,3 +184,22 @@ Work on this repository began during the hackathon on 2026-12-04. The commit his
 ## Claude Code reader wallets
 
 Claude Code starts OAuth at `/reader/mcp`. The Worker checks PKCE and the loopback callback. The reader signs in with Privy and approves a budget in the browser. The Worker uses the verified identity to retrieve a dedicated wallet, creating it on the first visit. FetchDog controls the signer and checks expiry and revocation at each signature. D1 reserves each purchase against the budget. Token association requires separate consent. Browser and MCP purchases belong to their respective wallets.
+
+
+FetchDog is a product that puts real added value back into what engineers publish, and brings back the fun and the value that technical writing used to have.
+>
+> Generative AI has greatly increased the number of tech blog posts on Qiita, DEV and elsewhere. More posts is not a bad thing in itself. But the same content at the same level of quality is being mass-produced, and many people are fed up with it. The effect goes beyond blogs. People are starting to ask what the point of tech conferences and engineer communities is. If AI can do everything, why bother with a conference or a blog?
+>
+Some authors now say outright that they wrote a post by hand.
+
+I think the root of the problem is that the barrier to publishing has dropped sharply. And once a post is published, AI agents search it and read it in bulk for free, and it feeds into other people's output. Technical knowledge is being sold off for nothing. That is why people are fed up.
+
+I built FetchDog as my answer to that.
+
+Here is how it works. The author writes a normal Markdown post, sets a price, and picks one or two lines to show for free. The reader's AI (Claude Code) compares those lines with the reader's own error and code. Then it does one of four things: answer from the free lines, ask one question, buy, or skip. If it buys, it pays the author 0.01 test USDC over x402 on Hedera Testnet, gets the full text, and quotes the line that answers the question. That line is checked against the exact version that was sold.
+
+In the demo, one author publishes one post about moving a vinext app to Cloudflare Workers. A reader's AI is asked how the author set it up. The free lines match the question but do not include the steps, so it buys once and quotes the answer. In a fresh session, the AI is asked something the free lines already answer, so it answers and spends nothing. If a question does not fit the post, for example a build error when the post only covers runtime failures, the AI skips it and signs nothing. On a real manuscript, four different questions gave four different outcomes in each of five runs.
+
+ENS is how the buyer finds the author. Each author has a subname like alice.fetchdog.eth on Sepolia. From that name alone, the buyer reads the seller's endpoint, the payee address, the asset the author wants, and the author's ERC-8004 agent identity, which points back to the name. Just before signing, it checks that the payee in ENS, the payee in the agent registry and the payee in the 402 response are the same account. If one is different, it stops without signing. Nothing is hardcoded. Every value is read from ENS at the time of use.
+
+The reader's code and error text stay in their own Claude Code session. Only search terms and the few facts needed to check a match are sent out. A buyer who lost the connection after paying can get the same version again for free by signing a one-time challenge.

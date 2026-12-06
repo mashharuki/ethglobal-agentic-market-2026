@@ -1,2 +1,0 @@
-approveTimeLockExecution 0x805f14ab: TD_APPROVE
-cancelTimeLockExecution 0x97b292fa: TD_CANCEL
