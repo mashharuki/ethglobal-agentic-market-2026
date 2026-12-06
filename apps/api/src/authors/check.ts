@@ -10,6 +10,7 @@ export type AssociationCheck =
   | { kind: "unavailable" }
   | {
       kind: "result";
+      tokenId: string;
       associated: boolean;
       accountId: string;
       reason?: string;
@@ -39,6 +40,7 @@ export async function checkAuthorAssociation(
     kind: "result",
     associated,
     accountId: author.payToAccountId,
+    tokenId: deps.asset,
     checkedAt,
     ...(!associated && {
       reason: `受け取り口座 ${author.payToAccountId} が、支払いの資産（トークン ${deps.asset}）に関連付けられていません。このままだと、買い手は支払いの前に止まります。`,

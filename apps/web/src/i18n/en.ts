@@ -230,6 +230,12 @@ export const en: Record<MessageKey, string> = {
   "author.ready": "✓ Ready to receive test USDC",
   "author.notReady": "Payee setup: not confirmed yet",
   "author.check": "Check the payee account",
+  "author.associate": "Enable USDC receipts",
+  "author.assocFee": "This account pays the fee in test HBAR.",
+  "author.assocWorking": "Working…",
+  "author.assocPending": "Signed. Checking the ledger for confirmation.",
+  "author.assocWallet": "Sign in with the wallet for this payee account.",
+  "author.assocFailed": "Could not confirm setup. Please try again.",
   "author.checked": "Confirmed. The account can receive the payment.",
   "author.unregistered":
     "You are not registered as an author yet. Ask the operator to register this id: <code>{id}</code>",

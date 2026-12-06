@@ -129,10 +129,12 @@ describe("POST /api/me/check (FR-006)", () => {
     expect(response.status).toBe(200);
     const body = (await response.json()) as {
       associated: boolean;
+      tokenId: string;
       reason: string;
       nextStep: string;
     };
     expect(body.associated).toBe(false);
+    expect(body.tokenId).toBe("0.0.429274");
     expect(body.reason).toContain("0.0.11723619");
     expect(body.reason).toContain("0.0.429274");
     expect(body.nextStep).toContain("関連付け");

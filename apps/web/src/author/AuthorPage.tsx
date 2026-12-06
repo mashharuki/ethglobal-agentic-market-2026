@@ -16,6 +16,7 @@ import {
   missingLabel,
   type SavedManuscript,
 } from "./form.ts";
+import { PayeeSetup } from "./PayeeSetup.tsx";
 import { RegisterName } from "./RegisterName.tsx";
 
 // The author's screens (US3): log in with Privy, see who you are, check that your payee account can
@@ -39,13 +40,6 @@ interface OwnVersion {
   priceAtomic: string;
   state: "stored" | "hcs_pending" | "sellable";
 }
-interface Check {
-  associated: boolean;
-  accountId: string;
-  reason?: string;
-  nextStep?: string;
-}
-
 const STATE_KEY = {
   stored: "author.state.stored",
   hcs_pending: "author.state.hcs_pending",
@@ -94,7 +88,6 @@ function AuthorApp() {
   const [me, setMe] = useState<Me | null>(null);
   const [mine, setMine] = useState<OwnVersion[]>([]);
   const [message, setMessage] = useState<string | null>(null);
-  const [check, setCheck] = useState<Check | null>(null);
   const [view, setView] = useState<"mine" | "new" | "revision">(() =>
     new URLSearchParams(window.location.search).get("author") === "new" ? "new" : "mine",
   );
@@ -182,13 +175,6 @@ function AuthorApp() {
   const unlist = async (articleId: string) => {
     const response = await call(`/api/articles/${articleId}`, { method: "DELETE" });
     setMessage(response.ok ? t("author.msg.unlisted") : t("author.msg.unlistFailed"));
-    await reload();
-  };
-
-  const runCheck = async () => {
-    const response = await call("/api/me/check", { method: "POST" });
-    if (response.ok) setCheck((await response.json()) as Check);
-    else setMessage(t("author.msg.checkFailed"));
     await reload();
   };
 
@@ -281,9 +267,21 @@ function AuthorApp() {
                         </span>
                       </Flex>
                       <Cluster g="10">
-                        <button type="button" className="b--btn b--btn--sm" onClick={runCheck}>
-                          {t("author.check")}
-                        </button>
+                        {me.payToAccountId && (
+                          <PayeeSetup
+                            key={me.authorId + me.payToAccountId}
+                            accountId={me.payToAccountId}
+                            associated={!!me.usdcAssociated}
+                            call={call}
+                            update={(associated) =>
+                              setMe((current) =>
+                                current?.authorId === me.authorId
+                                  ? { ...current, usdcAssociated: associated }
+                                  : current,
+                              )
+                            }
+                          />
+                        )}
                         <button
                           type="button"
                           className="b--btn b--btn--sm b--btn--ghost"
@@ -292,13 +290,6 @@ function AuthorApp() {
                           {t("author.logout")}
                         </button>
                       </Cluster>
-                      {check !== null && (
-                        <div className="c--notice">
-                          {check.associated
-                            ? t("author.checked")
-                            : `${check.reason} ${check.nextStep}`}
-                        </div>
-                      )}
                     </>
                   ) : (
                     <>

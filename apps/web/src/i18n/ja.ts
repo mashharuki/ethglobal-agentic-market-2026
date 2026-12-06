@@ -230,6 +230,12 @@ export const ja = {
   "author.ready": "✓ テスト USDC を受け取れます",
   "author.notReady": "受け取りの準備：まだ確認できていません",
   "author.check": "受け取り口座を確認する",
+  "author.associate": "USDCの受け取りを有効にする",
+  "author.assocFee": "手数料はこの口座のテストHBARで支払います。",
+  "author.assocWorking": "処理中…",
+  "author.assocPending": "署名済み。台帳への反映を確認しています。",
+  "author.assocWallet": "受け取り口座に対応するウォレットでログインしてください。",
+  "author.assocFailed": "受取設定を確認できませんでした。もう一度お試しください。",
   "author.checked": "確認できました。受け取れる状態です。",
   "author.unregistered":
     "著者としてまだ登録されていません。運営に、次の ID の登録を依頼してください：<code>{id}</code>",
