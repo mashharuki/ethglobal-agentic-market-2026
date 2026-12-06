@@ -33,6 +33,8 @@ Choose **fetchdog-reader → Authenticate**, then sign in with Privy in the brow
 
 The next step gives you your deposit address. FetchDog manages this separate MCP test wallet. Sign in with the same email to reuse its balance. Browser purchases still use your web wallet.
 
+**Signing trust.** After budget approval, FetchDog’s server key can sign arbitrary hashes for 15 minutes under the legacy wallet delegation, and only FetchDog’s server code checks the budget, recipient, and price. The hosted reader wallet also relies on server code for the 15-minute cutoff because the server retains owner authority after expiry, while the local stdio buyer signs with your own key and requires no such trust.
+
 ### 3. Check your wallet
 
 ```text

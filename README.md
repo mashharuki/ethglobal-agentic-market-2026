@@ -34,6 +34,8 @@ Give the buyer the same two articles and change just the error. For a runtime er
 
 [How ENS identifies the seller](docs/images/diagram/ens-discovery-en.png)
 
+**Signing trust.** After budget approval, FetchDog’s server key can sign arbitrary hashes for 15 minutes under the legacy wallet delegation, and only FetchDog’s server code checks the budget, recipient, and price. The hosted reader wallet also relies on server code for the 15-minute cutoff because the server retains owner authority after expiry, while the local stdio buyer signs with your own key and requires no such trust.
+
 We used Claude Code and Codex for implementation, tests, and diagrams. [What we built, reused, and used AI for](docs/technical-details-en.md#original-work-and-reuse)
 
 ## Submission names, contracts, and transactions (all testnet)
