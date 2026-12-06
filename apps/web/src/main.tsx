@@ -4,6 +4,7 @@ import { ArticleDetail } from "./articles/ArticleDetail.tsx";
 import { DemoPage } from "./DemoPage.tsx";
 import { I18nProvider } from "./i18n/I18n.tsx";
 
+const BuyerPage = lazy(() => import("./buyer/BuyerPage.tsx"));
 const AuthorPage = lazy(() => import("./author/AuthorPage.tsx"));
 
 import { ReceiptPage } from "./receipt/ReceiptPage.tsx";
@@ -22,6 +23,12 @@ const version = Number(query.get("version") ?? "1");
 function page() {
   // A receipt link carries the author's name as `author=...`, so ?tx is checked before ?author.
   if (query.has("tx")) return <ReceiptPage search={search} />;
+  if (query.has("buyer"))
+    return (
+      <Suspense fallback={<div className="c--skeleton" />}>
+        <BuyerPage />
+      </Suspense>
+    );
   if (query.has("author")) {
     return (
       <Suspense fallback={<div className="c--skeleton" style={{ margin: "var(--s50)" }} />}>

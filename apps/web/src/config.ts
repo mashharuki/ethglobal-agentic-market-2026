@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 // Public settings of the web app. None of them is a secret: the Sepolia RPC URL and the Mirror Node
 // are public endpoints, and the API is the deployed FetchDog API. Set them at build time (Vercel
 // environment variables, names in .env.example); the defaults below are for local development.

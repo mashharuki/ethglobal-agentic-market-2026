@@ -37,7 +37,7 @@ env_vars = ["SEPOLIA_RPC_URL", "HEDERA_MIRROR_NODE_URL", "API_BASE_URL", "BUYER_
 
 ### 販売 MCP に直接つなぐ（プレビューと質問だけ。購入はできない）
 
-公開の HTTP なので、URL だけでつながる（買い手の MCP は要らない）。**Codex からの接続は確認済み**（2026-12-05、`get_preview` で `alice.fetchdog.eth` の記事 v1 の公開プレビューを取得。支払いは発生しない）。Claude Code からは未確認。
+公開の HTTP なので、URL だけでつながる（買い手の MCP は要らない）。**Codex からの接続は確認済み**（2026-12-05、`get_preview` で `alice.fetchdog.eth` の記事 v1 の公開プレビューを取得。支払いは発生しない）。Claude Code 2.1.337 でも、公開販売 MCP の `get_quote` で `article-1-cancel-nopermission` v1 の価格 10000 atomic を取得した（支払いなし）。
 
 ```sh
 claude mcp add --transport http fetchdog-seller https://fetchdog-seller-mcp.avp-104-106-107-a78.workers.dev/mcp
@@ -87,3 +87,13 @@ conditions がある従来記事では以下の手順を使います。次の順
 - 0.01 テスト USDC は `10000`（6 桁の最小単位）。
 - 買い手の鍵は `.env` だけに置く。チャットに貼らない。
 - SC-009（実演の前に、同じ相談から抜き出した事実が 5 回一致すること）は T050a で確かめる。
+
+## 公開買い手MCPでPrivyを使う
+
+[買い手ウォレット](https://web-one-orpin-42.vercel.app/?buyer)を開き、Privyでログイン。15分の合計予算を承認し、必要ならテストHBARでのUSDC関連付けも許可する。表示されるコマンドは自分のプロジェクトのターミナルで実行する。短時間の購入権限を含むので、チャットに貼ったり録画に入れたりしない。Claude Codeを開き直し、署名用のタブは開いておく。予算を更新するときは以前の接続を `claude mcp remove --scope local fetchdog-cloud` で外し、新しいコマンドを登録する。
+
+> FetchDogで自分の残高、ENS名、USDCの関連付けを確認して。未関連付けなら関連付けて結果を確認して。残高不足ならHedera Testnetの入金先を教えて。
+
+> このエラーに合う記事を探して。無料部分で解決すればそのまま答えて。足りないときは販売MCPに対象範囲を聞いて、合う記事だけ承認済み予算で購入して。処理結果を確認し、該当箇所、記事の版、取引IDを示して。
+
+`wallet_status` のHBARはtinybar（1 HBAR = 100,000,000 tinybar）、USDCは小数6桁の最小単位。関連付けと購入の戻り値がqueuedなら `job_status` で同じIDを確認する。購入結果の再取得は同じセッション中に行う。署名中に接続を失った場合は、再購入を始める前に取引履歴を確認する。

@@ -1,0 +1,202 @@
+import { budgetConsent, hostedBuyerUrl, sha256Hex } from "@fetchdog/shared";
+import { PrivyProvider, usePrivy, useWallets } from "@privy-io/react-auth";
+import { useEffect, useRef, useState } from "react";
+import { type Hex, toHex } from "viem";
+import { config } from "../config.ts";
+import { useI18n } from "../i18n/I18n.tsx";
+import { SiteShell } from "../ui/Shell.tsx";
+import { post, type Session, serveWallet } from "./session.ts";
+
+function Budget() {
+  const { login, authenticated, ready, getAccessToken } = usePrivy();
+  const { wallets } = useWallets();
+  const wallet = wallets.find((w) => w.walletClientType === "privy");
+  const { locale } = useI18n();
+  const ja = locale === "ja";
+  const [amount, setAmount] = useState("0.01");
+  const [association, setAssociation] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [command, setCommand] = useState("");
+  const [status, setStatus] = useState("");
+  const session = useRef<Session | null>(null);
+  const identity = authenticated ? wallet?.address : undefined;
+  const currentIdentity = useRef(identity);
+  useEffect(() => {
+    currentIdentity.current = identity;
+    setCommand("");
+    return () => {
+      currentIdentity.current = undefined;
+      if (session.current) {
+        session.current.active = false;
+        void post(session.current.secret, "/stop").catch(() => {});
+      }
+      session.current = null;
+    };
+  }, [identity]);
+  const atomic = /^(?:0|1)(?:\.\d{1,6})?$/.test(amount) ? Math.round(Number(amount) * 1e6) : -1;
+  async function approve() {
+    if (!wallet || busy || atomic < 0 || atomic > 1e6) return;
+    setBusy(true);
+    setStatus("");
+    try {
+      const secret = Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) =>
+        b.toString(16).padStart(2, "0"),
+      ).join("");
+      const token = await sha256Hex(secret);
+      const expires = Date.now() + 15 * 60000;
+      const address = wallet.address;
+      const provider = await wallet.getEthereumProvider();
+      const signature = await provider.request({
+        method: "personal_sign",
+        params: [
+          toHex(budgetConsent(await sha256Hex(token), address, atomic, association, expires)),
+          address,
+        ],
+      });
+      const access = await getAccessToken();
+      if (!access) throw Error();
+      await post(
+        secret,
+        "/approve",
+        { address, amount: atomic, association, expires, signature },
+        access,
+      );
+      if (currentIdentity.current !== address) {
+        await post(secret, "/stop");
+        return;
+      }
+      const s = { secret, address, expires, remaining: atomic, association, active: true };
+      session.current = s;
+      // The short-lived credential goes directly to the user's terminal clipboard, never into chat.
+      setCommand(
+        `claude mcp add --scope local --transport http fetchdog-cloud ${hostedBuyerUrl}/mcp --header 'Authorization: Bearer ${token}'`,
+      );
+      void serveWallet(
+        s,
+        async (hash) =>
+          (await provider.request({ method: "secp256k1_sign", params: [hash] })) as Hex,
+        (msg) => {
+          if (session.current === s) {
+            setStatus(msg);
+            if (msg === "ended") setCommand("");
+          }
+        },
+      );
+    } catch {
+      setStatus("error");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function stop() {
+    const s = session.current;
+    if (!s) return;
+    s.active = false;
+    setCommand("");
+    setStatus("ended");
+    await post(s.secret, "/stop").catch(() => {});
+  }
+  return (
+    <main
+      className="c--console"
+      style={{ maxWidth: "42rem", margin: "3rem auto", padding: "2rem" }}
+    >
+      <h1>Claude Code × FetchDog</h1>
+      {!authenticated ? (
+        <button className="b--btn" type="button" disabled={!ready} onClick={login}>
+          {ja ? "Privyでウォレットを接続" : "Connect wallet with Privy"}
+        </button>
+      ) : (
+        <>
+          <p>{wallet?.address}</p>
+          {command ? (
+            <>
+              <p>
+                {ja
+                  ? "このタブを開いたまま、プロジェクトのターミナルで接続コマンドを実行してください。"
+                  : "Keep this tab open and run the connection command in your project terminal."}
+              </p>
+              <button
+                type="button"
+                className="b--btn"
+                onClick={() =>
+                  void navigator.clipboard.writeText(command).then(
+                    () => setStatus("copied"),
+                    () => setStatus("error"),
+                  )
+                }
+              >
+                {ja ? "接続コマンドをコピー" : "Copy connection command"}
+              </button>
+              <button type="button" className="b--btn" onClick={stop}>
+                {ja ? "停止" : "Stop"}
+              </button>
+            </>
+          ) : (
+            <>
+              <label>
+                {ja ? "15分間の合計予算（テストUSDC）" : "Total budget for 15 minutes (test USDC)"}
+                <input
+                  value={amount}
+                  inputMode="decimal"
+                  onChange={(e) => setAmount(e.target.value)}
+                />
+              </label>
+              <p>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={association}
+                    onChange={(e) => setAssociation(e.target.checked)}
+                  />
+                  {ja
+                    ? "USDCの関連付けを初回1回許可（手数料は自分のテストHBAR）"
+                    : "Allow one USDC association (fee paid from my test HBAR)"}
+                </label>
+              </p>
+              <p>
+                {ja
+                  ? "接続したClaudeはこの予算内で記事を自動購入し、本文を読みます。上限は1 USDCです。"
+                  : "The connected Claude session can buy and read articles within this budget. Maximum 1 USDC."}
+              </p>
+              <button
+                className="b--btn"
+                type="button"
+                disabled={!wallet || busy || atomic < 0 || atomic > 1e6}
+                onClick={approve}
+              >
+                {ja ? "予算を承認" : "Approve budget"}
+              </button>
+            </>
+          )}
+        </>
+      )}
+      <p role="status">
+        {
+          {
+            error: ja ? "操作を完了できませんでした。" : "Action failed.",
+            copied: ja ? "コピーしました。" : "Copied.",
+            retry: ja ? "再接続中…" : "Reconnecting…",
+            job: ja ? "処理結果をClaudeに返しています。" : "Returning result to Claude.",
+            ended: ja ? "セッション終了" : "Session ended",
+          }[status]
+        }
+      </p>
+    </main>
+  );
+}
+export default function BuyerPage() {
+  return (
+    <SiteShell active="author">
+      <PrivyProvider
+        appId={config.privyAppId}
+        config={{
+          loginMethods: ["email"],
+          embeddedWallets: { ethereum: { createOnLogin: "all-users" } },
+        }}
+      >
+        <Budget />
+      </PrivyProvider>
+    </SiteShell>
+  );
+}

@@ -106,6 +106,8 @@
 
 ## 自分の AI で試す（Claude Code・Codex）
 
+**Claude CodeとPrivyを使う場合**は[買い手ウォレット](https://web-one-orpin-42.vercel.app/?buyer)で予算を承認し、接続コマンドをコピーする。[残高確認・関連付け・購入の指示例](docs/demo/buyer-prompt.md#公開買い手mcpでprivyを使う)。以下は手元の鍵で動かす場合。
+
 審査員やほかの人が、自分の AI からこのリポジトリを動かす手順。買い手の MCP は**手元で動かす必要がある**（鍵と手元のコードを外に出さない設計のため）。ブラウザだけで見るなら、上のライブデモ（ログイン不要）で足りる。販売側は公開の HTTP なので、プレビューと質問だけなら URL でつながる。
 
 1. **準備**：リポジトリを clone して `pnpm install`。Hedera Testnet の ECDSA の口座を 1 つ用意し、テスト USDC（`0.0.429274`）に関連付けて、0.02 USDC 以上を入れる（`node scripts/associate-token.ts --key-env <鍵の変数名> --execute`、USDC は Circle の蛇口）。使うのはテスト専用の鍵だけ。
@@ -114,7 +116,7 @@
 4. **指示**：同じファイルの「指示（そのまま貼る）」を貼り、相談（エラー、関連コード、予算 0.01 テスト USDC）を渡す。AI が事実を抜き出し、`assess_article` が `buy`・`skip`・`ask_one`・`answer_free` のどれかを返す。買うのは `buy` のときだけ。
 5. **試せる入力**：[`docs/demo/inputs/`](docs/demo/inputs/README.md)（実行時エラーで買う、ビルドエラーで見送る、権限の一覧の有無で聞き返す・無料で答える）。
 
-動作確認の範囲：同じ処理を、`scripts/smoke-live.ts`・`scripts/live-scenarios.ts` で公開環境に対して実行して確かめた（[`docs/demo/test-log.md`](docs/demo/test-log.md)）。**Claude Code・Codex の対話から買い手の MCP を呼ぶ通しは、まだ確かめていない。** 販売 MCP への直接接続は、Codex から `get_preview` を呼んで確かめた（支払いなし）。Claude Code からの直接接続と、Codex への買い手の MCP の登録は、まだ実行していない。
+動作確認の範囲：同じ処理を、`scripts/smoke-live.ts`・`scripts/live-scenarios.ts` で公開環境に対して実行して確かめた（[`docs/demo/test-log.md`](docs/demo/test-log.md)）。**Claude Code・Codex の対話から買い手の MCP を呼ぶ通しは、まだ確かめていない。** 販売 MCP への直接接続は、Codex から `get_preview` を呼んで確かめた（支払いなし）。Claude Code からも公開販売 MCP の `get_quote` で同じ版の見積もりを取得した（支払いなし）。Codex への買い手 MCP の登録は未確認。
 
 ## ENS の記録のキー
 
